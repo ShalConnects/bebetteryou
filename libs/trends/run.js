@@ -35,7 +35,7 @@ async function pickAndWrite(list, tags) {
 Write one quote that clearly belongs to that trend: a reader who saw the news today should get the link at once. Use a concrete image from the trend, a twist or contrast, 8-16 words, plain words. No clichés ("embrace", "journey", "cherish", "joy of the season", "true warmth"), no brand or person names.
 Example for Black Friday: "The best things you'll hold this season were never on sale."
 Tags: ${tags.join(', ')}
-Reply {"pick": number or null, "topic": "short plain name", "hashtag": "CamelCase, at most 16 letters", "text": "the quote", "tag": "the tag that fits the quote best"}`,
+Reply {"pick": number or null, "topic": "short plain name", "hashtag": "the trend itself in CamelCase, at most 16 letters, e.g. BlackFriday", "text": "the quote", "tag": "the tag that fits the quote best"}`,
   })
   return out.pick && out.text && tags.includes(out.tag) ? out : null
 }
