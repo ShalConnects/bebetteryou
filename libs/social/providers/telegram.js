@@ -52,6 +52,7 @@ export async function postTelegram({ caption, imageBuffer, alert = false }) {
   const res = await fetch(`${API}/bot${token}/sendPhoto`, {
     method: 'POST',
     body: form,
+    signal: AbortSignal.timeout(30000),
   })
   const data = await res.json().catch(() => ({}))
   if (!res.ok || !data.ok || !data.result?.message_id) {
