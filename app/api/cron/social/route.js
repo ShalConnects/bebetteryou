@@ -27,7 +27,7 @@ import { draftTrend, postTrend } from '@/libs/trends/run'
  * 3c) Sundays: one book-of-the-week pin on Pinterest
  * 4) Fridays: week in review, as its own run (Threads thread + Short need the time)
  * 4b) Ray videos, as their own run: collect from Higgsfield, post the day's, send the next
- * 4c) today's trend card is drafted here; the second cron (17:00 UTC, `?trend=1`) posts it once approved
+ * 4c) today's trend card is drafted in its own run (`?trend=draft`); the second cron (17:00 UTC, `?trend=1`) posts it once approved
  * 5) optional ShalConnects outreach (SHALCONNECTS_OUTREACH_CRON=1) via kicked follow-up.
  * Also: `?emailOnly=1`, `?queue=1`, `?shalOutreach=1` / `?outreachOnly=1`.
  */
@@ -60,8 +60,9 @@ async function handleGet(req) {
       return NextResponse.json({ ok: true, weekReview: await step('Week review', publishWeekReview) })
     }
 
-    if (url.searchParams.get('trend') === '1') {
-      return NextResponse.json({ ok: true, trend: await step('Trend post', postTrend) })
+    const trendRun = { 1: ['Trend post', postTrend], draft: ['Trend draft', draftTrend] }[url.searchParams.get('trend')]
+    if (trendRun) {
+      return NextResponse.json({ ok: true, trend: await step(...trendRun) })
     }
 
     if (url.searchParams.get('ray') === '1') {
@@ -109,6 +110,11 @@ async function handleGet(req) {
     const weekReviewQueued = new Date().getUTCDay() === weekReviewWeekday
     if (weekReviewQueued) await kickCron('weekReview=1')
     await kickCron('ray=1')
+    // Its own run: last in this one, it was cut off when the steps above used the whole time budget.
+    await kickCron('trend=draft')
+    // Separate invocation so 100 outreach sends get a fresh time budget.
+    const outreachCron = outreachCronEnabled()
+    if (outreachCron) await kickShalOutreachCron()
 
     const threadsToken = await step('Threads token renewal', renewThreadsToken)
     const schedules = await runDueSocialSchedules()
@@ -116,11 +122,6 @@ async function handleGet(req) {
     const youtubeShort = await step('Daily YouTube Short', runDailyYoutubeShort)
     const serial = await step('Daily serial (X)', runDailySerial)
     const bookPin = await step('Sunday book pin', runBookPin)
-    const trend = await step('Trend draft', draftTrend)
-
-    // Separate invocation so 100 outreach sends get a fresh time budget.
-    const outreachCron = outreachCronEnabled()
-    if (outreachCron) await kickShalOutreachCron()
 
     return NextResponse.json({
       ok: true,
@@ -128,11 +129,11 @@ async function handleGet(req) {
       youtubeShort,
       serial,
       bookPin,
-      trend,
       newsletter,
       threadsToken,
       weekReviewQueued,
       rayQueued: true,
+      trendQueued: true,
       shalOutreachQueued: outreachCron,
     })
   } catch (error) {
