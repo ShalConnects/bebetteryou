@@ -44,6 +44,14 @@ describe('Trend cards', () => {
     expect(cardLabel({ hashtag: 'ThanksgivingDayParade' })).toBe('TRENDING')
   })
 
+  test('blocked words never reach the AI', async () => {
+    const { trends } = await import('@/config/trends')
+    expect(trends.blockedWords.test('storm Flash Flooding')).toBe(true)
+    expect(trends.blockedWords.test('Actor dies at 80')).toBe(true)
+    expect(trends.blockedWords.test('Thanksgiving Day celebrations')).toBe(false)
+    expect(trends.blockedWords.test('first snow')).toBe(false)
+  })
+
   test('sources take turns by date and the rest follow as fallbacks', () => {
     const { sourceOrder } = jest.requireActual('@/libs/trends/sources')
     const days = ['2026-11-28', '2026-11-29', '2026-11-30'].map((d) => sourceOrder(d)[0])

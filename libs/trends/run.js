@@ -26,7 +26,8 @@ export const trendCard = (row) => ({
 
 /** Ask the AI to pick the safest, most uplifting topic and write an original quote for it (or none). */
 async function pickAndWrite(list, tags, avoid = '') {
-  list = list.filter((t) => !avoid || t.topic.toLowerCase() !== avoid.toLowerCase())
+  const blocked = (...parts) => trends.blockedWords.test(parts.join(' '))
+  list = list.filter((t) => !blocked(t.topic, t.context) && (!avoid || t.topic.toLowerCase() !== avoid.toLowerCase()))
   if (!list.length) return null
   const lines = list.slice(0, 20).map((t, i) => `${i + 1}. ${t.topic}${t.context ? ` — ${t.context}` : ''}`)
   const out = await askJson({
@@ -38,7 +39,7 @@ Example for Black Friday: "The best things you'll hold this season were never on
 Tags: ${tags.join(', ')}
 Reply {"pick": number or null, "topic": "short plain name", "hashtag": "the trend itself in CamelCase, at most 16 letters, e.g. BlackFriday", "text": "the quote", "tag": "the tag that fits the quote best"}`,
   })
-  return out.pick && out.text && tags.includes(out.tag) ? out : null
+  return out.pick && out.text && tags.includes(out.tag) && !blocked(out.topic, String(out.hashtag || '').replace(/([a-z])([A-Z])/g, '$1 $2')) ? out : null
 }
 
 /**
