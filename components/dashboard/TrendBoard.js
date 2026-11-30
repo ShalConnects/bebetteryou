@@ -39,6 +39,18 @@ function TrendItem({ item, today }) {
     }
   }
 
+  async function resend() {
+    setBusy(true)
+    try {
+      const { sent, of } = await send({ date: row.date, action: 'resend' })
+      toast(`Alert sent to ${sent} of ${of}`)
+    } catch (err) {
+      toast(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <li className="grid gap-4 border border-line p-4 sm:grid-cols-[160px_1fr]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -56,6 +68,7 @@ function TrendItem({ item, today }) {
             <Button size="sm" variant="outline" disabled={busy} onClick={() => act('save')}>Save edit</Button>
             <Button size="sm" disabled={busy} onClick={() => act('approve')}>{busy ? 'Saving…' : 'Approve'}</Button>
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => act('skip')}>Skip</Button>
+            <Button size="sm" variant="ghost" disabled={busy} onClick={resend}>Resend alert</Button>
           </div>
         ) : null}
         {row.error ? <p className="text-xs text-red-400">{row.error}</p> : null}

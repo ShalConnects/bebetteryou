@@ -19,5 +19,5 @@ export const trends = {
   models: { gemini: 'gemini-flash-lite-latest', anthropic: 'claude-haiku-4-5-20251001' },
 }
 
-export const trendRules = `Skip anything about: death, illness, crime, violence, disasters, accidents, war, politics or government, a named real person, a company, brand, product or game, a sports match, injury or result, religion, money or markets, or anything sad or divisive.
+export const trendRules = `Skip anything about: death, illness, crime, violence, disasters, accidents, war, politics or government, a named real person or celebrity, a company, brand, product or game, a named TV show, movie, series, song, album, book or app, a sports match, injury or result, religion, money or markets, or anything sad or divisive.
 Good picks: holidays, seasons, weather moods, nature, hobbies, community moments, milestones, launches of the season (first snow, new year), universal feelings.`

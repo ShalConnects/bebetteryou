@@ -73,13 +73,27 @@ export async function draftTrend(now = new Date(), { force = false } = {}) {
       status: 'draft',
       error: '',
     })
-    await alertTelegram({
-      imageBuffer: image,
-      caption: `Trend draft (${source}: ${row.topic}, ${getSiteUrl()}${trendPath(row)})\n\n"${row.text}"\n\nApprove by 11 pm: ${getSiteUrl()}/dashboard/quotes?section=trend`,
-    }).catch(() => {})
+    await alertDraft(row, image).catch(() => {})
     return { ...row, tried }
   }
   return { skipped: true, reason: 'nothing safe', tried }
+}
+
+/** Send a draft's card to everyone on the Telegram alert list. */
+function alertDraft(row, image) {
+  return alertTelegram({
+    imageBuffer: image,
+    caption: `Trend draft (${row.source}: ${row.topic}, ${getSiteUrl()}${trendPath(row)})\n\n"${row.text}"\n\nApprove by 11 pm: ${getSiteUrl()}/dashboard/quotes?section=trend`,
+  })
+}
+
+/** Dashboard: send today's draft again (e.g. to someone added after 8 pm). */
+export async function resendTrendAlert(date) {
+  const [row] = await readTrends({ date })
+  if (!row) throw new Error('No trend draft for that day')
+  const image = Buffer.from(await (await fetch(row.src)).arrayBuffer())
+  const sent = await alertDraft(row, image)
+  return { sent: sent.filter((r) => r.status === 'fulfilled').length, of: sent.length }
 }
 
 /** Post an approved row to every ready network. */
