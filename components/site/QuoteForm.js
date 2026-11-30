@@ -337,6 +337,15 @@ export default function QuoteForm({
             Detect with AI
           </button>
           {detectNote ? <span>{detectNote}</span> : null}
+          {duplicate ? (
+            <span className="text-amber-300">
+              Already{' '}
+              <Link href={`/quotes/${duplicate.slug}`} className="underline">
+                #{duplicate.n}
+              </Link>{' '}
+              — you can still save.
+            </span>
+          ) : null}
         </p>
 
         <label className="block">
@@ -367,15 +376,6 @@ export default function QuoteForm({
 
         {overLines ? (
           <p className="text-sm text-red-400">{quoteLinesOverflowMessage(lines)}</p>
-        ) : null}
-        {duplicate ? (
-          <p className="text-sm text-amber-300">
-            Already{' '}
-            <Link href={`/quotes/${duplicate.slug}`} className="underline">
-              #{duplicate.n}
-            </Link>
-            — you can still save.
-          </p>
         ) : null}
         {error ? <p className="text-sm text-red-400">{error}</p> : null}
         {result ? (
