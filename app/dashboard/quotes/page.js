@@ -87,8 +87,8 @@ const tabs = {
   },
   async bulk(quotes) {
     return (
-      <DashPanel description="Paste many quotes, one per line. Review the cleaned text, author and tag, then create them as drafts.">
-        <BulkAdd {...await laneProps(quotes)} />
+      <DashPanel description="Paste many quotes, one per line. Review the cleaned text, author, tag and theme (or let AI detect them), then create them as drafts.">
+        <BulkAdd {...await laneProps(quotes)} themeOptions={await scriptureThemeOptions()} />
       </DashPanel>
     )
   },

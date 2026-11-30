@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { parseBulkQuotes } from '@/libs/quote-text'
 import { suggestQuoteLane } from '@/libs/quote-suggest'
+import { detectQuotesRequest } from '@/libs/quote-detect-client'
+import { themeLabel } from '@/config/themes'
 
 const field = 'w-full border border-line bg-ink px-3 py-2 text-sm text-paper outline-none focus:border-paper/40'
 
@@ -15,7 +17,7 @@ function laneFor(text, lanes, training) {
 }
 
 /** Paste many quotes → review (text, author, tag) → drafts. Duplicates start unticked. */
-export default function BulkAdd({ catalog, tagCatalog, trainingQuotes }) {
+export default function BulkAdd({ catalog, tagCatalog, trainingQuotes, themeOptions = [] }) {
   const [raw, setRaw] = useState('')
   const [rows, setRows] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -28,6 +30,30 @@ export default function BulkAdd({ catalog, tagCatalog, trainingQuotes }) {
         add: r.onSite == null && !r.repeat,
       }))
     )
+  const [note, setNote] = useState('')
+
+  /** AI pass over the rows still to create, 40 at a time: typo fix, author (kept if typed), tag and theme. */
+  async function detect() {
+    setBusy(true)
+    const open = rows.map((r, i) => [r, i]).filter(([r]) => !r.n)
+    try {
+      for (let k = 0; k < open.length; k += 40) {
+        const chunk = open.slice(k, k + 40)
+        setNote(`Detecting ${k + 1}–${k + chunk.length} of ${open.length}…`)
+        const found = await detectQuotesRequest(chunk.map(([r]) => r.text))
+        chunk.forEach(([r, i], j) => {
+          const d = found[j]
+          set(i, { text: d.text, author: r.author || d.author, ...(d.tag ? { tag: d.tag, theme: d.theme } : {}), fixed: d.text !== r.text })
+        })
+      }
+      setNote('Detected. Check the rows, then create.')
+    } catch (err) {
+      setNote(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const set = (i, patch) => setRows((list) => list.map((r, j) => (j === i ? { ...r, ...patch } : r)))
 
   async function create() {
@@ -67,7 +93,7 @@ export default function BulkAdd({ catalog, tagCatalog, trainingQuotes }) {
     <div className="space-y-3">
       <ul className="space-y-2">
         {rows.map((r, i) => (
-          <li key={i} className="grid gap-2 border border-line p-3 sm:grid-cols-[auto_1fr_12rem_9rem]">
+          <li key={i} className="grid gap-2 border border-line p-3 sm:grid-cols-[auto_1fr_11rem_9rem_10rem]">
             <input
               type="checkbox"
               checked={r.add}
@@ -78,7 +104,7 @@ export default function BulkAdd({ catalog, tagCatalog, trainingQuotes }) {
             <div className="space-y-1">
               <textarea rows={2} value={r.text} disabled={Boolean(r.n)} onChange={(e) => set(i, { text: e.target.value })} className={`${field} resize-none`} />
               <p className="text-xs text-quiet">
-                {r.n ? `Created #${r.n}` : r.onSite != null ? `Already on the site (#${r.onSite})` : r.repeat ? 'Repeated above' : ''}
+                {r.n ? `Created #${r.n}` : r.onSite != null ? `Already on the site (#${r.onSite})` : r.repeat ? 'Repeated above' : r.fixed ? 'Typos fixed' : ''}
                 {r.error ? <span className="text-red-400">{r.error}</span> : null}
               </p>
             </div>
@@ -93,6 +119,15 @@ export default function BulkAdd({ catalog, tagCatalog, trainingQuotes }) {
                 <option key={l.name}>{l.name}</option>
               ))}
             </select>
+            <select value={r.theme} disabled={Boolean(r.n)} onChange={(e) => set(i, { theme: e.target.value })} className={field}>
+              {themeOptions
+                .filter((o) => o.tag === r.tag)
+                .map((o) => (
+                  <option key={o.theme} value={o.theme}>
+                    {themeLabel(o.theme)}
+                  </option>
+                ))}
+            </select>
           </li>
         ))}
       </ul>
@@ -100,10 +135,14 @@ export default function BulkAdd({ catalog, tagCatalog, trainingQuotes }) {
         <Button disabled={busy || !count} onClick={create}>
           {busy ? 'Creating…' : `Create ${count} drafts`}
         </Button>
+        <Button variant="outline" disabled={busy || !count} onClick={detect}>
+          Detect with AI
+        </Button>
         <Button variant="outline" disabled={busy} onClick={() => setRows(null)}>
           Back
         </Button>
       </div>
+      {note ? <p className="text-sm text-quiet">{note}</p> : null}
     </div>
   )
 }

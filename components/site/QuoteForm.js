@@ -7,6 +7,7 @@ import { quoteCard } from '@/config/quote-card'
 import { quoteShowsScripture, scriptureFor } from '@/libs/scripture-core'
 import { clampQuoteInput, findDuplicateQuote, quoteFingerprint, quoteLinesOverflowMessage, quoteMetrics } from '@/libs/quote-text'
 import { suggestQuoteLane } from '@/libs/quote-suggest'
+import { detectQuotesRequest } from '@/libs/quote-detect-client'
 import SocialPost from './SocialPost'
 import ThemeSelect from './ThemeSelect'
 import EmailQuoteList from '@/components/dashboard/EmailQuoteList'
@@ -142,6 +143,7 @@ export default function QuoteForm({
   const [result, setResult] = useState(null)
   const [authorLookup, setAuthorLookup] = useState(false)
   const [authorNote, setAuthorNote] = useState('')
+  const [detectNote, setDetectNote] = useState('')
   const pinned = useRef(false)
   const pasted = useRef(false)
   const authorEdited = useRef(false)
@@ -223,6 +225,28 @@ export default function QuoteForm({
       .finally(() => {
         if (seq === lookupSeq.current) setAuthorLookup(false)
       })
+  }
+
+  /** AI pass: typo fix, author (unless typed), tag and theme; every field stays editable. */
+  async function detect() {
+    setDetectNote('Detecting…')
+    try {
+      const [d] = await detectQuotesRequest([text])
+      pinned.current = true
+      const fixed = d.text !== text
+      if (fixed) {
+        textRef.current = d.text
+        setText(d.text)
+      }
+      if (d.author && !authorEdited.current) setAuthor(d.author)
+      if (d.tag) {
+        setTags([d.tag])
+        setTheme(d.theme)
+      }
+      setDetectNote([fixed && 'Typos fixed', d.author ? `Author: ${d.author}` : 'Author unknown', d.tag && `${d.tag} · ${d.theme}`].filter(Boolean).join(' · '))
+    } catch (err) {
+      setDetectNote(err.message)
+    }
   }
 
   function onTagsChange(next) {
@@ -307,6 +331,13 @@ export default function QuoteForm({
             className={`${inputClass} resize-none`}
           />
         </label>
+
+        <p className="-mt-2 flex flex-wrap items-center gap-3 text-sm text-quiet">
+          <button type="button" onClick={detect} disabled={!text.trim() || detectNote === 'Detecting…'} className="underline disabled:opacity-50">
+            Detect with AI
+          </button>
+          {detectNote ? <span>{detectNote}</span> : null}
+        </p>
 
         <label className="block">
           <span className="mb-2 block text-[11px] uppercase tracking-[0.2em] text-quiet">Author</span>
