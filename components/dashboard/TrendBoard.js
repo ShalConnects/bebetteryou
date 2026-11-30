@@ -25,12 +25,15 @@ async function send(body) {
 function TrendItem({ item, today }) {
   const [row, setRow] = useState(item)
   const [busy, setBusy] = useState(false)
+  /** Only send text you typed, so a stale page never overwrites a newer draft. */
+  const [edited, setEdited] = useState(false)
   const open = row.date === today && !['posted'].includes(row.status)
 
   async function act(action) {
     setBusy(true)
     try {
-      setRow({ ...row, ...(await send({ date: row.date, text: row.text, action })) })
+      setRow({ ...row, ...(await send({ date: row.date, text: edited ? row.text : undefined, action })) })
+      setEdited(false)
       toast({ approve: 'Approved', skip: 'Skipped' }[action] || 'Saved')
     } catch (err) {
       toast(err.message)
@@ -62,7 +65,10 @@ function TrendItem({ item, today }) {
           </p>
           <Badge variant={tone[row.status]}>{label[row.status]}</Badge>
         </div>
-        <textarea rows={3} value={row.text} disabled={!open} onChange={(e) => setRow({ ...row, text: e.target.value })} className={field} />
+        <textarea rows={3} value={row.text} disabled={!open} onChange={(e) => {
+            setRow({ ...row, text: e.target.value })
+            setEdited(true)
+          }} className={field} />
         {open ? (
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" disabled={busy} onClick={() => act('save')}>Save edit</Button>
