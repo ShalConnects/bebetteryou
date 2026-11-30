@@ -62,7 +62,7 @@ describe('Trend cards', () => {
     expect((await draftTrend(new Date('2026-11-27T14:00:00Z'))).reason).toBe('friday')
     const row = await draftTrend(new Date('2026-11-28T14:00:00Z'))
     expect(row).toMatchObject({ source: 'bluesky', topic: 'Thanksgiving', hashtag: 'Thanksgiving', theme: 'self-worth', status: 'draft' })
-    expect((await draftTrend(new Date('2026-11-28T14:05:00Z'))).reason).toBe('already drafted')
+    expect((await draftTrend(new Date('2026-11-28T14:05:00Z'))).reason).toBe('already draft')
     const { alertTelegram } = await import('@/libs/social/providers/telegram')
     expect(alertTelegram).toHaveBeenCalledWith(expect.objectContaining({ imageBuffer: expect.anything() }))
   })

@@ -25,7 +25,8 @@ export const trendCard = (row) => ({
 })
 
 /** Ask the AI to pick the safest, most uplifting topic and write an original quote for it (or none). */
-async function pickAndWrite(list, tags) {
+async function pickAndWrite(list, tags, avoid = '') {
+  list = list.filter((t) => !avoid || t.topic.toLowerCase() !== avoid.toLowerCase())
   if (!list.length) return null
   const lines = list.slice(0, 20).map((t, i) => `${i + 1}. ${t.topic}${t.context ? ` — ${t.context}` : ''}`)
   const out = await askJson({
@@ -40,11 +41,15 @@ Reply {"pick": number or null, "topic": "short plain name", "hashtag": "the tren
   return out.pick && out.text && tags.includes(out.tag) ? out : null
 }
 
-/** 8 pm run: draft today's trend card from the source whose turn it is, falling back to the next. `force` drafts on a Friday too. */
+/**
+ * 8 pm run: draft today's trend card from the source whose turn it is, falling back to the next.
+ * `force` (dashboard) drafts on a Friday too, and replaces today's draft or skipped card with a different topic.
+ */
 export async function draftTrend(now = new Date(), { force = false } = {}) {
   const date = dayOf(now)
   if (!force && now.getUTCDay() === trends.skipWeekday) return { skipped: true, reason: 'friday' }
-  if ((await readTrends({ date })).length) return { skipped: true, reason: 'already drafted' }
+  const [existing] = await readTrends({ date })
+  if (existing && (!force || ['approved', 'posted'].includes(existing.status))) return { skipped: true, reason: `already ${existing.status}` }
   const tagRows = await readTags()
   const tags = tagNames(tagRows)
   const tried = []
@@ -57,7 +62,7 @@ export async function draftTrend(now = new Date(), { force = false } = {}) {
       continue
     }
     // An AI failure (key, credit) stops here: the next source would hit the same error.
-    const pick = await pickAndWrite(list, tags)
+    const pick = await pickAndWrite(list, tags, existing?.topic)
     tried.push(`${source}: ${pick ? 'picked' : 'nothing safe'}`)
     if (!pick) continue
     const hashtag = pick.hashtag.replace(/[^\w]/g, '')

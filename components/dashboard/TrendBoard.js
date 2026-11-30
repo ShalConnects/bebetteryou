@@ -87,7 +87,7 @@ export default function TrendBoard({ rows, today, alerts }) {
     try {
       const row = await send({ action: 'draft' })
       if (row.skipped) throw new Error(`No draft: ${row.reason}${row.tried ? ` (${row.tried.join('; ')})` : ''}`)
-      setItems([row, ...items])
+      setItems([row, ...items.filter((r) => r.date !== row.date)])
     } catch (err) {
       toast(err.message)
     } finally {
@@ -123,15 +123,15 @@ export default function TrendBoard({ rows, today, alerts }) {
         </button>
         <span className="text-xs">(they send @BeBetterYouBot a message first)</span>
       </div>
-      {items[0]?.date !== today ? (
+      {items[0]?.date !== today || ['draft', 'skipped'].includes(items[0]?.status) ? (
         <Button size="sm" variant="outline" disabled={drafting} onClick={draft}>
-          {drafting ? 'Reading trends…' : 'Draft now'}
+          {drafting ? 'Reading trends…' : items[0]?.date === today ? 'Redraft (new topic)' : 'Draft now'}
         </Button>
       ) : null}
       {items.length ? (
         <ul className="space-y-3">
           {items.map((row) => (
-            <TrendItem key={row.date} item={row} today={today} />
+            <TrendItem key={`${row.date}-${row.src}`} item={row} today={today} />
           ))}
         </ul>
       ) : (
