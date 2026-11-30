@@ -111,7 +111,7 @@ const tabs = {
   async trend() {
     return (
       <DashPanel description="At 8 pm Bangladesh time a card is drafted from today's US trends (Google, X and Bluesky take turns). Approve it by 11 pm and it posts everywhere; skipped or unapproved days post nothing. Fridays are skipped.">
-        <TrendBoard rows={(await readTrends()).slice(0, 14)} today={new Date().toISOString().slice(0, 10)} alerts={Boolean((await resolveTelegramKeys()).alertChatId)} />
+        <TrendBoard rows={(await readTrends()).slice(0, 14)} today={new Date().toISOString().slice(0, 10)} alerts={(await resolveTelegramKeys()).alertChats} />
       </DashPanel>
     )
   },

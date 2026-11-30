@@ -36,13 +36,13 @@ function messageUrl(chat, messageId) {
   return null
 }
 
-/** Post quote JPEG + caption to the Telegram channel (bot must be channel admin), or to your alert chat with `alert`. */
-export async function postTelegram({ caption, imageBuffer, alert = false }) {
+/** Post quote JPEG + caption to the Telegram channel (bot must be channel admin), or to one private `chatId`. */
+export async function postTelegram({ caption, imageBuffer, chatId: to }) {
   if (!imageBuffer?.length) throw new Error('Image file missing')
   const keys = await resolveTelegramKeys()
   const { token } = keys
-  const chatId = alert ? keys.alertChatId : keys.chatId
-  if (!hasTelegramKeys({ token, chatId })) throw new Error(alert ? 'Telegram alerts not linked' : 'Telegram not configured')
+  const chatId = to || keys.chatId
+  if (!hasTelegramKeys({ token, chatId })) throw new Error('Telegram not configured')
 
   const form = new FormData()
   form.append('chat_id', chatId)
@@ -66,13 +66,33 @@ export async function postTelegram({ caption, imageBuffer, alert = false }) {
   }
 }
 
-/** Link alerts to the last person who messaged the bot privately (send it "hi" first). */
+/** Send a dashboard alert to everyone on the alert list; one failing does not stop the rest. */
+export async function alertTelegram({ caption, imageBuffer }) {
+  const { alertChats } = await resolveTelegramKeys()
+  return Promise.allSettled(alertChats.map(({ id }) => postTelegram({ caption, imageBuffer, chatId: id })))
+}
+
+const saveAlertChats = (alertChats) => saveIntegration('telegram', { extras: { alertChats, alertChatId: '' } })
+
+/** Add the newest person who messaged the bot privately and is not on the list yet (they send it "hi" first). */
 export async function linkTelegramAlerts() {
-  const { token } = await resolveTelegramKeys()
+  const { token, alertChats } = await resolveTelegramKeys()
   if (!token) throw new Error('Telegram not configured')
-  const data = await fetch(`${API}/bot${token}/getUpdates`).then((r) => r.json())
-  const chat = (data.result || []).map((u) => u.message?.chat).filter((c) => c?.type === 'private').at(-1)
-  if (!chat) throw new Error('Send your bot a message in Telegram first, then try again')
-  await saveIntegration('telegram', { extras: { alertChatId: String(chat.id) } })
-  return { name: chat.first_name || chat.username || 'you' }
+  const data = await fetch(`${API}/bot${token}/getUpdates`, { signal: AbortSignal.timeout(15000) }).then((r) => r.json())
+  const chat = (data.result || [])
+    .map((u) => u.message?.chat)
+    .filter((c) => c?.type === 'private' && !alertChats.some((a) => a.id === String(c.id)))
+    .at(-1)
+  if (!chat) throw new Error('Ask them to send @BeBetterYouBot a message in Telegram first, then try again')
+  const added = { id: String(chat.id), name: chat.first_name || chat.username || 'someone' }
+  await saveAlertChats([...alertChats, added])
+  return { name: added.name, alerts: [...alertChats, added] }
+}
+
+/** Take one chat off the alert list. */
+export async function unlinkTelegramAlert(id) {
+  const { alertChats } = await resolveTelegramKeys()
+  const alerts = alertChats.filter((a) => a.id !== String(id))
+  await saveAlertChats(alerts)
+  return { alerts }
 }

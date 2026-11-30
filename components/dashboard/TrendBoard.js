@@ -65,7 +65,7 @@ function TrendItem({ item, today }) {
 }
 
 export default function TrendBoard({ rows, today, alerts }) {
-  const [linked, setLinked] = useState(alerts)
+  const [people, setPeople] = useState(alerts)
   const [items, setItems] = useState(rows)
   const [drafting, setDrafting] = useState(false)
 
@@ -82,10 +82,12 @@ export default function TrendBoard({ rows, today, alerts }) {
     }
   }
 
-  async function link() {
+  /** `link` adds the newest person who messaged @BeBetterYouBot; `unlink` removes one. */
+  async function alertsAction(action, id) {
     try {
-      toast(`Alerts go to ${(await send({ action: 'link' })).name} on Telegram`)
-      setLinked(true)
+      const out = await send({ action, id })
+      setPeople(out.alerts)
+      toast(action === 'link' ? `Alerts now also go to ${out.name}` : 'Removed from alerts')
     } catch (err) {
       toast(err.message)
     }
@@ -93,10 +95,21 @@ export default function TrendBoard({ rows, today, alerts }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        {linked ? 'Telegram alerts are on: each draft is sent to you at 8 pm. ' : 'Message your Telegram bot once, then '}
-        <button type="button" onClick={link} className="underline">{linked ? 'Relink' : 'link Telegram alerts'}</button>
-      </p>
+      <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <span>{people.length ? 'Telegram alerts go to:' : 'No Telegram alerts yet.'}</span>
+        {people.map((p) => (
+          <span key={p.id} className="inline-flex items-center gap-1 border border-line px-2 py-0.5 text-paper">
+            {p.name}
+            <button type="button" aria-label={`Remove ${p.name}`} onClick={() => alertsAction('unlink', p.id)} className="text-muted-foreground hover:text-paper">
+              ×
+            </button>
+          </span>
+        ))}
+        <button type="button" onClick={() => alertsAction('link')} className="underline">
+          Add someone
+        </button>
+        <span className="text-xs">(they send @BeBetterYouBot a message first)</span>
+      </div>
       {items[0]?.date !== today ? (
         <Button size="sm" variant="outline" disabled={drafting} onClick={draft}>
           {drafting ? 'Reading trends…' : 'Draft now'}

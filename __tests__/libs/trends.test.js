@@ -14,7 +14,7 @@ jest.mock('@/libs/tags-store', () => ({
   tagNames: (rows) => rows.map((r) => r.name),
 }))
 jest.mock('@/libs/social', () => ({ postCard: jest.fn(async () => [{ id: 'facebook', ok: true }]) }))
-jest.mock('@/libs/social/providers/telegram', () => ({ postTelegram: jest.fn(async () => ({})) }))
+jest.mock('@/libs/social/providers/telegram', () => ({ alertTelegram: jest.fn(async () => []) }))
 jest.mock('@/libs/trends/sources', () => ({
   sourceOrder: jest.requireActual('@/libs/trends/sources').sourceOrder,
   readers: {
@@ -63,8 +63,8 @@ describe('Trend cards', () => {
     const row = await draftTrend(new Date('2026-11-28T14:00:00Z'))
     expect(row).toMatchObject({ source: 'bluesky', topic: 'Thanksgiving', hashtag: 'Thanksgiving', theme: 'self-worth', status: 'draft' })
     expect((await draftTrend(new Date('2026-11-28T14:05:00Z'))).reason).toBe('already drafted')
-    const { postTelegram } = await import('@/libs/social/providers/telegram')
-    expect(postTelegram).toHaveBeenCalledWith(expect.objectContaining({ alert: true }))
+    const { alertTelegram } = await import('@/libs/social/providers/telegram')
+    expect(alertTelegram).toHaveBeenCalledWith(expect.objectContaining({ imageBuffer: expect.anything() }))
   })
 
   test('only an approved card posts at 11 pm; late approval posts at once', async () => {

@@ -4,7 +4,7 @@ import { askJson } from '@/libs/ai'
 import { renderQuoteCard } from '@/libs/quote-card.mjs'
 import { saveQuoteImage } from '@/libs/quote-assets'
 import { postCard } from '@/libs/social'
-import { postTelegram } from '@/libs/social/providers/telegram'
+import { alertTelegram } from '@/libs/social/providers/telegram'
 import { readTags, tagNames } from '@/libs/tags-store'
 import { getSiteUrl } from '@/libs/site-url'
 import { readers, sourceOrder } from './sources'
@@ -73,8 +73,7 @@ export async function draftTrend(now = new Date(), { force = false } = {}) {
       status: 'draft',
       error: '',
     })
-    await postTelegram({
-      alert: true,
+    await alertTelegram({
       imageBuffer: image,
       caption: `Trend draft (${source}: ${row.topic}, ${getSiteUrl()}${trendPath(row)})\n\n"${row.text}"\n\nApprove by 11 pm: ${getSiteUrl()}/dashboard/quotes?section=trend`,
     }).catch(() => {})
