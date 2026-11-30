@@ -9,9 +9,18 @@ const reconnect = (name, account) => [
   'Then retry the failed post from Schedules → Needs fixing.',
 ]
 const retry = ['Retry the post from Schedules → Needs fixing.', 'If it fails the same way twice, send the error to Claude.']
+/** Instagram and Facebook use a pasted Meta token (no Connect button). */
+const newMetaToken = (field) => [
+  'Open developers.facebook.com/tools/explorer, pick your app, then Get Token → Get Page Access Token for BeBetterYou.',
+  'Tick pages_manage_posts, pages_read_engagement, instagram_basic and instagram_content_publish.',
+  'Open the token in the Access Token Debugger (developers.facebook.com/tools/debug/accesstoken) and press Extend so it lasts.',
+  `Paste it into the ${field} field on this page and Save.`,
+  'Then retry the failed post from Schedules → Needs fixing.',
+]
+const metaField = { Instagram: 'Meta access token', Facebook: 'Page access token', Threads: 'Threads access token' }
 const meta = (name) => [
-  { match: /expired|session|validating access token|\b190\b|OAuthException|password/i, cause: 'Login expired (or the Facebook password changed)', steps: reconnect(name, 'the Facebook account that manages the BeBetterYou Page') },
-  { match: /permission|\(#10\)|\(#200\)|not authori[sz]ed|requires/i, cause: 'The app lost a permission', steps: reconnect(name, 'the Page admin account, ticking every box') },
+  { match: /expired|session|validating access token|\b190\b|OAuthException|password/i, cause: 'Login expired (or the Facebook password changed)', steps: newMetaToken(metaField[name]) },
+  { match: /permission|\(#10\)|\(#200\)|not authori[sz]ed|requires/i, cause: 'The token is missing a permission', steps: newMetaToken(metaField[name]) },
   { match: /public (image|media) url|localhost/i, cause: 'The site address is not public', steps: ['In Vercel, set SITE_URL to https://www.bebetteryou.online and redeploy.', ...retry] },
   { match: /rate|limit|too many|\(#4\)|\(#32\)/i, cause: 'Posting limit reached for now', steps: ['Wait an hour; Meta lifts it on its own.', ...retry] },
   { match: /processing|not ready|in_progress|timed out|timeout/i, cause: 'The video was still processing', steps: ['Wait 5 minutes.', ...retry] },
@@ -19,8 +28,8 @@ const meta = (name) => [
 ]
 
 export const socialFixes = {
-  instagram: { rules: meta('Instagram'), generic: reconnect('Instagram', 'the Facebook account that manages the BeBetterYou Page') },
-  facebook: { rules: meta('Facebook'), generic: reconnect('Facebook', 'the Facebook account that manages the BeBetterYou Page') },
+  instagram: { rules: meta('Instagram'), generic: newMetaToken(metaField.Instagram) },
+  facebook: { rules: meta('Facebook'), generic: newMetaToken(metaField.Facebook) },
   threads: {
     rules: [
       {
