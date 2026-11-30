@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import SocialFix from './SocialFix'
 
 function StatusBadge({ row }) {
   if (row.pending) {
@@ -26,6 +27,7 @@ function ServiceCard({ row, values, onChange, onSave, onClear, busy }) {
       </div>
       {row.detail ? <p className="mt-1 text-sm text-quiet">{row.detail}</p> : null}
       {row.lastError ? <p className="mt-1 text-sm text-red-400">{row.lastError}</p> : null}
+      {row.kind === 'social' ? <SocialFix network={row.id} error={row.lastError || (row.reconnect && !row.ready ? row.detail || 'expired' : '')} /> : null}
 
       {row.connectHref ? (
         <p className="mt-4 text-sm">

@@ -1,5 +1,6 @@
 'use client'
 
+import SocialFix from './SocialFix'
 import Link from 'next/link'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -198,6 +199,16 @@ export default function ScheduleBoard({ initial = [], postsBySlug: initialPosts 
                     </Button>
                   ) : null}
                 </span>
+                {tab === 'fix'
+                  ? failed.map((n) => (
+                      <div key={n.id} className="basis-full">
+                        <span className="text-xs text-muted-foreground">
+                          {networkLabels[n.id] || n.id}: {n.error || 'Failed'}
+                        </span>
+                        <SocialFix network={n.id} error={n.error || 'Failed'} />
+                      </div>
+                    ))
+                  : null}
               </li>
             )
           })}
