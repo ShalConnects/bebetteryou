@@ -26,7 +26,7 @@ export const authUrl = {
       redirect_uri: redirectUri,
       state,
       ...(env('FACEBOOK_CONFIG_ID')
-        ? { config_id: env('FACEBOOK_CONFIG_ID'), response_type: 'code' }
+        ? { config_id: env('FACEBOOK_CONFIG_ID'), response_type: 'code', override_default_response_type: 'true' }
         : { scope: 'pages_show_list,pages_read_engagement,pages_manage_posts,pages_manage_engagement' }),
     })}`,
 }
