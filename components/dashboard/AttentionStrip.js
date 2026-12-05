@@ -13,6 +13,7 @@ export default function AttentionStrip({
   orders = [],
   upcoming = [],
   brokenSocial = [],
+  shalAlerts = [],
   weekReviewMisses = [],
   emptyDays = [],
   shortsBacklog = null,
@@ -37,6 +38,7 @@ export default function AttentionStrip({
     ],
     trendMisses.length && ['danger', 'Trend', `Trend card didn't post: ${trendMisses.join(', ')}. Retry from the Trend tab`, trendTab],
     trendDraft && ['warn', 'Trend', `"${trendDraft}" needs approval. Posts at 11 pm`, trendTab],
+    ...shalAlerts.map((a) => [a.variant, a.label, a.text, a.href]),
     ...brokenSocial.map((n) => ['danger', 'Connect', `${n.label}: ${n.lastError}`, '/dashboard/integrations']),
     emptyDays.length && [
       'warn',

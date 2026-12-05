@@ -19,6 +19,7 @@ import {
   scheduleFailures,
   upcomingPending,
 } from '@/libs/dashboard-ops'
+import { shalAlerts } from '@/libs/shal-social/alerts'
 import { nextQuoteN } from './quotes-store'
 
 /** One overview panel failing (Mongo down, analytics off) must not blank the page. */
@@ -73,6 +74,7 @@ export async function adminOverview(quotes) {
       orders,
       upcoming: upcomingPending(schedules, 3),
       brokenSocial: social.filter((n) => n.lastError),
+      shalAlerts: await settle('ShalConnects alerts', shalAlerts, []),
       weekReviewMisses: weekMisses.map(([id]) => social.find((n) => n.id === id)?.label || id),
       emptyDays: emptyPostDays(schedules, 3),
       shortsBacklog: countYoutubeShortsBacklog(quotes, postsBySlug),
