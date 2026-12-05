@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireAdmin } from '@/libs/auth-helpers'
 import { withApiLogging } from '@/libs/api-middleware'
 import { logError } from '@/libs/logger'
-import { accountStatus, cancelPost, connectAccount, createPost, listPosts, retryPost } from '@/libs/shal-social/run'
+import { accountStatus, cancelPost, connectAccount, createPost, listPosts, pickPage, retryPost } from '@/libs/shal-social/run'
 
 export const maxDuration = 60
 
@@ -26,6 +26,7 @@ async function handlePost(request) {
     const auth = await requireAdmin()
     if (auth instanceof NextResponse) return auth
     const body = (await request.json().catch(() => null)) || {}
+    if (body.action === 'pick-page') return NextResponse.json({ accounts: await pickPage(body.pageId) })
     if (body.action === 'connect') return NextResponse.json({ accounts: await connectAccount(body.network, body.values) })
     if (body.action === 'post') return NextResponse.json({ post: await createPost(body) })
     if (body.action === 'retry') return NextResponse.json({ post: await retryPost(body.id) })

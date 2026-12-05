@@ -47,6 +47,10 @@ export async function accountStatus() {
       connected: FIELDS[net].every(([key]) => has(key) || (net === 'linkedin' && key === 'memberId')),
       lastError: doc?.lastError || '',
       lastOkAt: doc?.lastOkAt || null,
+      // Who it is signed in as (never the tokens), when the sign-in recorded it.
+      label: doc?.extras?.name || (doc?.extras?.username && `@${doc.extras.username}`) || doc?.extras?.pageName || '',
+      expiresAt: doc?.extras?.expiresAt || null,
+      pages: (doc?.extras?.pages || []).map(({ id, name }) => ({ id, name })),
     }
   }
   // X can also post through the main (BeBetterYou) X connection, when it is the same account.
@@ -67,6 +71,15 @@ export async function connectAccount(net, values = {}) {
     extras.memberId = info.sub
   }
   await saveIntegration(NS + net, { accessToken, extras, lastError: '' })
+  return accountStatus()
+}
+
+/** After a Facebook sign-in with several Pages: use the chosen one (its Page token stays on the server). */
+export async function pickPage(pageId) {
+  const doc = await getIntegration(`${NS}facebook`)
+  const page = (doc?.extras?.pages || []).find((p) => p.id === String(pageId))
+  if (!page) throw bad('That Page is not in your Facebook sign-in. Connect Facebook again.')
+  await saveIntegration(`${NS}facebook`, { accessToken: page.token, extras: { ...doc.extras, pageId: page.id, pageName: page.name }, lastError: '' })
   return accountStatus()
 }
 

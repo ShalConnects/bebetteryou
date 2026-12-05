@@ -6,6 +6,14 @@ import { adapt, SEP } from '@/libs/shal-social/adapt'
 import { FIELDS, NETWORKS } from '@/libs/shal-social/networks'
 
 const NETS = Object.keys(NETWORKS)
+const CONNECT_URL = { linkedin: '/api/social/linkedin/callback', x: '/api/social/x/callback?for=shal', facebook: '/api/social/facebook/callback' }
+const CONNECT_NOTE = {
+  connected: 'Connected.',
+  denied: 'Sign-in was cancelled.',
+  signin: 'Sign in to the dashboard first, then try again.',
+  config: 'Connect is not set up yet: the app ID and secret are missing on the server.',
+  state: 'That sign-in expired. Try again.',
+}
 const field = 'w-full rounded-md border border-border bg-background px-3 py-2 text-sm'
 
 async function api(body) {
@@ -59,6 +67,14 @@ export default function ShalPostBoard() {
   const load = useCallback(() => api().then(setData).catch((e) => setError(e.message)), [])
   useEffect(() => {
     load()
+    // Back from a network's sign-in page: say how it went, then tidy the address bar.
+    const q = new URLSearchParams(window.location.search)
+    const [net, status] = (q.get('connect') || '').split(':')
+    if (NETWORKS[net]) {
+      const note = CONNECT_NOTE[status] || `Could not connect: ${q.get('why') || 'unknown error'}`
+      status === 'connected' ? setMessage(`${NETWORKS[net]}: ${note}`) : setError(`${NETWORKS[net]}: ${note}`)
+      window.history.replaceState(null, '', window.location.pathname)
+    }
   }, [load])
 
   const adapted = useMemo(() => adapt(text), [text])
@@ -254,32 +270,67 @@ export default function ShalPostBoard() {
         )}
       </DashPanel>
 
-      <DashPanel title="Connect your accounts" description="Your own accounts, kept apart from BeBetterYou's. Paste a value only to set or replace it. LinkedIn tokens last about 60 days.">
+      <DashPanel title="Connect your accounts" description="Sign in as the right account on each network. Your own, kept apart from BeBetterYou's. LinkedIn sign-ins last about 60 days.">
         <div className="space-y-5">
           {NETS.map((net) => {
             const acct = data?.accounts?.[net]
+            const days = acct?.expiresAt ? Math.ceil((new Date(acct.expiresAt) - Date.now()) / 864e5) : null
             return (
               <div key={net} className="space-y-2">
                 <p className="text-sm font-medium">
-                  {NETWORKS[net]} <span className="text-xs font-normal text-muted-foreground">{acct?.connected ? (acct.shared ? "connected (using BeBetterYou's X account)" : 'connected') : 'not connected'}</span>
+                  {NETWORKS[net]}{' '}
+                  <span className="text-xs font-normal text-muted-foreground">
+                    {acct?.connected
+                      ? acct.shared
+                        ? "connected (using BeBetterYou's X account)"
+                        : `connected${acct.label ? ` as ${acct.label}` : ''}${days !== null ? (days > 0 ? ` · ${days} days left` : ' · expired') : ''}`
+                      : acct?.pages?.length
+                        ? 'choose a Page'
+                        : 'not connected'}
+                  </span>
                 </p>
                 {acct?.lastError ? <p className="text-xs text-red-300">Last error: {acct.lastError}</p> : null}
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {FIELDS[net].map(([key, label]) => (
-                    <input
-                      key={key}
-                      type="password"
-                      autoComplete="off"
-                      placeholder={label}
-                      value={keys[`${net}.${key}`] || ''}
-                      onChange={(e) => setKeys((k) => ({ ...k, [`${net}.${key}`]: e.target.value }))}
-                      className={field}
-                    />
-                  ))}
+                <div className="flex flex-wrap items-center gap-2">
+                  <a className="btn" href={CONNECT_URL[net]}>
+                    {acct?.connected && !acct.shared ? 'Reconnect' : `Connect ${NETWORKS[net]}`}
+                  </a>
+                  {acct?.pages?.length > 1 ? (
+                    <select
+                      className={`${field} sm:w-64`}
+                      value=""
+                      disabled={Boolean(busy)}
+                      onChange={(e) => e.target.value && run('page', { action: 'pick-page', pageId: e.target.value }, (res) => setData((d) => ({ ...d, accounts: res.accounts })))}
+                    >
+                      <option value="">{acct.connected ? `Page: ${acct.label} (change)` : 'Choose your Page…'}</option>
+                      {acct.pages.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  ) : null}
                 </div>
-                <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => save(net)}>
-                  {busy === `save-${net}` ? 'Saving…' : 'Save'}
-                </button>
+                <details className="text-xs text-muted-foreground">
+                  <summary className="cursor-pointer">Advanced: paste keys instead</summary>
+                  <div className="mt-2 space-y-2">
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {FIELDS[net].map(([key, label]) => (
+                        <input
+                          key={key}
+                          type="password"
+                          autoComplete="off"
+                          placeholder={label}
+                          value={keys[`${net}.${key}`] || ''}
+                          onChange={(e) => setKeys((k) => ({ ...k, [`${net}.${key}`]: e.target.value }))}
+                          className={field}
+                        />
+                      ))}
+                    </div>
+                    <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => save(net)}>
+                      {busy === `save-${net}` ? 'Saving…' : 'Save'}
+                    </button>
+                  </div>
+                </details>
               </div>
             )
           })}
