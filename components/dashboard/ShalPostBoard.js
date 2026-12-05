@@ -290,6 +290,11 @@ export default function ShalPostBoard() {
                   </span>
                 </p>
                 {acct?.lastError ? <p className="text-xs text-red-300">Last error: {acct.lastError}</p> : null}
+                {acct?.connected && !acct.shared && (days !== null && days <= 7 ? true : Boolean(acct.lastError)) ? (
+                  <p className="text-xs text-amber-300">
+                    {days !== null && days <= 7 ? `This sign-in ${days > 0 ? `ends in ${days} day${days === 1 ? '' : 's'}` : 'has expired'}.` : 'The last post failed.'} Press Reconnect, log in again, and it is fixed.
+                  </p>
+                ) : null}
                 <div className="flex flex-wrap items-center gap-2">
                   <a className="btn" href={CONNECT_URL[net]}>
                     {acct?.connected && !acct.shared ? 'Reconnect' : `Connect ${NETWORKS[net]}`}
