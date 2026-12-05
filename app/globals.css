@@ -214,6 +214,10 @@
       --edge: max(2rem, calc((100% - 72rem) / 2));
     }
   }
+  /* /preview home: every other section on a faint tint so they read apart. */
+  .home-bands > section:nth-of-type(even) {
+    background: rgb(var(--line) / 0.035);
+  }
   .strip-item {
     @apply w-[11.5rem] flex-none snap-start md:w-56;
   }

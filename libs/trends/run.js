@@ -109,9 +109,7 @@ async function publish(row, retry) {
   if (retry && !retry.length) throw new Error('Nothing failed to retry')
   const fresh = await postCard(trendCard(row), retry)
   const results = [...(row.results || []).filter((r) => r.ok || !retry?.includes(r.id)), ...fresh]
-  try {
-    revalidatePath('/trends', 'layout')
-  } catch {}
+  refreshTrendPages()
   return saveTrend(row.date, {
     results,
     status: results.some((r) => r.ok) ? 'posted' : 'approved',
@@ -125,6 +123,25 @@ export async function postTrend(now = new Date()) {
   return row ? publish(row) : { skipped: true }
 }
 
+/** Render a row's card image and store it under a fresh name (so caches pick it up). */
+const drawTrend = async (row) =>
+  saveQuoteImage(`trend-${row.date}-${Date.now()}.jpg`, await renderQuoteCard({ n: cardLabel(row), text: row.text, author: trends.author, tags: row.tags }))
+
+const refreshTrendPages = () => {
+  try {
+    revalidatePath('/trends', 'layout')
+    revalidatePath('/')
+  } catch {}
+}
+
+/** One-off: redraw every trend card with the current corner rules. */
+export async function redrawTrends() {
+  const rows = await readTrends()
+  for (const row of rows) await saveTrend(row.date, { src: await drawTrend(row) })
+  refreshTrendPages()
+  return { redrawn: rows.length }
+}
+
 /** Dashboard: save an edit, approve or skip. Approving after 11 pm posts at once. */
 export async function updateTrend({ date, text, action }, now = new Date()) {
   const [row] = await readTrends({ date })
@@ -135,8 +152,7 @@ export async function updateTrend({ date, text, action }, now = new Date()) {
   let patch = { status: { approve: 'approved', skip: 'skipped' }[action] || row.status }
   if (action === 'save' || (text?.trim() && text.trim() !== row.text)) {
     const next = text?.trim() || row.text
-    const image = await renderQuoteCard({ n: cardLabel(row), text: next, author: trends.author, tags: row.tags })
-    patch = { ...patch, text: next, src: await saveQuoteImage(`trend-${date}-${Date.now()}.jpg`, image) }
+    patch = { ...patch, text: next, src: await drawTrend({ ...row, text: next }) }
   }
   const saved = await saveTrend(date, patch)
   return action === 'approve' && pastPostHour(date, now) ? publish(saved) : saved
