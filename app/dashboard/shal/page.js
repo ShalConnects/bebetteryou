@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import GymCard from '@/components/dashboard/GymCard'
+import RefreshNews from '@/components/dashboard/RefreshNews'
 import { DashPage, DashPanel, Stat } from '@/components/dashboard/ui'
 import { requireAdminPage } from '@/libs/dashboard-auth'
 import { getStatus } from '@/libs/shal-outreach/run'
@@ -13,6 +14,7 @@ export const metadata = { title: 'ShalConnects Today' }
 export const dynamic = 'force-dynamic'
 
 const longDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeZone: 'Asia/Dhaka' })
+const clock = new Intl.DateTimeFormat('en-GB', { timeStyle: 'short', timeZone: 'Asia/Dhaka' })
 const open = (href) => (
   <Button asChild variant="outline" size="sm">
     <Link href={href}>Open</Link>
@@ -39,14 +41,14 @@ export default async function ShalToday() {
                 <Stat label="Sent today" value={`${o.usedToday}/${o.cap}`} />
                 <Stat label="Left to send" value={o.remaining} />
                 <Stat label="Bounce rate" value={<span className={rate > MAX_BAD_RATE * 0.8 ? 'text-destructive' : ''}>{(rate * 100).toFixed(1)}%</span>} hint={o.health?.paused ? 'Paused: over 30%' : `pauses over ${MAX_BAD_RATE * 100}%`} />
-                <Stat label="Sent in total" value={o.sentTotal} />
+                <Stat label="Replies" value={o.replied} hint={`of ${o.sentTotal.toLocaleString()} sent`} />
               </div>
             ) : (
               <Failed error={outreach.error} />
             )}
           </DashPanel>
 
-          <DashPanel title="News" description="Refreshed daily at 8 pm Bangladesh time.">
+          <DashPanel title="News" description={t ? `Updated ${clock.format(new Date(t.newsAt))}` : null} action={<RefreshNews />}>
             {t ? (
               t.news.map(({ label, items }) => (
                 <section key={label}>
@@ -80,7 +82,7 @@ export default async function ShalToday() {
             )}
           </DashPanel>
 
-          <DashPanel title="Posting" description="Latest personal posts." action={open('/dashboard/outreach')}>
+          <DashPanel title="Posting" description="Latest personal posts." action={open('/dashboard/shal/post')}>
             {posts.value ? (
               <ul className="space-y-2 text-sm">
                 {posts.value.slice(0, 5).map((p) => (

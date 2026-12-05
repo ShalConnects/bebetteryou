@@ -14,6 +14,7 @@ const SentSchema = new mongoose.Schema(
   {
     email: { type: String, required: true, lowercase: true, trim: true },
     day: { type: String, required: true },
+    repliedAt: Date,
   },
   { timestamps: { createdAt: true, updatedAt: false } }
 )

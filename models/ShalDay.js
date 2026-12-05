@@ -5,6 +5,7 @@ const ShalDaySchema = new mongoose.Schema(
   {
     date: { type: String, required: true, unique: true },
     news: { type: mongoose.Schema.Types.Mixed, default: undefined },
+    newsAt: Date,
     gym: { type: mongoose.Schema.Types.Mixed, default: undefined },
   },
   { timestamps: true }

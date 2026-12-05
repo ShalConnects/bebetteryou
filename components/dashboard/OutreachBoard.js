@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { DashPanel, Stat } from '@/components/dashboard/ui'
-import ShalPostBoard from '@/components/dashboard/ShalPostBoard'
 
 const CONTACT_FILTERS = [
   ['all', 'All'],
@@ -232,7 +231,6 @@ export default function OutreachBoard({ initialStatus, initialPreview }) {
     ['contacts', 'Contacts'],
     ['tools', 'Tools'],
     ['sends', 'Sends'],
-    ['post', 'Post'],
   ]
 
   return (
@@ -257,10 +255,11 @@ export default function OutreachBoard({ initialStatus, initialPreview }) {
 
       {tab === 'overview' && status ? (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7">
             <Stat label="Valid on list" value={status.valid} hint={status.listMissing ? 'No list yet' : null} />
             <Stat label="Remaining" value={status.remaining} hint={`${status.sentTotal?.toLocaleString() ?? 0} sent so far`} />
             <Stat label="Sent today" value={`${status.usedToday}/${status.cap}`} hint={`${status.roomToday} left`} />
+            <Stat label="Replies" value={status.replied ?? 0} hint={ofSent(status.replied)} />
             <Stat label="Unsubscribed" value={status.unsubscribed} hint={ofSent(status.unsubscribed)} />
             <Stat label="Bounces" value={status.bounced ?? 0} hint={ofSent(status.bounced)} />
             <Stat label="Complaints" value={status.complained ?? 0} hint={ofSent(status.complained)} />
@@ -442,7 +441,7 @@ export default function OutreachBoard({ initialStatus, initialPreview }) {
                           )}
                         </td>
                         <td className="px-3 py-2">
-                          <StatusPill status={row.status} reason={row.reason} />
+                          <StatusPill status={row.status} reason={row.reason} replied={row.replied} />
                         </td>
                         <td className="px-3 py-2 text-muted-foreground">{row.sentDay || '—'}</td>
                         <td className="px-3 py-2">
@@ -466,16 +465,26 @@ export default function OutreachBoard({ initialStatus, initialPreview }) {
                                 Edit
                               </button>
                               {row.status === 'sent' ? (
-                                <button
-                                  type="button"
-                                  className="btn"
-                                  disabled={Boolean(busy)}
-                                  onClick={() =>
-                                    run('contact-clear-sent', { email: row.email }, { reloadContacts: true })
-                                  }
-                                >
-                                  Mark unsent
-                                </button>
+                                <>
+                                  <button
+                                    type="button"
+                                    className="btn"
+                                    disabled={Boolean(busy)}
+                                    onClick={() => run('contact-replied', { email: row.email, replied: !row.replied }, { reloadContacts: true })}
+                                  >
+                                    {row.replied ? 'Not replied' : 'Replied'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn"
+                                    disabled={Boolean(busy)}
+                                    onClick={() =>
+                                      run('contact-clear-sent', { email: row.email }, { reloadContacts: true })
+                                    }
+                                  >
+                                    Mark unsent
+                                  </button>
+                                </>
                               ) : null}
                               {row.status === 'stopped' ? (
                                 <button
@@ -579,7 +588,6 @@ export default function OutreachBoard({ initialStatus, initialPreview }) {
         </>
       ) : null}
 
-      {tab === 'post' ? <ShalPostBoard /> : null}
 
       {tab === 'tools' ? (
         <>
@@ -854,14 +862,14 @@ function SendProgressBar({ progress }) {
 }
 
 
-function StatusPill({ status, reason }) {
+function StatusPill({ status, reason, replied }) {
   const styles =
     status === 'stopped'
       ? 'bg-destructive/10 text-destructive'
       : status === 'sent'
         ? 'bg-primary/10 text-primary'
         : 'bg-muted text-muted-foreground'
-  const label = status === 'stopped' ? 'Unsubscribed' : status === 'sent' ? 'Sent' : 'Not sent'
+  const label = status === 'stopped' ? 'Unsubscribed' : replied ? 'Replied' : status === 'sent' ? 'Sent' : 'Not sent'
   return (
     <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${styles}`} title={reason || undefined}>
       {label}

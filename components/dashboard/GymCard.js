@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
+import { postToday } from './today-api'
 
 const GOAL = 3
 
@@ -17,8 +18,7 @@ export default function GymCard({ today, weeks, recent }) {
     setBusy(true)
     setError('')
     try {
-      const res = await fetch('/api/shal-today', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ note: value }) })
-      if (!res.ok) throw new Error((await res.json()).error || 'Save failed')
+      await postToday({ note: value })
       router.refresh()
     } catch (e) {
       setError(e.message)

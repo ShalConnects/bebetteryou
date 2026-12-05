@@ -44,6 +44,7 @@ function annotateContacts(rows, sentMap, stopMap) {
       status,
       reason: stop?.reason || '',
       sentDay: sent?.day || null,
+      replied: Boolean(sent?.repliedAt),
       createdAt: r.createdAt || null,
       updatedAt: r.updatedAt || null,
     }
@@ -53,7 +54,7 @@ function annotateContacts(rows, sentMap, stopMap) {
 async function mapsForEmails(emails) {
   if (!emails.length) return { sentMap: new Map(), stopMap: new Map() }
   const [sentRows, stopRows] = await Promise.all([
-    ShalOutreachSent.find({ email: { $in: emails } }, { email: 1, day: 1, _id: 0 }).lean(),
+    ShalOutreachSent.find({ email: { $in: emails } }, { email: 1, day: 1, repliedAt: 1, _id: 0 }).lean(),
     ShalOutreachStop.find({ email: { $in: emails } }, { email: 1, reason: 1, _id: 0 }).lean(),
   ])
   return {
@@ -416,6 +417,7 @@ export async function listContacts({ q = '', filter = 'all', page = 1, pageSize 
         status: 'stopped',
         reason: r.reason || 'unsubscribe',
         sentDay: sentMap.get(r.email)?.day || null,
+        replied: Boolean(sentMap.get(r.email)?.repliedAt),
         createdAt: byEmail.get(r.email)?.createdAt || r.createdAt || null,
         updatedAt: byEmail.get(r.email)?.updatedAt || null,
       })),
@@ -445,6 +447,7 @@ export async function listContacts({ q = '', filter = 'all', page = 1, pageSize 
           status: stop ? 'stopped' : 'sent',
           reason: stop?.reason || '',
           sentDay: r.day || null,
+          replied: Boolean(r.repliedAt),
           createdAt: byEmail.get(r.email)?.createdAt || r.createdAt || null,
           updatedAt: byEmail.get(r.email)?.updatedAt || null,
         }
@@ -586,6 +589,14 @@ export async function clearContactSent(email) {
   return { cleared: result.deletedCount > 0, email: e }
 }
 
+/** Marks (or clears) a reply from someone who was mailed. */
+export async function markContactReplied(email, replied = true) {
+  await connectDB()
+  const e = normalizeEmail(email)
+  const result = await ShalOutreachSent.updateOne({ email: e }, replied ? { $set: { repliedAt: new Date() } } : { $unset: { repliedAt: 1 } })
+  return { replied: replied && result.matchedCount > 0, email: e }
+}
+
 /** Remove from stop list so outreach can mail again (blocked for bounce/complaint). */
 export async function resubscribeContact(email) {
   await connectDB()
@@ -664,10 +675,11 @@ export async function getStatus() {
   const today = day()
   // Fast counts only — avoid $lookup over ~178k contacts (that made localhost feel stuck).
   // remaining ≈ contacts not yet mailed; stopped-but-never-sent is a small edge case.
-  const [valid, sentTotal, unsubscribed, bounced, complained, usedToday, recentSent, recentUnsubscribed, recentEvents, recentRemoved, cleaned, bounceReasons, health] =
+  const [valid, sentTotal, replied, unsubscribed, bounced, complained, usedToday, recentSent, recentUnsubscribed, recentEvents, recentRemoved, cleaned, bounceReasons, health] =
     await Promise.all([
       ShalOutreachContact.countDocuments(),
       ShalOutreachSent.countDocuments(),
+      ShalOutreachSent.countDocuments({ repliedAt: { $exists: true } }),
       // People who opted out — bounces, complaints and dead domains are counted on their own.
       ShalOutreachStop.countDocuments({ reason: { $nin: ['bounced', 'complained', ...CLEAN_REASONS] } }),
       ShalOutreachEvent.countDocuments({ type: 'bounced' }),
@@ -709,6 +721,7 @@ export async function getStatus() {
     valid,
     cleaned,
     sentTotal,
+    replied,
     unsubscribed,
     bounced,
     complained,

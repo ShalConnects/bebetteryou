@@ -27,7 +27,7 @@ export async function pickNews(read = (url) => get(url).then((r) => r.text())) {
   })
 }
 
-export const refreshNews = async (date = bdDate()) => (await save(date, { news: await pickNews() })).news
+export const refreshNews = async (date = bdDate()) => (await save(date, { news: await pickNews(), newsAt: new Date() })).news
 
 /** `note` = check in (blank note is fine); `null` = undo today's check-in. */
 export const setGym = async (note, date = bdDate()) =>
@@ -42,13 +42,14 @@ export function weekCounts(dates, today = bdDate(), weeks = 4) {
   })
 }
 
-/** Today's headlines (fetched now if the cron has not yet) and the last 5 weeks of check-ins, newest first. */
+/** Today's headlines (refetched when missing or older than `news.maxAgeHours`) and the last 5 weeks of check-ins, newest first. */
 export async function readToday(date = bdDate()) {
   await connectDB()
   const [day, rows] = await Promise.all([
     ShalDay.findOne({ date }).lean(),
     ShalDay.find({ gym: { $ne: null }, date: { $gte: iso(Date.parse(date) - 35 * DAY) } }).sort({ date: -1 }).lean(),
   ])
-  const headlines = day?.news?.some((t) => t.items.length) ? day.news : await refreshNews(date).catch(() => [])
-  return { date, news: headlines, gyms: rows.map((r) => ({ date: r.date, note: r.gym.note })) }
+  const fresh = day?.news?.some((t) => t.items.length) && Date.now() - day.newsAt < news.maxAgeHours * 36e5
+  const headlines = fresh ? day.news : await refreshNews(date).catch(() => day?.news || [])
+  return { date, news: headlines, newsAt: fresh ? day.newsAt : new Date(), gyms: rows.map((r) => ({ date: r.date, note: r.gym.note })) }
 }

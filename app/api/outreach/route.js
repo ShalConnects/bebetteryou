@@ -12,6 +12,7 @@ import {
   preClean,
   previewBatch,
   removeOutreachContact,
+  markOutreachReplied,
   resetOutreachSent,
   restoreOutreachContact,
   sendSelfTest,
@@ -78,6 +79,9 @@ async function handlePost(request) {
     }
     if (action === 'contact-clear-sent') {
       return NextResponse.json(await resetOutreachSent(body?.email))
+    }
+    if (action === 'contact-replied') {
+      return NextResponse.json(await markOutreachReplied(body?.email, body?.replied !== false))
     }
     if (action === 'contact-resubscribe') {
       return NextResponse.json(await restoreOutreachContact(body?.email))

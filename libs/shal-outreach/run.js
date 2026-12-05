@@ -16,6 +16,7 @@ import {
   loadBouncedDomains,
   loadSentEmails,
   loadStoppedEmails,
+  markContactReplied,
   markSent,
   preClean,
   releaseSendLock,
@@ -271,6 +272,10 @@ export async function restoreOutreachContact(email) {
 }
 
 /** Env kill-switch for the daily social-cron outreach step. */
+export async function markOutreachReplied(email, replied) {
+  return { ...(await markContactReplied(email, replied)), status: await getStatus() }
+}
+
 export function outreachCronEnabled() {
   const raw = String(process.env.SHALCONNECTS_OUTREACH_CRON || '')
     .trim()
