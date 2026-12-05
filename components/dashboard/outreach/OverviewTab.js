@@ -26,32 +26,6 @@ export default function OverviewTab({ ofSent, preview, run, status }) {
               ) : null}
             </p>
           ) : null}
-          <DashPanel title="Sender" description="ShalConnects Resend only — never BeBetterYou quote mail. Storage: MongoDB.">
-            <p className="text-sm">
-              From: <span className="text-foreground">{status.from}</span>
-            </p>
-            <p className="text-sm text-muted-foreground">
-              API key: {status.hasResendKey ? 'set' : 'missing SHALCONNECTS_RESEND_API_KEY'}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Bounce/complaint webhook:{' '}
-              {status.hasWebhookSecret ? 'secret set' : 'missing SHALCONNECTS_RESEND_WEBHOOK_SECRET'}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Daily cron (after social @ 14:00 UTC):{' '}
-              {status.outreachCronEnabled
-                ? 'on — up to daily cap auto-sent'
-                : 'off — set SHALCONNECTS_OUTREACH_CRON=1 on Vercel'}
-            </p>
-            {status.webhookUrl ? (
-              <p className="mt-2 break-all rounded-md bg-muted px-2 py-1.5 text-xs text-muted-foreground">
-                Resend webhook URL: <span className="text-foreground">{status.webhookUrl}</span>
-                <br />
-                Events: email.bounced, email.complained
-              </p>
-            ) : null}
-            {status.loadError ? <p className="text-sm text-destructive">{status.loadError}</p> : null}
-          </DashPanel>
           {preview ? (
             <DashPanel title={`Next batch (${preview.batchSize})`} description="HTML + plain-text dry-run preview.">
               <p className="text-sm font-medium text-foreground">{preview.subject}</p>

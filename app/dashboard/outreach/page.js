@@ -48,7 +48,7 @@ export default async function OutreachPage() {
   return (
     <DashPage
       title="Outreach"
-      description="ShalConnects V9 · Shopify & WordPress · Mongo-backed · separate Resend from BeBetterYou quote mail."
+      description="Cold email to Shopify and WordPress store owners."
     >
       <OutreachBoard initialStatus={status} initialPreview={preview} />
     </DashPage>

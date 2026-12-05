@@ -1,7 +1,7 @@
 import { DashPanel } from '@/components/dashboard/ui'
 import { EmailTable } from '@/components/dashboard/outreach/parts'
 
-export default function SendsTab({ message, status }) {
+export default function SendsTab({ status }) {
   return (
         <>
           <DashPanel

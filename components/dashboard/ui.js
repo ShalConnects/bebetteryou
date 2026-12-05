@@ -59,6 +59,10 @@ export function DashPanel({ title, description, action, children, className, con
   )
 }
 
+/** An error the person has to act on. Passing confirmations go to toast() instead. */
+export const DashError = ({ children }) =>
+  children ? <p className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-red-300">{children}</p> : null
+
 export function Stat({ label, value, hint }) {
   return (
     <Card className="p-4">

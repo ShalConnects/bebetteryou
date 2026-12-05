@@ -1,7 +1,7 @@
 import { DashPanel } from '@/components/dashboard/ui'
 import { SendProgressBar, estimateSendSeconds, formatDuration, percent } from '@/components/dashboard/outreach/parts'
 
-export default function ToolsTab({ busy, confirmedOptIn, contacts, csv, error, fileName, importMode, load, message, onFile, run, sendProgress, setConfirmedOptIn, setCsv, setError, setImportMode, setUnsubEmail, status, unsubEmail }) {
+export default function ToolsTab({ busy, confirmedOptIn, contacts, csv, error, fileName, importMode, load, onFile, run, sendProgress, setConfirmedOptIn, setCsv, setError, setImportMode, setUnsubEmail, status, unsubEmail }) {
   return (
         <>
           <DashPanel
@@ -9,7 +9,7 @@ export default function ToolsTab({ busy, confirmedOptIn, contacts, csv, error, f
             description="CSV with email column or one email per line. Merge keeps existing contacts; Replace wipes the contact list first (sent/unsub history kept)."
           >
             <div className="flex flex-wrap items-center gap-3">
-              <label className="btn cursor-pointer">
+              <label className="btn btn-outline cursor-pointer">
                 Choose CSV
                 <input type="file" accept=".csv,text/csv,text/plain" className="hidden" onChange={onFile} />
               </label>
@@ -20,7 +20,7 @@ export default function ToolsTab({ busy, confirmedOptIn, contacts, csv, error, f
               onChange={(e) => setCsv(e.target.value)}
               rows={8}
               placeholder={'name,email\nAda,ada@example.com'}
-              className="mt-3 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="mt-3 w-full"
             />
             <div className="mt-3 flex flex-wrap gap-4 text-sm text-muted-foreground">
               <label className="flex items-center gap-2">
@@ -73,14 +73,14 @@ export default function ToolsTab({ busy, confirmedOptIn, contacts, csv, error, f
             title="Pre-clean list"
             description="Fixes typo domains (.con → .com), deletes throwaway addresses and skips personal mailboxes (Gmail, Hotmail, old ISP accounts). Free, and restarts the bounce check."
           >
-            <button type="button" disabled={Boolean(busy)} onClick={() => run('clean')} className="btn">
+            <button type="button" disabled={Boolean(busy)} onClick={() => run('clean')} className="btn btn-outline">
               {busy === 'clean' ? 'Cleaning…' : 'Pre-clean list'}
             </button>
           </DashPanel>
 
           <DashPanel title="Send" description="Self-test → hello@shalconnects.com. Send uses today’s remaining room.">
             <div className="flex flex-wrap gap-2">
-              <button type="button" disabled={Boolean(busy)} onClick={() => run('self')} className="btn">
+              <button type="button" disabled={Boolean(busy)} onClick={() => run('self')} className="btn btn-outline">
                 {busy === 'self' ? 'Sending…' : 'Send self-test'}
               </button>
               <button
@@ -110,7 +110,7 @@ export default function ToolsTab({ busy, confirmedOptIn, contacts, csv, error, f
                 type="button"
                 disabled={Boolean(busy)}
                 onClick={() => load().catch((e) => setError(e.message))}
-                className="btn"
+                className="btn btn-outline"
               >
                 Refresh
               </button>
@@ -149,17 +149,43 @@ export default function ToolsTab({ busy, confirmedOptIn, contacts, csv, error, f
                 value={unsubEmail}
                 onChange={(e) => setUnsubEmail(e.target.value)}
                 placeholder="email@example.com"
-                className="min-w-[220px] flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm"
+                className="min-w-[220px] flex-1"
               />
               <button
                 type="button"
                 disabled={Boolean(busy) || !unsubEmail.trim()}
                 onClick={() => run('unsubscribe', { email: unsubEmail.trim() })}
-                className="btn"
+                className="btn btn-danger"
               >
                 {busy === 'unsubscribe' ? 'Saving…' : 'Unsubscribe'}
               </button>
             </div>
+          </DashPanel>
+          <DashPanel title="Sender setup" description="ShalConnects Resend only — never BeBetterYou quote mail. Storage: MongoDB.">
+            <p className="text-sm">
+              From: <span className="text-foreground">{status.from}</span>
+            </p>
+            <p className="text-sm text-muted-foreground">
+              API key: {status.hasResendKey ? 'set' : 'missing SHALCONNECTS_RESEND_API_KEY'}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Bounce/complaint webhook:{' '}
+              {status.hasWebhookSecret ? 'secret set' : 'missing SHALCONNECTS_RESEND_WEBHOOK_SECRET'}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Daily cron (after social @ 14:00 UTC):{' '}
+              {status.outreachCronEnabled
+                ? 'on — up to daily cap auto-sent'
+                : 'off — set SHALCONNECTS_OUTREACH_CRON=1 on Vercel'}
+            </p>
+            {status.webhookUrl ? (
+              <p className="mt-2 break-all rounded-md bg-muted px-2 py-1.5 text-xs text-muted-foreground">
+                Resend webhook URL: <span className="text-foreground">{status.webhookUrl}</span>
+                <br />
+                Events: email.bounced, email.complained
+              </p>
+            ) : null}
+            {status.loadError ? <p className="text-sm text-destructive">{status.loadError}</p> : null}
           </DashPanel>
         </>
   )

@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { DashPanel } from '@/components/dashboard/ui'
+import { DashError, DashPanel } from '@/components/dashboard/ui'
+import { toast } from '@/components/dashboard/toast'
 import { adminDays } from '@/libs/dashboard-ops'
 import { adapt, SEP } from '@/libs/shal-social/adapt'
 import { FIELDS, NETWORKS } from '@/libs/shal-social/networks'
@@ -15,7 +16,7 @@ const CONNECT_NOTE = {
   config: 'Connect is not set up yet: the app ID and secret are missing on the server.',
   state: 'That sign-in expired. Try again.',
 }
-const field = 'w-full rounded-md border border-border bg-background px-3 py-2 text-sm'
+const field = 'w-full'
 
 async function api(body) {
   const res = await fetch(
@@ -64,7 +65,6 @@ export default function ShalPostBoard() {
   const [date, setDate] = useState('')
   const [keys, setKeys] = useState({})
   const [busy, setBusy] = useState('')
-  const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
   const load = useCallback(() => api().then(setData).catch((e) => setError(e.message)), [])
@@ -75,7 +75,7 @@ export default function ShalPostBoard() {
     const [net, status] = (q.get('connect') || '').split(':')
     if (NETWORKS[net]) {
       const note = CONNECT_NOTE[status] || `Could not connect: ${q.get('why') || 'unknown error'}`
-      status === 'connected' ? setMessage(`${NETWORKS[net]}: ${note}`) : setError(`${NETWORKS[net]}: ${note}`)
+      status === 'connected' ? toast(`${NETWORKS[net]}: ${note}`) : setError(`${NETWORKS[net]}: ${note}`)
       window.history.replaceState(null, '', window.location.pathname)
     }
   }, [load])
@@ -101,7 +101,7 @@ export default function ShalPostBoard() {
   async function run(label, body, done) {
     setBusy(label)
     setError('')
-    setMessage('')
+    toast('')
     try {
       const res = await api(body)
       done?.(res)
@@ -120,7 +120,7 @@ export default function ShalPostBoard() {
       'post',
       { action: 'post', draftId, text, image, posts: Object.fromEntries(chosen.map((n) => [n, view(n)])), runAt: later ? `${date}T14:00:00Z` : null },
       ({ post }) => {
-        setMessage(later ? `Scheduled for ${date}, 14:00 UTC.` : outcome(post?.results))
+        toast(later ? `Scheduled for ${date}, 14:00 UTC.` : outcome(post?.results))
         reset()
       }
     )
@@ -128,7 +128,7 @@ export default function ShalPostBoard() {
   const saveDraft = () =>
     run('draft', { action: 'draft', id: draftId, text, image, linkInPost }, ({ post }) => {
       setDraftId(post.id)
-      setMessage('Draft saved. Find it under Drafts below.')
+      toast('Draft saved. Find it under Drafts below.')
     })
 
   const openDraft = (id) =>
@@ -147,14 +147,13 @@ export default function ShalPostBoard() {
       { action: 'connect', network: net, values: Object.fromEntries(FIELDS[net].map(([k]) => [k, keys[`${net}.${k}`] || ''])) },
       () => {
         setKeys((k) => Object.fromEntries(Object.entries(k).filter(([key]) => !key.startsWith(`${net}.`))))
-        setMessage(`${NETWORKS[net]} saved.`)
+        toast(`${NETWORKS[net]} saved.`)
       }
     )
 
   return (
     <>
-      {error ? <p className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-red-300">{error}</p> : null}
-      {message ? <p className="rounded-lg border border-border bg-muted/40 p-3 text-sm">{message}</p> : null}
+      <DashError>{error}</DashError>
 
       <DashPanel title="Write a post" description="Write once. Each network gets its own version below, which you can edit before posting.">
         <textarea
@@ -169,7 +168,7 @@ export default function ShalPostBoard() {
         />
         <p className="mt-1 text-xs text-muted-foreground">Editing this text rebuilds the versions below, so write it first.</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <label className="btn cursor-pointer">
+          <label className="btn btn-outline cursor-pointer">
             {image ? 'Change image' : 'Add image'}
             <input
               type="file"
@@ -182,7 +181,7 @@ export default function ShalPostBoard() {
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={image} alt="" className="h-14 w-14 rounded-md object-cover" />
-              <button type="button" className="btn" onClick={() => setImage('')}>
+              <button type="button" className="btn btn-outline" onClick={() => setImage('')}>
                 Remove
               </button>
             </>
@@ -210,11 +209,11 @@ export default function ShalPostBoard() {
           <span className="text-xs text-muted-foreground">(more clicks, but fewer people see it. Off puts it in a comment or reply)</span>
         </label>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" className="btn" disabled={Boolean(busy) || !text.trim()} onClick={saveDraft}>
+          <button type="button" className="btn btn-outline" disabled={Boolean(busy) || !text.trim()} onClick={saveDraft}>
             {busy === 'draft' ? 'Saving…' : draftId ? 'Update draft' : 'Save as draft'}
           </button>
           {draftId ? (
-            <button type="button" className="btn" onClick={reset}>
+            <button type="button" className="btn btn-outline" onClick={reset}>
               Start a new post
             </button>
           ) : null}
@@ -293,10 +292,10 @@ export default function ShalPostBoard() {
               <li key={p.id} className="flex items-center justify-between gap-3 rounded-md border border-border p-3">
                 <span className="min-w-0 truncate">{p.text}{p.hasImage ? ' · image' : ''}</span>
                 <span className="flex shrink-0 gap-2">
-                  <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => openDraft(p.id)}>
+                  <button type="button" className="btn btn-outline" disabled={Boolean(busy)} onClick={() => openDraft(p.id)}>
                     Open
                   </button>
-                  <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => run(`del-${p.id}`, { action: 'delete-draft', id: p.id }, () => draftId === p.id && setDraftId(''))}>
+                  <button type="button" className="btn btn-danger" disabled={Boolean(busy)} onClick={() => run(`del-${p.id}`, { action: 'delete-draft', id: p.id }, () => draftId === p.id && setDraftId(''))}>
                     Delete
                   </button>
                 </span>
@@ -341,7 +340,7 @@ export default function ShalPostBoard() {
                     </button>
                   ) : null}
                   {p.status === 'pending' ? (
-                    <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => run(`cancel-${p.id}`, { action: 'cancel', id: p.id })}>
+                    <button type="button" className="btn btn-danger" disabled={Boolean(busy)} onClick={() => run(`cancel-${p.id}`, { action: 'cancel', id: p.id })}>
                       Cancel
                     </button>
                   ) : null}
@@ -380,7 +379,7 @@ export default function ShalPostBoard() {
                   </p>
                 ) : null}
                 <div className="flex flex-wrap items-center gap-2">
-                  <a className="btn" href={CONNECT_URL[net]}>
+                  <a className="btn btn-outline" href={CONNECT_URL[net]}>
                     {acct?.connected && !acct.shared ? 'Reconnect' : `Connect ${NETWORKS[net]}`}
                   </a>
                   {acct?.pages?.length > 1 ? (
@@ -415,7 +414,7 @@ export default function ShalPostBoard() {
                         />
                       ))}
                     </div>
-                    <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => save(net)}>
+                    <button type="button" className="btn btn-outline" disabled={Boolean(busy)} onClick={() => save(net)}>
                       {busy === `save-${net}` ? 'Saving…' : 'Save'}
                     </button>
                   </div>

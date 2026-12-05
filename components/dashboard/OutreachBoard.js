@@ -1,6 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { DashError } from '@/components/dashboard/ui'
+import { toast } from '@/components/dashboard/toast'
 import ContactsTab from '@/components/dashboard/outreach/ContactsTab'
 import OverviewTab from '@/components/dashboard/outreach/OverviewTab'
 import SendsTab from '@/components/dashboard/outreach/SendsTab'
@@ -13,7 +15,6 @@ export default function OutreachBoard({ initialStatus, initialPreview }) {
   const ofSent = (n) => (status?.sentTotal ? `${percent((n || 0) / status.sentTotal)} of sent` : null)
   const [preview, setPreview] = useState(initialPreview)
   const [busy, setBusy] = useState('')
-  const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [csv, setCsv] = useState('')
   const [fileName, setFileName] = useState('')
@@ -109,7 +110,7 @@ export default function OutreachBoard({ initialStatus, initialPreview }) {
   async function run(action, body = {}, { reloadContacts = false } = {}) {
     setBusy(action)
     setError('')
-    setMessage('')
+    toast('')
     if (action === 'send') {
       setSendProgress({
         active: true,
@@ -131,10 +132,10 @@ export default function OutreachBoard({ initialStatus, initialPreview }) {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Request failed')
-      if (action === 'self') setMessage(`Self-test sent${data.id ? ` (${data.id})` : ''}`)
+      if (action === 'self') toast(`Self-test sent${data.id ? ` (${data.id})` : ''}`)
       if (action === 'send') {
         const secs = data.durationMs ? Math.round(data.durationMs / 1000) : null
-        setMessage(
+        toast(
           data.paused
             ? 'Paused: bounce rate too high — nothing sent.'
             : `Finished: sent ${data.sent} of ${data.attempted}` +
@@ -145,7 +146,7 @@ export default function OutreachBoard({ initialStatus, initialPreview }) {
         else await pollSendProgress()
       }
       if (action === 'import') {
-        setMessage(
+        toast(
           `${data.mode === 'replace' ? 'Replaced' : 'Merged'} ${data.upserted ?? data.total} · invalid ${data.invalidCount} · dupes ${data.duplicateCount}`
         )
         setCsv('')
@@ -156,26 +157,26 @@ export default function OutreachBoard({ initialStatus, initialPreview }) {
         const parts = Object.entries(data.byReason)
           .filter(([, n]) => n)
           .map(([reason, n]) => `${n.toLocaleString()} ${reason.replace(/-/g, ' ')}`)
-        setMessage(
+        toast(
           `Pre-clean: kept ${data.kept.toLocaleString()} of ${data.checked.toLocaleString()} · fixed ${data.fixed} typo domains · deleted ${data.deleted} throwaway · skipped ${parts.join(', ') || 'none'}`
         )
       }
       if (action === 'unsubscribe') {
-        setMessage(data.added ? `Unsubscribed ${data.email}` : `Already stopped: ${data.email}`)
+        toast(data.added ? `Unsubscribed ${data.email}` : `Already stopped: ${data.email}`)
         setUnsubEmail('')
       }
       if (action === 'contact-add') {
-        setMessage(`Added ${data.contact?.email}`)
+        toast(`Added ${data.contact?.email}`)
         setAddName('')
         setAddEmail('')
       }
-      if (action === 'contact-update') setMessage(`Updated ${data.contact?.email}`)
-      if (action === 'contact-delete') setMessage(`Deleted ${data.email}`)
+      if (action === 'contact-update') toast(`Updated ${data.contact?.email}`)
+      if (action === 'contact-delete') toast(`Deleted ${data.email}`)
       if (action === 'contact-clear-sent') {
-        setMessage(data.cleared ? `Cleared sent for ${data.email}` : `No send record for ${data.email}`)
+        toast(data.cleared ? `Cleared sent for ${data.email}` : `No send record for ${data.email}`)
       }
       if (action === 'contact-resubscribe') {
-        setMessage(data.restored ? `Resubscribed ${data.email}` : `${data.email} was not stopped`)
+        toast(data.restored ? `Resubscribed ${data.email}` : `${data.email} was not stopped`)
       }
       if (data.status) setStatus(data.status)
       else await load()
@@ -245,17 +246,16 @@ export default function OutreachBoard({ initialStatus, initialPreview }) {
         ))}
       </nav>
 
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
-      {message ? <p className="text-sm text-primary">{message}</p> : null}
+      <DashError>{error}</DashError>
 
       {tab === 'overview' && status ? <OverviewTab ofSent={ofSent} preview={preview} run={run} status={status} /> : null}
 
       {tab === 'contacts' ? <ContactsTab addEmail={addEmail} addName={addName} busy={busy} cancelEdit={cancelEdit} contactFilter={contactFilter} contactPage={contactPage} contactPages={contactPages} contactQuery={contactQuery} contactTotal={contactTotal} contacts={contacts} contactsLoading={contactsLoading} editEmail={editEmail} editName={editName} editingEmail={editingEmail} loadContacts={loadContacts} run={run} saveEdit={saveEdit} setAddEmail={setAddEmail} setAddName={setAddName} setContactFilter={setContactFilter} setContactPage={setContactPage} setContactQuery={setContactQuery} setContactSearch={setContactSearch} setEditEmail={setEditEmail} setEditName={setEditName} startEdit={startEdit} status={status} /> : null}
 
 
-      {tab === 'tools' ? <ToolsTab busy={busy} confirmedOptIn={confirmedOptIn} contacts={contacts} csv={csv} error={error} fileName={fileName} importMode={importMode} load={load} message={message} onFile={onFile} run={run} sendProgress={sendProgress} setConfirmedOptIn={setConfirmedOptIn} setCsv={setCsv} setError={setError} setImportMode={setImportMode} setUnsubEmail={setUnsubEmail} status={status} unsubEmail={unsubEmail} /> : null}
+      {tab === 'tools' ? <ToolsTab busy={busy} confirmedOptIn={confirmedOptIn} contacts={contacts} csv={csv} error={error} fileName={fileName} importMode={importMode} load={load} onFile={onFile} run={run} sendProgress={sendProgress} setConfirmedOptIn={setConfirmedOptIn} setCsv={setCsv} setError={setError} setImportMode={setImportMode} setUnsubEmail={setUnsubEmail} status={status} unsubEmail={unsubEmail} /> : null}
 
-      {tab === 'sends' ? <SendsTab message={message} status={status} /> : null}
+      {tab === 'sends' ? <SendsTab status={status} /> : null}
     </div>
   )
 }

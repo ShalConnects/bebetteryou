@@ -21,12 +21,12 @@ export default function ContactsTab({ addEmail, addName, busy, cancelEdit, conta
                     }
                   }}
                   placeholder="ada@ or Ada"
-                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                  className="w-full"
                 />
               </label>
               <button
                 type="button"
-                className="btn"
+                className="btn btn-outline"
                 disabled={contactsLoading}
                 onClick={() => {
                   setContactPage(1)
@@ -37,7 +37,7 @@ export default function ContactsTab({ addEmail, addName, busy, cancelEdit, conta
               </button>
               <button
                 type="button"
-                className="btn"
+                className="btn btn-outline"
                 disabled={contactsLoading}
                 onClick={() => {
                   setContactQuery('')
@@ -135,20 +135,20 @@ export default function ContactsTab({ addEmail, addName, busy, cancelEdit, conta
                               >
                                 Save
                               </button>
-                              <button type="button" className="btn" onClick={cancelEdit}>
+                              <button type="button" className="btn btn-outline" onClick={cancelEdit}>
                                 Cancel
                               </button>
                             </div>
                           ) : (
                             <div className="flex flex-wrap gap-1">
-                              <button type="button" className="btn" onClick={() => startEdit(row)}>
+                              <button type="button" className="btn btn-outline" onClick={() => startEdit(row)}>
                                 Edit
                               </button>
                               {row.status === 'sent' ? (
                                 <>
                                   <button
                                     type="button"
-                                    className="btn"
+                                    className="btn btn-outline"
                                     disabled={Boolean(busy)}
                                     onClick={() => run('contact-replied', { email: row.email, replied: !row.replied }, { reloadContacts: true })}
                                   >
@@ -156,7 +156,7 @@ export default function ContactsTab({ addEmail, addName, busy, cancelEdit, conta
                                   </button>
                                   <button
                                     type="button"
-                                    className="btn"
+                                    className="btn btn-outline"
                                     disabled={Boolean(busy)}
                                     onClick={() =>
                                       run('contact-clear-sent', { email: row.email }, { reloadContacts: true })
@@ -169,7 +169,7 @@ export default function ContactsTab({ addEmail, addName, busy, cancelEdit, conta
                               {row.status === 'stopped' ? (
                                 <button
                                   type="button"
-                                  className="btn"
+                                  className="btn btn-outline"
                                   disabled={Boolean(busy)}
                                   onClick={() =>
                                     run('contact-resubscribe', { email: row.email }, { reloadContacts: true })
@@ -180,7 +180,7 @@ export default function ContactsTab({ addEmail, addName, busy, cancelEdit, conta
                               ) : (
                                 <button
                                   type="button"
-                                  className="btn"
+                                  className="btn btn-danger"
                                   disabled={Boolean(busy)}
                                   onClick={() =>
                                     run('unsubscribe', { email: row.email }, { reloadContacts: true })
@@ -191,7 +191,7 @@ export default function ContactsTab({ addEmail, addName, busy, cancelEdit, conta
                               )}
                               <button
                                 type="button"
-                                className="btn"
+                                className="btn btn-danger"
                                 disabled={Boolean(busy)}
                                 onClick={() => {
                                   if (!window.confirm(`Delete ${row.email} from the contact list?`)) return
@@ -213,7 +213,7 @@ export default function ContactsTab({ addEmail, addName, busy, cancelEdit, conta
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                className="btn"
+                className="btn btn-outline"
                 disabled={contactPage <= 1 || contactsLoading}
                 onClick={() => setContactPage((p) => Math.max(1, p - 1))}
               >
@@ -221,7 +221,7 @@ export default function ContactsTab({ addEmail, addName, busy, cancelEdit, conta
               </button>
               <button
                 type="button"
-                className="btn"
+                className="btn btn-outline"
                 disabled={contactPage >= contactPages || contactsLoading}
                 onClick={() => setContactPage((p) => p + 1)}
               >
@@ -229,7 +229,7 @@ export default function ContactsTab({ addEmail, addName, busy, cancelEdit, conta
               </button>
               <button
                 type="button"
-                className="btn"
+                className="btn btn-outline"
                 disabled={contactsLoading}
                 onClick={() => loadContacts()}
               >
@@ -244,14 +244,14 @@ export default function ContactsTab({ addEmail, addName, busy, cancelEdit, conta
                 value={addName}
                 onChange={(e) => setAddName(e.target.value)}
                 placeholder="Name (optional)"
-                className="min-w-[160px] flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm"
+                className="min-w-[160px] flex-1"
               />
               <input
                 type="email"
                 value={addEmail}
                 onChange={(e) => setAddEmail(e.target.value)}
                 placeholder="email@example.com"
-                className="min-w-[220px] flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm"
+                className="min-w-[220px] flex-1"
               />
               <button
                 type="button"
