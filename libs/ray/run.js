@@ -120,8 +120,7 @@ async function postDue(rows, quotes, now) {
     )
     const results = [...done, ...fresh]
     try {
-      revalidatePath('/ray')
-      revalidatePath(`/quotes/${r.slug}`)
+      for (const page of ['/', '/ray', `/ray/${r.slug}`, `/quotes/${r.slug}`]) revalidatePath(page)
     } catch {}
     const failed = results.filter((x) => !x.ok)
     await saveRay(r.slug, {

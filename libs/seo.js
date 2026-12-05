@@ -8,6 +8,7 @@ import { listPosts } from '@/libs/blog'
 import { postHref } from '@/libs/blog-url'
 import { readTrends } from '@/libs/trends/store'
 import { trendPath } from '@/libs/trends/url'
+import { postedRays } from '@/libs/ray/store'
 
 export { sitePitch }
 
@@ -108,7 +109,13 @@ export async function getSitemapEntries() {
     changeFrequency: 'yearly',
     priority: 0.5,
   }))
-  return [...staticEntries, ...tagEntries, ...quoteEntries, ...trendEntries, ...postEntries]
+  const rayEntries = (await postedRays()).map((r) => ({
+    url: `${base}/ray/${r.slug}`,
+    lastModified: new Date(r.postAt),
+    changeFrequency: 'yearly',
+    priority: 0.5,
+  }))
+  return [...staticEntries, ...tagEntries, ...quoteEntries, ...trendEntries, ...rayEntries, ...postEntries]
 }
 
 /** Who we are + sitelinks search box. Rendered once, on the homepage. */

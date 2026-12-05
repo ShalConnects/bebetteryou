@@ -37,6 +37,14 @@ export async function rayDueToday(now = new Date()) {
   return Object.values(await readRays()).some((r) => SENT.includes(r.status) && r.postAt && utcDateInput(new Date(r.postAt)) === today)
 }
 
+/** The next card that gets a Ray video (soonest pending Ray-day post), for the public page. */
+export async function nextRaySlot(now = new Date()) {
+  const next = (await listAllSchedules())
+    .filter((s) => s.status === 'pending' && isRayDay(s.runAt) && new Date(s.runAt) > now)
+    .sort((a, b) => new Date(a.runAt) - new Date(b.runAt))[0]
+  return next ? { slug: next.slug, at: new Date(next.runAt).toISOString() } : null
+}
+
 /** Dashboard list: Ray-day cards in the next 14 days, plus the last 14 days' videos. */
 export async function rayBoard(now = new Date()) {
   const [schedules, rows, quotes] = await Promise.all([listAllSchedules(), readRays(), readQuotes()])

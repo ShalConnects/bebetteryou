@@ -1,11 +1,13 @@
 import Image from 'next/image'
+import Link from 'next/link'
 import JsonLd from '@/components/site/JsonLd'
 import RayVideo from '@/components/site/RayVideo'
-import { Page, PageIntro } from '@/components/site/ui'
+import { Page } from '@/components/site/ui'
 import { getUrl } from '@/config/app'
 import { ray } from '@/config/ray'
-import { listQuotes } from '@/libs/content'
-import { postedRays } from '@/libs/ray/store'
+import { getQuote } from '@/libs/content'
+import { nextRaySlot } from '@/libs/ray/plan'
+import { publicRays, rayPath, rayVideoJsonLd } from '@/libs/ray/public'
 import { buildMetadata } from '@/libs/seo'
 
 export const revalidate = 3600
@@ -16,38 +18,54 @@ export const metadata = buildMetadata({
   image: ray.portrait,
 })
 
-/** Ray's intro and every posted Ray video, newest first. */
+/** Ray's intro, the newest video playing, then every earlier one. */
 export default async function RayPage() {
-  const [rays, quotes] = await Promise.all([postedRays(), listQuotes()])
-  const bySlug = Object.fromEntries(quotes.map((q) => [q.slug, q]))
+  const [rays, slot] = await Promise.all([publicRays(), nextRaySlot()])
+  const next = slot ? await getQuote(slot.slug) : null
+  const [latest, ...older] = rays
   return (
     <Page>
-      <PageIntro srTitle="Meet Ray">
-        Three times a week Ray talks through one of our cards in a few seconds. {ray.aiNote} His face and voice are
-        generated; the words come from our cards.
-      </PageIntro>
-      <Image src={ray.portrait} alt="Ray" width={160} height={160} className="mx-auto mb-10 size-40 rounded-full object-cover" priority />
-      {rays.length ? (
-        <div className="grid grid-cols-1 gap-10 min-[480px]:grid-cols-2 md:grid-cols-3">
-          {rays.map((r) => (
-            <RayVideo key={r.slug} ray={r} quote={bySlug[r.slug]} />
-          ))}
+      <header className="mx-auto mb-12 flex max-w-2xl flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
+        <Image src={ray.portrait} alt="Ray" width={160} height={160} className="size-32 shrink-0 rounded-full object-cover sm:size-40" priority />
+        <div className="space-y-3">
+          <h1 className="heading">Meet Ray</h1>
+          <p className="lede">
+            Three times a week Ray talks through one of our cards in a few seconds. {ray.aiNote} His face and voice are
+            generated; the words come from our cards.
+          </p>
+          <p className="text-sm text-quiet">
+            {ray.scheduleNote}
+            {next ? (
+              <>
+                {' '}
+                Next:{' '}
+                <Link href={`/quotes/${next.slug}`} className="underline-offset-2 hover:underline">
+                  #{next.n}
+                </Link>
+                .
+              </>
+            ) : null}
+          </p>
         </div>
+      </header>
+
+      {latest ? (
+        <>
+          <section className="mx-auto mb-16 max-w-sm" aria-label="Newest video">
+            <RayVideo ray={latest} quote={latest.quote} href={rayPath(latest.slug)} featured />
+          </section>
+          {older.length ? (
+            <div className="grid grid-cols-1 gap-10 min-[480px]:grid-cols-2 md:grid-cols-3">
+              {older.map((r) => (
+                <RayVideo key={r.slug} ray={r} quote={r.quote} href={rayPath(r.slug)} />
+              ))}
+            </div>
+          ) : null}
+        </>
       ) : (
         <p className="text-center text-quiet">Ray&rsquo;s first video is on its way.</p>
       )}
-      <JsonLd
-        data={rays.map((r) => ({
-          '@context': 'https://schema.org',
-          '@type': 'VideoObject',
-          name: `Ray on card #${bySlug[r.slug]?.n ?? ''}`.trim(),
-          description: bySlug[r.slug]?.text || r.script,
-          thumbnailUrl: r.poster,
-          contentUrl: r.videoUrl,
-          uploadDate: new Date(r.postAt).toISOString(),
-          embedUrl: getUrl(`/ray#${r.slug}`),
-        }))}
-      />
+      <JsonLd data={rays.map(rayVideoJsonLd)} />
     </Page>
   )
 }

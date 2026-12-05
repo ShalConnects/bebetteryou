@@ -29,6 +29,8 @@ export const ray = {
   /** Burned-in captions. `highlight` (lit word + hook) is ASS &HBBGGRR& — brand green #34D399. */
   captions: { font: 'BBY Caption', highlight: '&H99D334&', mark: 'bebetteryou.online', hookSeconds: 2 },
   aiNote: 'Ray is an AI character.',
+  /** Public schedule line on /ray (posts go out at 14:00 UTC). */
+  scheduleNote: 'New videos Mon, Wed & Sat at 8 pm Bangladesh time (9 am New York).',
 }
 
 /** The words Ray says plus the on-screen hook, as Higgsfield's prompt. */

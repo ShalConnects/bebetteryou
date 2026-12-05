@@ -2,6 +2,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import Hero from '@/components/Hero'
 import DeckStrip from '@/components/site/DeckStrip'
+import RayStrip from '@/components/site/RayStrip'
+import { publicRays } from '@/libs/ray/public'
 import NewsletterForm from '@/components/site/NewsletterForm'
 import ReadDeeper from '@/components/site/ReadDeeper'
 import WearIt from '@/components/site/WearIt'
@@ -35,6 +37,7 @@ export default async function Home() {
   }))
   const newest = [...pool].sort((a, b) => b.n - a.n)
   const moods = await listMoodIntents()
+  const [latestRay] = await publicRays()
 
   const posts = appConfig.features.enableBlog ? listPosts().slice(0, HOME_BLOG_COUNT) : []
   const [book] = appConfig.features.enableBooks ? await withBookPrices(sample(listBooks(), 1)) : []
@@ -47,6 +50,7 @@ export default async function Home() {
       <Hero quotes={pool} moods={moods} video={heroVideo} />
 
       <DeckStrip items={newest.slice(0, homeQuoteCount)} />
+      <RayStrip ray={latestRay} />
       {printLive && printable ? <WearIt quote={printable} /> : null}
       <ReadDeeper posts={posts} minutes={posts.map(readingMinutes)} book={book} />
 

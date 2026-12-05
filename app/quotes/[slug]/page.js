@@ -62,7 +62,7 @@ export default async function QuotePage({ params }) {
       {rayVideo ? (
         <section className="mt-12 space-y-3 text-center">
           <h2 className="font-display text-lg text-body">▶ Watch Ray talk about this card</h2>
-          <RayVideo ray={rayVideo} compact />
+          <RayVideo ray={rayVideo} href={`/ray/${rayVideo.slug}`} compact />
         </section>
       ) : null}
       <JsonLd data={quoteJsonLd(quote, share.url)} />
