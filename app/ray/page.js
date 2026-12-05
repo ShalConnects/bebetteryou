@@ -1,11 +1,10 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import JsonLd from '@/components/site/JsonLd'
-import RayVideo from '@/components/site/RayVideo'
+import RayVideo, { rayDay } from '@/components/site/RayVideo'
 import { Page } from '@/components/site/ui'
 import { getUrl } from '@/config/app'
 import { ray } from '@/config/ray'
-import { getQuote } from '@/libs/content'
 import { nextRaySlot } from '@/libs/ray/plan'
 import { publicRays, rayPath, rayVideoJsonLd } from '@/libs/ray/public'
 import { buildMetadata } from '@/libs/seo'
@@ -21,7 +20,6 @@ export const metadata = buildMetadata({
 /** Ray's intro, the newest video playing, then every earlier one. */
 export default async function RayPage() {
   const [rays, slot] = await Promise.all([publicRays(), nextRaySlot()])
-  const next = slot ? await getQuote(slot.slug) : null
   const [latest, ...older] = rays
   return (
     <Page>
@@ -35,16 +33,7 @@ export default async function RayPage() {
           </p>
           <p className="text-sm text-quiet">
             {ray.scheduleNote}
-            {next ? (
-              <>
-                {' '}
-                Next:{' '}
-                <Link href={`/quotes/${next.slug}`} className="underline-offset-2 hover:underline">
-                  #{next.n}
-                </Link>
-                .
-              </>
-            ) : null}
+            {slot ? ` Next: ${rayDay(slot.at)}.` : null}
           </p>
         </div>
       </header>
