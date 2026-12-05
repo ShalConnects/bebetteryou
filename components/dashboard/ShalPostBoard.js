@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { DashPanel } from '@/components/dashboard/ui'
+import { adminDays } from '@/libs/dashboard-ops'
 import { adapt, SEP } from '@/libs/shal-social/adapt'
 import { FIELDS, NETWORKS } from '@/libs/shal-social/networks'
 
@@ -76,6 +77,10 @@ export default function ShalPostBoard() {
       window.history.replaceState(null, '', window.location.pathname)
     }
   }, [load])
+
+  // Next 14 days whose 14:00 UTC run is still ahead, like the BeBetterYou schedule calendar.
+  const slots = useMemo(() => adminDays(14).filter(({ key }) => new Date(`${key}T14:00:00Z`) > new Date()), [])
+  const taken = new Set((data?.posts || []).filter((p) => p.status === 'pending').map((p) => String(p.runAt).slice(0, 10)))
 
   const adapted = useMemo(() => adapt(text), [text])
   const view = (net) => ({ ...adapted[net], ...over[net] })
@@ -209,10 +214,22 @@ export default function ShalPostBoard() {
               <input type="radio" checked={!later} onChange={() => setLater(false)} /> Post now
             </label>
             <label className="flex items-center gap-2">
-              <input type="radio" checked={later} onChange={() => setLater(true)} /> Schedule
+              <input type="radio" checked={later} onChange={() => { setLater(true); setDate((d) => d || slots[0]?.key || '') }} /> Schedule
             </label>
             {later ? (
-              <input type="date" value={date} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} className="rounded-md border border-border bg-background px-2 py-1" />
+              <div className="flex w-full flex-wrap gap-2">
+                {slots.map(({ key, label }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setDate(key)}
+                    className={`rounded-md border px-2 py-1 text-xs ${date === key ? 'border-primary bg-primary/15 text-foreground' : 'border-border text-muted-foreground hover:border-primary/50'}`}
+                  >
+                    {label}
+                    {taken.has(key) ? ' ·1' : ''}
+                  </button>
+                ))}
+              </div>
             ) : null}
             <button type="button" className="btn" disabled={Boolean(busy) || (later && !date)} onClick={submit}>
               {busy === 'post' ? 'Posting…' : later ? 'Schedule' : `Post to ${chosen.map((n) => NETWORKS[n]).join(', ')}`}
