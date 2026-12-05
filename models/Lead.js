@@ -20,6 +20,8 @@ const LeadSchema = new mongoose.Schema({
     type: String,
     default: 'website',
   },
+  /** Newsletter only: 'site' signed up on bebetteryou.online (gets every card), 'import' came from a list upload (100-a-day rotation). */
+  origin: { type: String, enum: ['site', 'import'] },
   prefs: {
     type: PrefsSchema,
     default: () => ({ quotes: true, blog: true, books: true }),

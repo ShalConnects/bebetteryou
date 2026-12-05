@@ -13,6 +13,7 @@ import {
   eligibleBlogSubscriberFilter,
   eligibleBookSubscriberFilter,
   eligibleQuoteSubscriberFilter,
+  siteQuoteSubscriberFilter,
   isResendRateLimitError,
 } from '@/libs/newsletter-quote-batch'
 import { pickNewsletterExtras, pickQuoteDigest } from '@/libs/newsletter-picks'
@@ -82,6 +83,7 @@ export async function upsertNewsletterSubscriber({ email, prefs }) {
   const lead = await Lead.create({
     email,
     source: 'newsletter',
+    origin: 'site',
     prefs: nextPrefs,
     unsubscribeToken: newUnsubscribeToken(),
   })
@@ -295,14 +297,11 @@ async function fanOutPrefBatch(build, { kind, slug, filter, lastField, claimFiel
   }
 }
 
+/** 100 from the imported rotation, plus every site sign-up not yet mailed today. */
 async function fanOutQuoteBatch(build, { kind, slug }) {
-  return fanOutPrefBatch(build, {
-    kind,
-    slug,
-    filter: eligibleQuoteSubscriberFilter(),
-    lastField: 'lastQuoteEmailedAt',
-    claimField: 'lastQuoteClaimId',
-  })
+  const send = (filter) => fanOutPrefBatch(build, { kind, slug, filter, lastField: 'lastQuoteEmailedAt', claimField: 'lastQuoteClaimId' })
+  const rotation = await send(eligibleQuoteSubscriberFilter())
+  return { ...rotation, site: await send(siteQuoteSubscriberFilter()) }
 }
 
 export async function notifyQuoteSubscribers(quote) {
@@ -437,11 +436,12 @@ export async function listNewsletterSubscribersPage({
 export async function subscriberCounts(days = 7) {
   await connectDB()
   const since = new Date(Date.now() - days * 86_400_000)
-  const [active, recent] = await Promise.all([
+  const [active, recent, site] = await Promise.all([
     Lead.countDocuments(ACTIVE_FILTER),
     Lead.countDocuments({ ...ACTIVE_FILTER, createdAt: { $gte: since } }),
+    Lead.countDocuments({ ...ACTIVE_FILTER, origin: 'site' }),
   ])
-  return { active, recent }
+  return { active, recent, site }
 }
 
 /** Recent addresses for the test-email picker (not the full list). */
@@ -527,6 +527,7 @@ export async function importNewsletterSubscribers(rows) {
               unsubscribeToken: { $ifNull: ['$unsubscribeToken', token] },
               email,
               source: 'newsletter',
+              origin: { $ifNull: ['$origin', 'import'] },
               createdAt: { $ifNull: ['$createdAt', now] },
               // Imports are existing opt-ins — never queue a welcome blast.
               welcomeSentAt: { $ifNull: ['$welcomeSentAt', now] },
@@ -545,3 +546,16 @@ export async function importNewsletterSubscribers(rows) {
 }
 
 export { NEWSLETTER_IMPORT_MAX, parseNewsletterImportCsv }
+
+/** Day the original list was uploaded; everyone else without an origin signed up on the site. */
+const LIST_IMPORT_DAY = ['2026-09-19T00:00:00Z', '2026-09-20T00:00:00Z']
+
+/** Label subscribers that predate the origin field (idempotent; a no-op once all are labelled). */
+export async function backfillSubscriberOrigins() {
+  await connectDB()
+  const unlabelled = { source: 'newsletter', origin: { $exists: false } }
+  const importDay = { createdAt: { $gte: new Date(LIST_IMPORT_DAY[0]), $lt: new Date(LIST_IMPORT_DAY[1]) } }
+  const imported = await Lead.updateMany({ ...unlabelled, ...importDay }, { $set: { origin: 'import' } })
+  const site = await Lead.updateMany(unlabelled, { $set: { origin: 'site' } })
+  return { imported: imported.modifiedCount, site: site.modifiedCount }
+}

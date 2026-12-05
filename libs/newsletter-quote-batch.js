@@ -33,8 +33,7 @@ export const prefEmailCooldownCutoff = quoteEmailCooldownCutoff
  * @param {'quotes'|'blog'|'books'} prefKey
  * @param {string} lastField e.g. lastQuoteEmailedAt
  */
-export function eligiblePrefSubscriberFilter(prefKey, lastField, now = new Date()) {
-  const cutoff = prefEmailCooldownCutoff(now)
+export function eligiblePrefSubscriberFilter(prefKey, lastField, now = new Date(), cutoff = prefEmailCooldownCutoff(now)) {
   return {
     source: 'newsletter',
     [`prefs.${prefKey}`]: true,
@@ -52,9 +51,15 @@ export function eligiblePrefSubscriberFilter(prefKey, lastField, now = new Date(
   }
 }
 
-/** Match active quote subscribers eligible for another quote/digest send. */
+/** Imported quote subscribers due another send (30-day rotation). Site sign-ups are mailed separately. */
 export function eligibleQuoteSubscriberFilter(now = new Date()) {
-  return eligiblePrefSubscriberFilter('quotes', 'lastQuoteEmailedAt', now)
+  return { ...eligiblePrefSubscriberFilter('quotes', 'lastQuoteEmailedAt', now), origin: { $ne: 'site' } }
+}
+
+/** Site sign-ups get every card and the week review: anyone not yet mailed today (UTC). */
+export function siteQuoteSubscriberFilter(now = new Date()) {
+  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+  return { ...eligiblePrefSubscriberFilter('quotes', 'lastQuoteEmailedAt', now, today), origin: 'site' }
 }
 
 export function eligibleBlogSubscriberFilter(now = new Date()) {

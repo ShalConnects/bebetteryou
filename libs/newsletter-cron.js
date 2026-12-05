@@ -1,6 +1,6 @@
 import { getQuote, listQuotes } from '@/libs/content'
 import { cleanupSuppressedNewsletterSubscribers } from '@/libs/newsletter-cleanup'
-import { notifyQuoteSubscribers } from '@/libs/newsletter'
+import { backfillSubscriberOrigins, notifyQuoteSubscribers } from '@/libs/newsletter'
 import { logError, logInfo } from '@/libs/logger'
 import {
   findEmailCandidateSchedulesForUtcDay,
@@ -90,6 +90,7 @@ export async function runQuoteEmailCron(now = new Date()) {
     failed: result.failed,
     total: result.total,
     eligible: result.eligible,
+    siteSent: result.site?.sent,
   })
 
   return {
@@ -117,8 +118,9 @@ async function runCleanup(label) {
  * Shared by /api/cron/social (after social) and manual /api/cron/social?emailOnly=1.
  */
 export async function runNewsletterCronPipeline(now = new Date()) {
+  const origins = await backfillSubscriberOrigins().catch((error) => ({ error: error.message }))
   const cleanupBefore = await runCleanup('suppression cleanup (before send)')
   const result = await runQuoteEmailCron(now)
   const cleanupAfter = await runCleanup('suppression cleanup (after send)')
-  return { cleanupBefore, cleanupAfter, ...result }
+  return { origins, cleanupBefore, cleanupAfter, ...result }
 }

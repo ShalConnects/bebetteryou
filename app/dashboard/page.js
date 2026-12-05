@@ -67,7 +67,7 @@ export default async function Dashboard({ searchParams }) {
           <Stat
             label="Subscribers"
             value={count(stats.subscribers?.active)}
-            hint={stats.subscribers ? `+${count(stats.subscribers.recent)} this week` : null}
+            hint={stats.subscribers ? `${count(stats.subscribers.site)} from the site · +${count(stats.subscribers.recent)} this week` : null}
           />
           <Stat
             label="Visitors · 7 days"
