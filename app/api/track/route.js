@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { appConfig } from '@/config/app'
 import { analyticsEvents } from '@/config/analytics'
 import { guard } from '@/libs/api-guard'
+import { getAuthSession, isAdminSession } from '@/libs/auth-helpers'
 import { isLoopbackHost, resolveAttribution } from '@/libs/analytics-channel'
 import { describeRequest } from '@/libs/analytics-request'
 import { analyticsReady, recordEvent } from '@/libs/analytics-store'
@@ -51,7 +52,8 @@ async function handlePost(request) {
 
   const { data } = gate
   const caller = describeRequest(request.headers)
-  if (caller.bot) return noContent()
+  /** Bots, and the site owner's own browsing (signed in to the dashboard), don't count. */
+  if (caller.bot || isAdminSession(await getAuthSession())) return noContent()
   const requestHost =
     (request.headers.get('x-forwarded-host') || '').split(',')[0].trim() ||
     request.headers.get('host') ||
