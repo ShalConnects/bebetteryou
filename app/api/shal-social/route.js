@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireAdmin } from '@/libs/auth-helpers'
 import { withApiLogging } from '@/libs/api-middleware'
 import { logError } from '@/libs/logger'
-import { accountStatus, cancelPost, connectAccount, createPost, listPosts, pickPage, retryPost } from '@/libs/shal-social/run'
+import { accountStatus, cancelPost, connectAccount, createPost, deleteDraft, getDraft, listPosts, pickPage, retryPost, saveDraft } from '@/libs/shal-social/run'
 
 export const maxDuration = 60
 
@@ -29,6 +29,12 @@ async function handlePost(request) {
     if (body.action === 'pick-page') return NextResponse.json({ accounts: await pickPage(body.pageId) })
     if (body.action === 'connect') return NextResponse.json({ accounts: await connectAccount(body.network, body.values) })
     if (body.action === 'post') return NextResponse.json({ post: await createPost(body) })
+    if (body.action === 'draft') return NextResponse.json({ post: await saveDraft(body) })
+    if (body.action === 'get-draft') return NextResponse.json({ draft: await getDraft(body.id) })
+    if (body.action === 'delete-draft') {
+      await deleteDraft(body.id)
+      return NextResponse.json({ ok: true })
+    }
     if (body.action === 'retry') return NextResponse.json({ post: await retryPost(body.id) })
     if (body.action === 'cancel') {
       await cancelPost(body.id)

@@ -46,3 +46,12 @@ describe('personal post adapter', () => {
     expect(chunk(text, 100).join(' ')).toBe(text)
   })
 })
+
+test('linkInPost keeps the link in every post and leaves no comment', () => {
+  const out = adapt('Big news https://example.com/x', { linkInPost: true })
+  expect(out.linkedin.text).toContain('https://example.com/x')
+  expect(out.facebook.text).toContain('https://example.com/x')
+  expect(out.x.text).toContain('https://example.com/x')
+  expect(out.linkedin.comment).toBe('')
+  expect(adapt('Big news https://example.com/x').linkedin.comment).toBe('https://example.com/x')
+})

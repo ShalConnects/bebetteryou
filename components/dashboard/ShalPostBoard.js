@@ -58,6 +58,8 @@ export default function ShalPostBoard() {
   const [over, setOver] = useState({})
   const [off, setOff] = useState({})
   const [image, setImage] = useState('')
+  const [linkInPost, setLinkInPost] = useState(false)
+  const [draftId, setDraftId] = useState('')
   const [later, setLater] = useState(false)
   const [date, setDate] = useState('')
   const [keys, setKeys] = useState({})
@@ -82,7 +84,16 @@ export default function ShalPostBoard() {
   const slots = useMemo(() => adminDays(14).filter(({ key }) => new Date(`${key}T14:00:00Z`) > new Date()), [])
   const taken = new Set((data?.posts || []).filter((p) => p.status === 'pending').map((p) => String(p.runAt).slice(0, 10)))
 
-  const adapted = useMemo(() => adapt(text), [text])
+  const drafts = (data?.posts || []).filter((p) => p.status === 'draft')
+  const history = (data?.posts || []).filter((p) => p.status !== 'draft')
+
+  const adapted = useMemo(() => adapt(text, { linkInPost }), [text, linkInPost])
+  const reset = () => {
+    setText('')
+    setOver({})
+    setImage('')
+    setDraftId('')
+  }
   const view = (net) => ({ ...adapted[net], ...over[net] })
   const connected = (net) => Boolean(data?.accounts?.[net]?.connected)
   const chosen = NETS.filter((net) => connected(net) && !off[net])
@@ -107,14 +118,28 @@ export default function ShalPostBoard() {
   const submit = () =>
     run(
       'post',
-      { action: 'post', text, image, posts: Object.fromEntries(chosen.map((n) => [n, view(n)])), runAt: later ? `${date}T14:00:00Z` : null },
+      { action: 'post', draftId, text, image, posts: Object.fromEntries(chosen.map((n) => [n, view(n)])), runAt: later ? `${date}T14:00:00Z` : null },
       ({ post }) => {
         setMessage(later ? `Scheduled for ${date}, 14:00 UTC.` : outcome(post?.results))
-        setText('')
-        setOver({})
-        setImage('')
+        reset()
       }
     )
+
+  const saveDraft = () =>
+    run('draft', { action: 'draft', id: draftId, text, image, linkInPost }, ({ post }) => {
+      setDraftId(post.id)
+      setMessage('Draft saved. Find it under Drafts below.')
+    })
+
+  const openDraft = (id) =>
+    run(`open-${id}`, { action: 'get-draft', id }, ({ draft }) => {
+      setText(draft.text)
+      setImage(draft.image)
+      setLinkInPost(draft.linkInPost)
+      setOver({})
+      setDraftId(draft.id)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    })
 
   const save = (net) =>
     run(
@@ -171,6 +196,28 @@ export default function ShalPostBoard() {
               {connected(net) ? '' : ' (connect below)'}
             </label>
           ))}
+        </div>
+        <label className="mt-3 flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={linkInPost}
+            onChange={(e) => {
+              setLinkInPost(e.target.checked)
+              setOver({})
+            }}
+          />
+          Keep the link in the post
+          <span className="text-xs text-muted-foreground">(more clicks, but fewer people see it. Off puts it in a comment or reply)</span>
+        </label>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" className="btn" disabled={Boolean(busy) || !text.trim()} onClick={saveDraft}>
+            {busy === 'draft' ? 'Saving…' : draftId ? 'Update draft' : 'Save as draft'}
+          </button>
+          {draftId ? (
+            <button type="button" className="btn" onClick={reset}>
+              Start a new post
+            </button>
+          ) : null}
         </div>
       </DashPanel>
 
@@ -239,14 +286,34 @@ export default function ShalPostBoard() {
         </DashPanel>
       ) : null}
 
-      <DashPanel title="Recent posts" description="Last 20, newest first.">
-        {data?.posts?.length ? (
+      {drafts.length ? (
+        <DashPanel title="Drafts" description="Saved to finish later. Open one to edit, schedule or post it.">
+          <ul className="space-y-2 text-sm">
+            {drafts.map((p) => (
+              <li key={p.id} className="flex items-center justify-between gap-3 rounded-md border border-border p-3">
+                <span className="min-w-0 truncate">{p.text}{p.hasImage ? ' · image' : ''}</span>
+                <span className="flex shrink-0 gap-2">
+                  <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => openDraft(p.id)}>
+                    Open
+                  </button>
+                  <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => run(`del-${p.id}`, { action: 'delete-draft', id: p.id }, () => draftId === p.id && setDraftId(''))}>
+                    Delete
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </DashPanel>
+      ) : null}
+
+      <DashPanel title="Posted and scheduled" description="Last 20, newest first. Links open the post on each network. History older than 90 days is removed automatically.">
+        {history.length ? (
           <ul className="space-y-3 text-sm">
-            {data.posts.map((p) => (
+            {history.map((p) => (
               <li key={p.id} className="rounded-md border border-border p-3">
                 <p className="text-foreground">{p.text}</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {p.status === 'pending' ? `Scheduled ${new Date(p.runAt).toISOString().slice(0, 10)} 14:00 UTC` : p.status} · {p.networks.map((n) => NETWORKS[n]).join(', ')}
+                  {p.status === 'pending' ? `Scheduled ${new Date(p.runAt).toISOString().slice(0, 10)} 14:00 UTC` : `${p.status} ${new Date(p.updatedAt || p.createdAt).toISOString().slice(0, 10)}`} · {p.networks.map((n) => NETWORKS[n]).join(', ')}
                 </p>
                 {Object.entries(p.results).map(([net, r]) => (
                   <p key={net} className={`text-xs ${r.ok ? 'text-muted-foreground' : 'text-red-300'}`}>

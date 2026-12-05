@@ -53,11 +53,13 @@ function withQuestion(text) {
   return text.replace(/\s*((?:#[\p{L}\p{N}_]+\s*)*)$/u, (_, tags) => `\n\nWhat do you think?${tags ? `\n\n${tags.trim()}` : ''}`)
 }
 
-/** `{ linkedin: { text, comment }, x: { text }, facebook: { text, comment } }`. Links go in a comment or reply, not the post. */
-export function adapt(raw) {
-  const links = String(raw || '').match(URL_RE) || []
-  const body = String(raw || '')
-    .replace(URL_RE, '')
+/**
+ * `{ linkedin: { text, comment }, x: { text }, facebook: { text, comment } }`.
+ * Links go in a comment or reply, not the post, unless `linkInPost` keeps them in the text (more clicks, less reach).
+ */
+export function adapt(raw, { linkInPost = false } = {}) {
+  const links = linkInPost ? [] : String(raw || '').match(URL_RE) || []
+  const body = (linkInPost ? String(raw || '') : String(raw || '').replace(URL_RE, ''))
     .replace(/[ \t]+\n/g, '\n')
     .replace(/ {2,}/g, ' ')
     .replace(/\n{3,}/g, '\n\n')

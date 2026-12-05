@@ -120,16 +120,19 @@ const publicPost = (row) => ({
   runAt: row.runAt,
   results: row.results || {},
   createdAt: row.createdAt,
+  updatedAt: row.updatedAt,
+  hasImage: Boolean(row.hasImage),
 })
 
 export async function listPosts() {
   await connectDB()
-  const rows = await ShalSocialPost.find({}, { image: 0 }).sort({ createdAt: -1 }).limit(20).lean()
-  return rows.map(publicPost)
+  const find = (status) => ShalSocialPost.find({ status }, { image: 0 }).sort({ createdAt: -1 }).limit(20).lean()
+  const history = await ShalSocialPost.find({ status: { $ne: 'draft' } }, { image: 0 }).sort({ createdAt: -1 }).limit(20).lean()
+  return [...(await find('draft')), ...history].map(publicPost)
 }
 
 /** Posts now, or saves for the daily 14:00 UTC run when `runAt` is given. */
-export async function createPost({ text, posts, image, runAt }) {
+export async function createPost({ text, posts, image, runAt, draftId }) {
   const nets = Object.keys(posts || {})
   if (!String(text || '').trim() || !nets.length) throw bad('Write something and pick a network.')
   const accounts = await accountStatus()
@@ -138,8 +141,7 @@ export async function createPost({ text, posts, image, runAt }) {
     if (!accounts[net].connected) throw bad(`${NETWORKS[net]} is not connected.`)
     if (!String(posts[net]?.text || '').trim()) throw bad(`${NETWORKS[net]} text is empty.`)
   }
-  if (image && !/^data:image\/jpeg;base64,/.test(image)) throw bad('Image must be a JPEG.')
-  if (image && image.length > 3.5e6) throw bad('Image is too large.')
+  checkImage(image)
   const when = runAt ? new Date(runAt) : new Date()
   if (runAt && !(when > new Date())) throw bad('Pick a future date.')
 
@@ -148,9 +150,41 @@ export async function createPost({ text, posts, image, runAt }) {
     text: String(text).trim(),
     posts: Object.fromEntries(nets.map((n) => [n, { text: posts[n].text, comment: posts[n].comment || '' }])),
     image: image ? image.split(',')[1] : '',
+    hasImage: Boolean(image),
     runAt: when,
   })
+  if (draftId) await ShalSocialPost.deleteOne({ _id: draftId, status: 'draft' })
   return runAt ? publicPost(doc) : runPost(doc._id)
+}
+
+const checkImage = (image) => {
+  if (image && !/^data:image\/jpeg;base64,/.test(image)) throw bad('Image must be a JPEG.')
+  if (image && image.length > 3.5e6) throw bad('Image is too large.')
+}
+
+/** Saves the box as it is, to finish later. Passing `id` updates that draft. */
+export async function saveDraft({ id, text, image, linkInPost }) {
+  if (!String(text || '').trim()) throw bad('Write something to save.')
+  checkImage(image)
+  await connectDB()
+  const fields = { text: String(text).trim(), image: image ? image.split(',')[1] : '', hasImage: Boolean(image), linkInPost: Boolean(linkInPost), status: 'draft', posts: {} }
+  const doc = id
+    ? await ShalSocialPost.findOneAndUpdate({ _id: id, status: 'draft' }, { $set: fields }, { new: true }).lean()
+    : await ShalSocialPost.create(fields)
+  if (!doc) throw bad('That draft is gone.')
+  return publicPost(doc)
+}
+
+export async function getDraft(id) {
+  await connectDB()
+  const doc = await ShalSocialPost.findOne({ _id: id, status: 'draft' }).lean()
+  if (!doc) throw bad('That draft is gone.')
+  return { id: String(doc._id), text: doc.text, linkInPost: Boolean(doc.linkInPost), image: doc.image ? `data:image/jpeg;base64,${doc.image}` : '' }
+}
+
+export async function deleteDraft(id) {
+  await connectDB()
+  await ShalSocialPost.deleteOne({ _id: id, status: 'draft' })
 }
 
 /** Posts each network that has not succeeded yet; every result is saved as it happens, so a retry never doubles one. */
@@ -201,6 +235,9 @@ export async function runDuePosts(now = new Date()) {
     { status: 'running', updatedAt: { $lt: new Date(now - STALE_MS) } },
     { $set: { status: 'failed' } }
   )
+  // Housekeeping: a finished post no longer needs its image, and old history goes after 90 days.
+  await ShalSocialPost.updateMany({ status: 'done', image: { $ne: '' } }, { $set: { image: '', hasImage: false } })
+  await ShalSocialPost.deleteMany({ status: { $in: ['done', 'failed'] }, createdAt: { $lt: new Date(now - 90 * 864e5) } })
   const due = await ShalSocialPost.find({ status: 'pending', runAt: { $lte: now } }, { _id: 1 }).sort({ runAt: 1 }).limit(10).lean()
   const ran = []
   for (const { _id } of due) ran.push(await runPost(_id))

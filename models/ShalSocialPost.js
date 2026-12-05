@@ -6,10 +6,14 @@ const ShalSocialPostSchema = new mongoose.Schema(
     text: { type: String, required: true },
     /** { linkedin: { text, comment }, x: { text }, facebook: { text, comment } } — only the chosen networks. */
     posts: { type: mongoose.Schema.Types.Mixed, required: true },
+    /** Drafts only: keep the link inside the post text. */
+    linkInPost: { type: Boolean, default: false },
+    /** True while an image is attached (the image itself is dropped once the post is done). */
+    hasImage: { type: Boolean, default: false },
     /** JPEG, base64. */
     image: { type: String, default: '' },
     runAt: { type: Date, default: Date.now },
-    status: { type: String, enum: ['pending', 'running', 'done', 'failed'], default: 'pending' },
+    status: { type: String, enum: ['draft', 'pending', 'running', 'done', 'failed'], default: 'pending' },
     /** { linkedin: { ok, url, error, warn } } */
     results: { type: mongoose.Schema.Types.Mixed, default: {} },
   },
