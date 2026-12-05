@@ -71,7 +71,6 @@ export const copy = {
   homeDeckTitle: 'The deck',
   homeDeckAll: 'See all cards',
   homeReadTitle: 'Read deeper',
-  wearKicker: 'The shop',
   wearTitle: { tee: 'This one, on a tee.', mug: 'This one, on a mug.' },
   wearSub: 'Printed when you order — nothing sitting in a warehouse.',
   wearCta: 'Make this one',
