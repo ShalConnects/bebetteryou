@@ -20,6 +20,7 @@ import { publishWeekReview } from '@/libs/week-review-publish'
 import { runRay } from '@/libs/ray/run'
 import { runDuePosts } from '@/libs/shal-social/run'
 import { draftTrend, postTrend } from '@/libs/trends/run'
+import { refreshNews } from '@/libs/shal-today'
 
 /**
  * Daily Vercel Cron (plus the 17:00 UTC trend post):
@@ -31,6 +32,7 @@ import { draftTrend, postTrend } from '@/libs/trends/run'
  * 4c) today's trend card is drafted in its own run (`?trend=draft`); the second cron (17:00 UTC, `?trend=1`) posts it once approved
  * 5) optional ShalConnects outreach (SHALCONNECTS_OUTREACH_CRON=1) via kicked follow-up.
  * 6) due personal posts (ShalConnects dashboard → Post), as their own run via `?personalPosts=1`.
+ * 7) ShalConnects Today headlines, refreshed in this run.
  * Also: `?emailOnly=1`, `?queue=1`, `?shalOutreach=1` / `?outreachOnly=1`.
  */
 export const maxDuration = 300
@@ -130,6 +132,7 @@ async function handleGet(req) {
     const youtubeShort = await step('Daily YouTube Short', runDailyYoutubeShort)
     const serial = await step('Daily serial (X)', runDailySerial)
     const bookPin = await step('Sunday book pin', runBookPin)
+    const news = await step('ShalConnects news', refreshNews)
 
     return NextResponse.json({
       ok: true,
@@ -137,6 +140,7 @@ async function handleGet(req) {
       youtubeShort,
       serial,
       bookPin,
+      news: Array.isArray(news) ? news.map((t) => t.items.length) : news,
       newsletter,
       threadsToken,
       weekReviewQueued,

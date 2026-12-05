@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/libs/cn'
+import { isShalPath } from '@/config/dashboard'
 
 const COOKIE = 'dash_profile'
 
@@ -17,7 +18,7 @@ function setProfile(id) {
 /** BeBetterYou ↔ ShalConnects profile switch. Same admin login; separate mail stacks. */
 export default function ProfileSwitcher() {
   const path = usePathname()
-  const shal = path.startsWith('/dashboard/outreach')
+  const shal = isShalPath(path)
 
   return (
     <div
@@ -36,7 +37,7 @@ export default function ProfileSwitcher() {
         BeBetterYou
       </Link>
       <Link
-        href="/dashboard/outreach"
+        href="/dashboard/shal"
         onClick={() => setProfile('shalconnects')}
         className={cn(
           'rounded-md px-2.5 py-1 text-xs font-medium transition-colors',

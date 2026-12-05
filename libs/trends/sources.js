@@ -1,9 +1,6 @@
 import { trends } from '@/config/trends'
 import { resolveXKeys } from '@/libs/integrations/credentials'
-
-/** Trend sources must answer fast; a stuck one is reported and the next is tried. */
-const get = (url, init = {}) => fetch(url, { ...init, signal: AbortSignal.timeout(15000) })
-const tag = (xml, name) => xml.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`))?.[1]?.replace(/<!\[CDATA\[|\]\]>/g, '').trim() || ''
+import { get, tag } from '@/libs/rss'
 
 /** Each reader returns `[{ topic, context }]`, most popular first. */
 export const readers = {

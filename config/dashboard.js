@@ -17,8 +17,11 @@ export const adminNav = [
   },
 ]
 
-/** ShalConnects profile — outreach only (separate Resend). */
+/** ShalConnects profile — Today home, then outreach (separate Resend). */
+export const isShalPath = under('/dashboard/shal', '/dashboard/outreach')
+
 export const shalConnectsNav = [
+  { href: '/dashboard/shal', label: 'Today', icon: 'today', match: (p) => p === '/dashboard/shal' },
   {
     href: '/dashboard/outreach',
     label: 'Outreach',
@@ -28,7 +31,7 @@ export const shalConnectsNav = [
 ]
 
 export function navForPath(pathname) {
-  return String(pathname || '').startsWith('/dashboard/outreach') ? shalConnectsNav : adminNav
+  return isShalPath(String(pathname || '')) ? shalConnectsNav : adminNav
 }
 
 /** In-page tabs. Same-page tabs share one `?section=` param, so old deep links keep working. */
