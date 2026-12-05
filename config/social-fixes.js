@@ -100,7 +100,7 @@ export const transientError =
 
 const transientFix = {
   cause: 'Temporary network problem (nothing to change)',
-  steps: ['It was already retried once by itself.', 'Press Retry; it almost always goes through.', 'If it fails the same way again tomorrow, send the error to Claude.'],
+  steps: ['Press Retry; it almost always goes through.', 'New posts already retry this once by themselves.', 'If it fails the same way again tomorrow, send the error to Claude.'],
 }
 
 /** `{ cause, steps }` for a network's error, or null when there is no error. */
