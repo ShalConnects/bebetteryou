@@ -1,5 +1,4 @@
 import Image from 'next/image'
-import Link from 'next/link'
 import JsonLd from '@/components/site/JsonLd'
 import RayVideo, { rayDay } from '@/components/site/RayVideo'
 import { Page } from '@/components/site/ui'
