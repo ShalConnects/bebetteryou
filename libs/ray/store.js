@@ -48,3 +48,11 @@ export async function saveRay(slug, patch) {
   fs.writeFileSync(dataFile, JSON.stringify(all, null, 2))
   return all[slug]
 }
+
+/** Posted videos, newest first, with their poster image (saved beside the MP4). Public pages only. */
+export async function postedRays() {
+  return Object.values(await readRays({ status: 'posted' }))
+    .filter((r) => r.videoUrl)
+    .map((r) => ({ ...r, poster: r.videoUrl.replace(/\.mp4$/, '.jpg') }))
+    .sort((a, b) => new Date(b.postAt) - new Date(a.postAt))
+}

@@ -6,6 +6,8 @@ import JsonLd from '@/components/site/JsonLd'
 import { appConfig, getUrl } from '@/config/app'
 import QuoteAside from '@/components/site/QuoteAside'
 import QuoteDetailMedia from '@/components/site/QuoteDetailMedia'
+import RayVideo from '@/components/site/RayVideo'
+import { postedRays } from '@/libs/ray/store'
 import { Page } from '@/components/site/ui'
 import { notFound, redirect } from 'next/navigation'
 
@@ -39,6 +41,7 @@ export default async function QuotePage({ params }) {
     fileName: `bby${quote.n}.jpg`,
   }
   const related = await relatedForQuote(quote)
+  const rayVideo = (await postedRays()).find((r) => r.slug === quote.slug)
   const books = appConfig.features.enableBooks ? related.books : []
   const posts = appConfig.features.enableBlog ? related.posts : []
 
@@ -56,6 +59,12 @@ export default async function QuotePage({ params }) {
           posts={posts}
         />
       </div>
+      {rayVideo ? (
+        <section className="mt-12 space-y-3 text-center">
+          <h2 className="font-display text-lg text-body">▶ Watch Ray talk about this card</h2>
+          <RayVideo ray={rayVideo} compact />
+        </section>
+      ) : null}
       <JsonLd data={quoteJsonLd(quote, share.url)} />
     </Page>
   )

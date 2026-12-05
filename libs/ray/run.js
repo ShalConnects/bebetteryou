@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache'
 import { ray, rayPrompt } from '@/config/ray'
 import { saveAsset } from '@/libs/asset-store'
 import { generationStatus, submitGeneration } from '@/libs/higgsfield'
@@ -118,6 +119,10 @@ async function postDue(rows, quotes, now) {
       })
     )
     const results = [...done, ...fresh]
+    try {
+      revalidatePath('/ray')
+      revalidatePath(`/quotes/${r.slug}`)
+    } catch {}
     const failed = results.filter((x) => !x.ok)
     await saveRay(r.slug, {
       results,

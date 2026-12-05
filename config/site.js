@@ -19,6 +19,7 @@ export const nav = [
 
 export const legal = [
   { href: '/about', label: 'About' },
+  { href: '/ray', label: 'Ray' },
   { href: '/privacy-policy', label: 'Privacy' },
   { href: '/tos', label: 'Terms' },
 ]
