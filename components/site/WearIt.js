@@ -5,14 +5,24 @@ import { copy as c } from '@/config/site'
 import { printHref } from '@/libs/print-link'
 import ProductMock from './ProductMock'
 import ProductPicker, { useProductPick } from './ProductPicker'
+import SectionHead from './SectionHead'
 
-/** Home: the newest printable card, dressed on a tee or mug. */
-export default function WearIt({ quote }) {
+/** Home: the newest printable card, dressed on a tee or mug. `head` uses the shared section heading row. */
+export default function WearIt({ quote, head = false }) {
   const pick = useProductPick()
 
   return (
     <section id="wear" className="scroll-mt-20 border-t border-line">
       <div className="section">
+        {head ? (
+          <div className="shell-inner">
+            <SectionHead title="The shop">
+              <Link href="/shop" className="nav-link text-accent">
+                Shop →
+              </Link>
+            </SectionHead>
+          </div>
+        ) : null}
         <div className="shell-inner grid items-center gap-10 md:grid-cols-2 md:gap-16">
           <ProductMock
             quote={quote}
@@ -21,7 +31,7 @@ export default function WearIt({ quote }) {
             className="mx-auto w-full max-w-md"
           />
           <div className="text-center md:text-left">
-            <p className="kicker">{c.wearKicker}</p>
+            {head ? null : <p className="kicker">{c.wearKicker}</p>}
             <h2 className="mt-4 font-display text-3xl tracking-wide text-paper md:text-5xl">
               {c.wearTitle[pick.productId]}
             </h2>

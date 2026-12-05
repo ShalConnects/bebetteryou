@@ -1,2 +1,6 @@
-/** The preview homepage is the real one now — kept here so the preview strip still has a Home. */
-export { default } from '../page'
+import HomePage from '@/components/site/HomePage'
+
+/** Home redesign under review: same data as the live home, consistent sections, Trending + Ray strips. */
+export default function PreviewHome() {
+  return <HomePage variant="preview" />
+}
