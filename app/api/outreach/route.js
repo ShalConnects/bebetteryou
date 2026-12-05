@@ -10,6 +10,7 @@ import {
   listOutreachContacts,
   patchOutreachContact,
   preClean,
+  resumeSending,
   previewBatch,
   removeOutreachContact,
   markOutreachReplied,
@@ -51,6 +52,7 @@ async function handlePost(request) {
     if (action === 'self') return NextResponse.json(await sendSelfTest())
     if (action === 'send') return NextResponse.json(await sendTodayBatch({ force: Boolean(body?.force) }))
     if (action === 'clean') return NextResponse.json(await preClean())
+    if (action === 'resume') return NextResponse.json(await resumeSending().then(() => ({ ok: true })))
     if (action === 'import') {
       return NextResponse.json(
         await importCsv(body?.csv, {

@@ -21,6 +21,13 @@ export default function OverviewTab({ ofSent, preview, run, status }) {
                 sending at 30 a day, but only a fresher list fixes dead mailboxes.
                 {status.bounceReasons?.length ? ` Reasons: ${status.bounceReasons.map((r) => `${r.reason} (${r.count})`).join(' · ')}.` : ''}
               </p>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => window.confirm('Resume daily sending? More bounces can get the Resend account suspended.') && run('resume')}
+              >
+                Resume sending
+              </button>
             </div>
           ) : null}
           {preview ? (

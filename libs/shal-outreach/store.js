@@ -633,6 +633,12 @@ export async function sendHealth() {
   return { since, window: recent.length, bad, rate, paused: recent.length >= 50 && rate > MAX_BAD_RATE }
 }
 
+/** Restarts the bounce check from now, so the daily send runs again (ramping up from 30 a day). */
+export async function resumeSending() {
+  await connectDB()
+  await ShalOutreachLock.updateOne({ _id: 'send' }, { $set: { cleanedAt: new Date() } }, { upsert: true, setDefaultsOnInsert: true })
+}
+
 /**
  * Not-yet-mailed contacts: fixes typo domains (.con → .com), deletes throwaway addresses, and
  * stops the rest that cleanReason() flags (reversible: Stop rows with a reason, contacts stay).
@@ -664,7 +670,7 @@ export async function preClean() {
   for (let i = 0; i < flagged.length; i += 5000) {
     await ShalOutreachStop.insertMany(flagged.slice(i, i + 5000), { ordered: false }).catch(() => null)
   }
-  await ShalOutreachLock.updateOne({ _id: 'send' }, { $set: { cleanedAt: new Date() } }, { upsert: true, setDefaultsOnInsert: true })
+  await resumeSending()
   const byReason = Object.fromEntries(CLEAN_REASONS.map((r) => [r, flagged.filter((f) => f.reason === r).length]))
   const kept = rows.length - flagged.length - throwaway.length
   return { checked: rows.length, fixed: typos.length, deleted: throwaway.length, removed: flagged.length, kept, byReason }

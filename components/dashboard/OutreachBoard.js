@@ -153,6 +153,7 @@ export default function OutreachBoard({ initialStatus, initialPreview }) {
         setFileName('')
         setConfirmedOptIn(false)
       }
+      if (action === 'resume') toast('Sending resumed: the daily run sends again, starting at 30 a day.')
       if (action === 'clean') {
         const parts = Object.entries(data.byReason)
           .filter(([, n]) => n)

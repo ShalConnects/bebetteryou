@@ -19,6 +19,7 @@ import {
   markContactReplied,
   markSent,
   preClean,
+  resumeSending,
   releaseSendLock,
   resubscribeContact,
   sendGapMs,
@@ -291,4 +292,4 @@ export async function kickShalOutreachCron() {
   if (outreachCronEnabled()) await kickCron('shalOutreach=1')
 }
 
-export { getStatus, getSendProgress, outreachLetter, preClean }
+export { getStatus, getSendProgress, outreachLetter, preClean, resumeSending }
