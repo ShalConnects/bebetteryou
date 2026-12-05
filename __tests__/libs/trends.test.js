@@ -83,7 +83,7 @@ describe('Trend cards', () => {
     expect(await postTrend(new Date('2026-11-28T17:00:00Z'))).toEqual({ skipped: true })
     const late = await updateTrend({ date: '2026-11-28', action: 'approve' }, new Date('2026-11-28T17:30:00Z'))
     expect(late.status).toBe('posted')
-    expect(postCard).toHaveBeenCalledWith(expect.objectContaining({ slug: 'trend-first-snow-2026-11-28', trend: { topic: 'First snow', hashtag: 'FirstSnow' } }))
+    expect(postCard).toHaveBeenCalledWith(expect.objectContaining({ slug: 'trend-first-snow-2026-11-28', n: '#FirstSnow', trend: { topic: 'First snow', hashtag: 'FirstSnow' } }))
     await expect(updateTrend({ date: '2026-11-28', action: 'skip' })).rejects.toThrow(/Already posted/)
   })
 })

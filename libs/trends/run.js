@@ -17,6 +17,8 @@ const pastPostHour = (date, now) => now >= new Date(`${date}T${String(trends.pos
 /** The card-shaped object the social posters take. */
 export const trendCard = (row) => ({
   slug: `trend-${trendSlug(row)}`,
+  /** Corner label wherever the card is redrawn (e.g. the YouTube Short), in place of a card number. */
+  n: cardLabel(row),
   text: row.text,
   author: trends.author,
   tags: row.tags,
