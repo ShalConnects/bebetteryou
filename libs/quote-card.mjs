@@ -39,7 +39,7 @@ export function assertQuoteFits(text) {
   return lines
 }
 
-function layoutQuote(ctx, text, { font, size, firstCharSize }, maxW) {
+export function layoutQuote(ctx, text, { font, size, firstCharSize }, maxW) {
   const body = capitalizeFirstWord(text)
   const first = body[0] || ''
   const after = body.slice(1)
@@ -52,10 +52,12 @@ function layoutQuote(ctx, text, { font, size, firstCharSize }, maxW) {
   const [head = '', ...tail] = after.split(/\n/)
   const words = head.split(/\s+/).filter(Boolean)
   const available = maxW - firstW
+  /** Keep the space after a one-letter first word ("A cup", "I am"), which the split above drops. */
+  const gap = /^[ \t]/.test(after) ? ' ' : ''
   let lead = ''
   let i = 0
   for (; i < words.length; i++) {
-    const next = i === 0 ? words[i] : `${lead} ${words[i]}`
+    const next = i === 0 ? gap + words[i] : `${lead} ${words[i]}`
     if (ctx.measureText(next).width > available && lead) break
     lead = next
   }

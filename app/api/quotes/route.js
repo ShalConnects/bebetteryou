@@ -9,10 +9,13 @@ import { NextResponse } from 'next/server'
 /** Save a card. Newsletter digests are sent manually from Subscribers — not here. */
 export const maxDuration = 60
 
-export async function GET() {
+export async function GET(req) {
   const auth = await requireAdmin()
   if (auth instanceof NextResponse) return auth
-  return NextResponse.json({ next: nextQuoteN(await readQuotes()) })
+  const quotes = await readQuotes()
+  /** `?oneLetter=1`: cards whose first word is one letter ("A cup…"), to redraw after the drop-cap spacing fix. */
+  if (new URL(req.url).searchParams.get('oneLetter')) return NextResponse.json(quotes.filter((q) => /^\s*\S\s/.test(q.text || '')).map((q) => q.slug))
+  return NextResponse.json({ next: nextQuoteN(quotes) })
 }
 
 export async function POST(req) {
