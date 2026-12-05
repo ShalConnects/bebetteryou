@@ -261,7 +261,7 @@ export default function ShalPostBoard() {
             return (
               <div key={net} className="space-y-2">
                 <p className="text-sm font-medium">
-                  {NETWORKS[net]} <span className="text-xs font-normal text-muted-foreground">{acct?.connected ? 'connected' : 'not connected'}</span>
+                  {NETWORKS[net]} <span className="text-xs font-normal text-muted-foreground">{acct?.connected ? (acct.shared ? "connected (using BeBetterYou's X account)" : 'connected') : 'not connected'}</span>
                 </p>
                 {acct?.lastError ? <p className="text-xs text-red-300">Last error: {acct.lastError}</p> : null}
                 <div className="grid gap-2 sm:grid-cols-2">

@@ -40,6 +40,8 @@ export async function resolveLinkedInKeys(ns = '') {
 
 export async function resolveXKeys(ns = '') {
   const stored = await getIntegration(`${ns}x`)
+  // A personal set with no X keys of its own posts through the main X connection (the same account).
+  if (ns && !stored?.accessToken) return resolveXKeys()
   return {
     consumerKey: stored?.extras?.apiKey || fromEnv(ns, 'X_API_KEY'),
     consumerSecret: stored?.extras?.apiSecret || fromEnv(ns, 'X_API_SECRET'),

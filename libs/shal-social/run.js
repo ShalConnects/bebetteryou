@@ -5,6 +5,8 @@ import { postFacebook } from '@/libs/social/providers/facebook'
 import { postLinkedIn } from '@/libs/social/providers/linkedin'
 import { postX } from '@/libs/social/providers/x'
 import { SEP } from './adapt'
+import { resolveXKeys } from '@/libs/integrations/credentials'
+import { hasXKeys } from '@/libs/social/oauth'
 import { FIELDS, NETWORKS } from './networks'
 
 /** Personal accounts are saved under this prefix, apart from BeBetterYou's. */
@@ -47,6 +49,9 @@ export async function accountStatus() {
       lastOkAt: doc?.lastOkAt || null,
     }
   }
+  // X can also post through the main (BeBetterYou) X connection, when it is the same account.
+  out.x.connected = hasXKeys(await resolveXKeys(NS))
+  out.x.shared = out.x.connected && !(await getIntegration(`${NS}x`))?.accessToken
   return out
 }
 
