@@ -2,9 +2,32 @@ import fs from 'fs'
 import path from 'path'
 import { postNetworks } from '@/config/social'
 import { mongoUri } from '@/libs/mongo-uri'
+import { needsSealing, openDoc, sealDoc } from '@/libs/integrations/crypto'
 
 const dataDir = path.join(process.cwd(), 'data/integrations')
 const knownNetworks = new Set(postNetworks.map((n) => n.id))
+// YouTube keeps its own token reader (libs/social/youtube-store.js), so its login stays as it is.
+const sealable = (network) => network !== 'youtube'
+
+async function writeRemote(key, next) {
+  const { connectDB } = await import('@/libs/mongo')
+  const SocialAuth = (await import('@/models/SocialAuth')).default
+  await connectDB()
+  const saved = sealable(key) ? sealDoc(next) : next
+  await SocialAuth.findOneAndUpdate(
+    { network: key },
+    {
+      $set: {
+        accessToken: saved.accessToken,
+        refreshToken: saved.refreshToken,
+        extras: saved.extras,
+        lastError: saved.lastError,
+        lastOkAt: saved.lastOkAt,
+      },
+    },
+    { upsert: true, setDefaultsOnInsert: true }
+  )
+}
 
 function localPath(network) {
   return path.join(dataDir, `${path.basename(String(network || ''))}.json`)
@@ -55,8 +78,14 @@ async function readRemote(network) {
 export async function getIntegration(network) {
   const key = String(network || '').trim()
   if (!key) return null
-  const remote = await readRemote(key)
-  if (remote) return remote
+  const raw = await readRemote(key)
+  if (raw) {
+    if (!sealable(key)) return raw
+    const remote = openDoc(raw)
+    // Once the encryption key is set, logins saved earlier get sealed the next time they are read.
+    if (needsSealing(raw)) await writeRemote(key, remote).catch(() => {})
+    return remote
+  }
   const local = readLocal(key)
   if (local) return { network: key, ...local }
   return null
@@ -99,24 +128,7 @@ export async function saveIntegration(network, patch = {}) {
   }
   if (!process.env.VERCEL) writeLocal(key, next)
 
-  if (mongoUri()) {
-    const { connectDB } = await import('@/libs/mongo')
-    const SocialAuth = (await import('@/models/SocialAuth')).default
-    await connectDB()
-    await SocialAuth.findOneAndUpdate(
-      { network: key },
-      {
-        $set: {
-          accessToken: next.accessToken,
-          refreshToken: next.refreshToken,
-          extras: next.extras,
-          lastError: next.lastError,
-          lastOkAt: next.lastOkAt,
-        },
-      },
-      { upsert: true, setDefaultsOnInsert: true }
-    )
-  }
+  if (mongoUri()) await writeRemote(key, next)
 
   return publicDoc(next)
 }

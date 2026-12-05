@@ -37,3 +37,6 @@ export const fixTypoDomain = (email) => email.replace(BAD_TLD, '.com')
 
 /** Stop reasons set by cleaning (and the send-time mail-server check), not by the person. */
 export const CLEAN_REASONS = ['invalid', 'typo-domain', 'disposable', 'personal-mailbox', 'institution', 'no-mail-server']
+
+/** Pulls the address out of pasted text such as "<a@b.com>", "mailto:a@b.com" or "Name <a@b.com>". */
+export const extractEmail = (text) => (String(text || '').match(/[^\s<>"'(),;:]+@[^\s<>"'(),;:]+/)?.[0] || '').replace(/[.]+$/, '').toLowerCase()

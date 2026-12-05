@@ -59,6 +59,29 @@ export async function accountStatus() {
   return out
 }
 
+/**
+ * A pasted Facebook token may be the person's login token instead of the Page's. Facebook answers
+ * `/<page>?fields=access_token` with the Page token only for a login token, so swap it in; with no Page ID
+ * given, use the only Page the login can manage.
+ */
+export async function facebookPage(token, pageId) {
+  const FB = 'https://graph.facebook.com/v21.0'
+  const get = async (path) => {
+    const res = await fetch(`${FB}/${path}${path.includes('?') ? '&' : '?'}access_token=${encodeURIComponent(token)}`)
+    return { ok: res.ok, data: await res.json().catch(() => ({})) }
+  }
+  if (!pageId) {
+    const { ok, data } = await get('me/accounts?fields=id,name,access_token')
+    if (!ok || !Array.isArray(data.data)) throw bad('Enter the Page ID too. Facebook would not list your Pages for that token.')
+    if (data.data.length !== 1) throw bad(`That login manages ${data.data.length} Pages. Enter the Page ID of the one to post to.`)
+    const [page] = data.data
+    return { pageId: page.id, pageName: page.name, pageToken: page.access_token }
+  }
+  const { ok, data } = await get(`${pageId}?fields=id,name,access_token`)
+  if (!ok) throw bad(data.error?.message || 'Facebook did not accept that token for that Page.')
+  return { pageName: data.name, ...(data.access_token ? { pageToken: data.access_token } : {}) }
+}
+
 /** Saves the pasted fields (blank ones keep what is already saved). LinkedIn reads the member ID from the token. */
 export async function connectAccount(net, values = {}) {
   if (!NETWORKS[net]) throw bad('Unknown network')
@@ -70,7 +93,13 @@ export async function connectAccount(net, values = {}) {
     if (!me.ok || !info.sub) throw bad('LinkedIn would not give your member ID for that token. Make sure it has the "openid profile" scope, or paste the ID.')
     extras.memberId = info.sub
   }
-  await saveIntegration(NS + net, { accessToken, extras, lastError: '' })
+  let token = accessToken
+  if (net === 'facebook' && accessToken) {
+    const { pageToken, ...page } = await facebookPage(accessToken, extras.pageId)
+    Object.assign(extras, page)
+    token = pageToken || accessToken
+  }
+  await saveIntegration(NS + net, { accessToken: token, extras, lastError: '' })
   return accountStatus()
 }
 

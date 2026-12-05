@@ -1,7 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { connectDB } from '@/libs/mongo'
 import { DAILY_CAP, isValidEmail, parseList } from './letter.js'
-import { CLEAN_REASONS, cleanReason, fixTypoDomain } from './clean.js'
+import { CLEAN_REASONS, cleanReason, extractEmail, fixTypoDomain } from './clean.js'
 import {
   ShalOutreachContact,
   ShalOutreachEvent,
@@ -181,8 +181,8 @@ export async function loadBouncedDomains() {
 
 export async function addUnsubscribe(email, reason = 'unsubscribe') {
   await connectDB()
-  const e = String(email || '').trim().toLowerCase()
-  if (!e.includes('@')) return { added: false, email: e }
+  const e = extractEmail(email)
+  if (!e) return { added: false, email: String(email || '').trim().toLowerCase() }
   const existing = await ShalOutreachStop.findOne({ email: e }).lean()
   if (existing) return { added: false, email: e }
   await ShalOutreachStop.create({ email: e, reason })

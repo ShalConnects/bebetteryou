@@ -32,3 +32,11 @@ describe('outreach cleanReason', () => {
     expect(fixTypoDomain('owner@shop.co.uk')).toBe('owner@shop.co.uk')
   })
 })
+
+test('extractEmail strips brackets, mailto and names', async () => {
+  const { extractEmail } = await import('@/libs/shal-outreach/clean')
+  expect(extractEmail('<Jo@Acme.com>')).toBe('jo@acme.com')
+  expect(extractEmail('mailto:jo@acme.com')).toBe('jo@acme.com')
+  expect(extractEmail('Jo Smith <jo@acme.com>.')).toBe('jo@acme.com')
+  expect(extractEmail('nothing here')).toBe('')
+})
