@@ -12,6 +12,8 @@ import { listAllSchedules } from '@/libs/social/schedule-store'
 import { emptyPostDays } from '@/libs/social/post-slot'
 import { lastWeekReviewSlug } from '@/libs/week-review'
 import { verseKeys } from '@/libs/social/verse-short'
+import { trends as trendConfig } from '@/config/trends'
+import { readTrends } from '@/libs/trends/store'
 import {
   networkLastActivity,
   scheduleFailures,
@@ -74,6 +76,19 @@ export async function adminOverview(quotes) {
       weekReviewMisses: weekMisses.map(([id]) => social.find((n) => n.id === id)?.label || id),
       emptyDays: emptyPostDays(schedules, 3),
       shortsBacklog: countYoutubeShortsBacklog(quotes, postsBySlug),
+      ...(await trendAttention()),
     },
+  }
+}
+
+/** Today's trend draft while it can still be approved, and trend cards from the last 7 days that missed a network. */
+async function trendAttention(now = new Date()) {
+  const today = now.toISOString().slice(0, 10)
+  const since = new Date(now - 6 * 864e5).toISOString().slice(0, 10)
+  const rows = (await readTrends()).filter((r) => r.date >= since && r.date <= today)
+  const draft = rows.find((r) => r.date === today && r.status === 'draft' && now.getUTCHours() < trendConfig.postHourUtc)
+  return {
+    trendDraft: draft ? draft.topic : null,
+    trendMisses: rows.filter((r) => r.status === 'posted').flatMap((r) => (r.results || []).filter((x) => !x.ok).map((x) => `${r.topic}: ${x.id}`)),
   }
 }

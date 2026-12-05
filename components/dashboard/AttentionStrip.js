@@ -16,7 +16,10 @@ export default function AttentionStrip({
   weekReviewMisses = [],
   emptyDays = [],
   shortsBacklog = null,
+  trendDraft = null,
+  trendMisses = [],
 }) {
+  const trendTab = manageQuotesHref({ section: 'trend' })
   const overdue = upcoming.filter((row) => slotStatus(row) === 'overdue')
   const items = [
     failures.length && ['danger', 'Failed', `${plural(failures.length, 'schedule')} failed — retry from the calendar`, calendar],
@@ -32,6 +35,8 @@ export default function AttentionStrip({
       `Week review didn't post to ${weekReviewMisses.join(', ')}`,
       manageQuotesHref({ section: 'week' }),
     ],
+    trendMisses.length && ['danger', 'Trend', `Trend card didn't post: ${trendMisses.join(', ')}. Retry from the Trend tab`, trendTab],
+    trendDraft && ['warn', 'Trend', `"${trendDraft}" needs approval. Posts at 11 pm`, trendTab],
     ...brokenSocial.map((n) => ['danger', 'Connect', `${n.label}: ${n.lastError}`, '/dashboard/integrations']),
     emptyDays.length && [
       'warn',
