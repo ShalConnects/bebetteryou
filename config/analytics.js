@@ -97,10 +97,18 @@ export const shareTargetLabels = {
   bluesky: 'Bluesky',
 }
 
+/**
+ * Events older than this are dropped by a Mongo TTL index. Long enough to
+ * compare this year to last, short enough that the collection stays small.
+ */
+export const retentionDays = 400
+
 export const analyticsRanges = [
   { id: '7d', label: '7 days', days: 7 },
   { id: '30d', label: '30 days', days: 30 },
   { id: '90d', label: '90 days', days: 90 },
+  /** Everything still kept (events expire after `retentionDays`); no previous period to compare. */
+  { id: 'all', label: 'All time', days: retentionDays },
 ]
 
 export const defaultRange = '30d'
@@ -111,12 +119,6 @@ export function resolveRange(id) {
 
 /** Rows shown in each dashboard breakdown before the list is cut off. */
 export const topListSize = 8
-
-/**
- * Events older than this are dropped by a Mongo TTL index. Long enough to
- * compare this year to last, short enough that the collection stays small.
- */
-export const retentionDays = 400
 
 /** Cap for the JSON fallback used when Mongo is not configured (local dev). */
 export const localEventCap = 5000

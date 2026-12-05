@@ -7,13 +7,17 @@ import { analyticsReady, listEvents } from '@/libs/analytics-store'
 
 /** Analytics body for the overview collapsible (and former /dashboard/analytics page). */
 export default async function AnalyticsBoard({ range }) {
-  const { id, days, label } = resolveRange(range)
+  const { id, days: span, label } = resolveRange(range)
+  const all = id === 'all'
   const ready = appConfig.features.enableAnalytics && analyticsReady()
   /** Two reads, so the event cap can never starve the previous period of its rows. */
-  const start = rangeStart(days)
+  const start = rangeStart(span)
   const [events, before] = ready
-    ? await Promise.all([listEvents({ since: start }), listEvents({ since: rangeStart(days * 2), until: start })])
+    ? await Promise.all([listEvents({ since: start }), all ? [] : listEvents({ since: rangeStart(span * 2), until: start })])
     : [[], []]
+  /** All time: from the first recorded day, so the chart isn't mostly empty. */
+  const first = all && events.length ? Math.min(...events.map((e) => new Date(e.createdAt).getTime())) : 0
+  const days = first ? Math.ceil((Date.now() - first) / 86_400_000) + 1 : span
   const data = summarize(events, { days })
   const prev = summarize(before, { days, now: start.getTime() - 1 }).totals
   const stat = (label, key) => (
@@ -23,7 +27,7 @@ export default async function AnalyticsBoard({ range }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-quiet">Last {label.toLowerCase()}.</p>
+        <p className="text-sm text-quiet">{all ? `All time (${days} days).` : `Last ${label.toLowerCase()}.`}</p>
         <RangeTabs active={id} />
       </div>
 

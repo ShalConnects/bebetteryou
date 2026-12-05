@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { analyticsEvents, resolveRange } from '@/config/analytics'
+import { analyticsEvents, resolveRange, retentionDays } from '@/config/analytics'
 import { barWidths, change, dayKey, dayKeys, rangeStart, shortDay, summarize } from '@/libs/analytics'
 import {
   channelFromMedium,
@@ -333,7 +333,8 @@ describe('trackEventSchema', () => {
 
 describe('resolveRange', () => {
   it('falls back to the default for junk', () => {
-    expect(resolveRange('all-time').id).toBe('30d')
+    expect(resolveRange('nope').id).toBe('30d')
+    expect(resolveRange('all').days).toBe(retentionDays)
     expect(resolveRange(undefined).days).toBe(30)
   })
 
