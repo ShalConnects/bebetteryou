@@ -19,8 +19,16 @@ export const apps = {
 export const authUrl = {
   linkedin: ({ id, redirectUri, state }) =>
     `https://www.linkedin.com/oauth/v2/authorization?${new URLSearchParams({ response_type: 'code', client_id: id, redirect_uri: redirectUri, state, scope: 'openid profile w_member_social' })}`,
+  // "Facebook Login for Business" apps ask for permissions through a saved configuration (config_id) instead of scope.
   facebook: ({ id, redirectUri, state }) =>
-    `https://www.facebook.com/v21.0/dialog/oauth?${new URLSearchParams({ client_id: id, redirect_uri: redirectUri, state, scope: 'pages_show_list,pages_read_engagement,pages_manage_posts,pages_manage_engagement' })}`,
+    `https://www.facebook.com/v21.0/dialog/oauth?${new URLSearchParams({
+      client_id: id,
+      redirect_uri: redirectUri,
+      state,
+      ...(env('FACEBOOK_CONFIG_ID')
+        ? { config_id: env('FACEBOOK_CONFIG_ID'), response_type: 'code' }
+        : { scope: 'pages_show_list,pages_read_engagement,pages_manage_posts,pages_manage_engagement' }),
+    })}`,
 }
 
 async function get(url, init) {
