@@ -94,9 +94,19 @@ export const socialFixes = {
   },
 }
 
+/** Errors that are the network's fault, not ours: posting retries these once by itself. */
+export const transientError =
+  /fetch failed|timed? ?out|timeout|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket hang up|network error|\b50[0234]\b|bad gateway|service unavailable|internal server error|temporarily|try again later/i
+
+const transientFix = {
+  cause: 'Temporary network problem (nothing to change)',
+  steps: ['It was already retried once by itself.', 'Press Retry; it almost always goes through.', 'If it fails the same way again tomorrow, send the error to Claude.'],
+}
+
 /** `{ cause, steps }` for a network's error, or null when there is no error. */
 export function socialFix(network, error) {
   if (!error) return null
+  if (transientError.test(error)) return transientFix
   const fixes = socialFixes[network]
   if (!fixes) return { cause: 'Posting failed', steps: retry }
   return fixes.rules.find((r) => r.match.test(error)) || { cause: 'Posting failed', steps: fixes.generic }

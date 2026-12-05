@@ -6,6 +6,7 @@ import { readQuotes } from '@/libs/quotes-store'
 import { quoteOneLine } from '@/libs/quote-text'
 import { hashtagsForTags } from '@/libs/tag-lane'
 import { readTags } from '@/libs/tags-store'
+import { retryOnce } from '@/libs/social/retry'
 import { postInstagram } from './providers/instagram'
 import { postFacebook } from './providers/facebook'
 import { postLinkedIn } from './providers/linkedin'
@@ -156,7 +157,7 @@ export async function postCard(quote, networkIds) {
       if (!post) return { id, label: meta.label, ok: false, error: 'Not implemented' }
       try {
         const caption = await quoteCaption(quote, id)
-        const posted = await post({ caption, imageUrl, imageBuffer, quote })
+        const posted = await retryOnce(() => post({ caption, imageUrl, imageBuffer, quote }))
         const result = {
           id,
           label: meta.label,

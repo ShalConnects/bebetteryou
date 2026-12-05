@@ -104,9 +104,11 @@ export async function resendTrendAlert(date) {
   return { sent: sent.filter((r) => r.status === 'fulfilled').length, of: sent.length }
 }
 
-/** Post an approved row to every ready network. */
-async function publish(row) {
-  const results = await postCard(trendCard(row))
+/** Post an approved row to every ready network, or only `retry` (the ones that failed), keeping earlier successes. */
+async function publish(row, retry) {
+  if (retry && !retry.length) throw new Error('Nothing failed to retry')
+  const fresh = await postCard(trendCard(row), retry)
+  const results = [...(row.results || []).filter((r) => r.ok || !retry?.includes(r.id)), ...fresh]
   try {
     revalidatePath('/trends', 'layout')
   } catch {}
@@ -127,6 +129,7 @@ export async function postTrend(now = new Date()) {
 export async function updateTrend({ date, text, action }, now = new Date()) {
   const [row] = await readTrends({ date })
   if (!row) throw new Error('No trend draft for that day')
+  if (action === 'retry') return publish(row, (row.results || []).filter((r) => !r.ok).map((r) => r.id))
   if (row.status === 'posted') throw new Error('Already posted')
   if (date !== dayOf(now)) throw new Error('That trend has passed')
   let patch = { status: { approve: 'approved', skip: 'skipped' }[action] || row.status }

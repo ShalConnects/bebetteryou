@@ -7,5 +7,6 @@ test('known errors map to a cause; unknown ones get the network checklist', () =
   expect(socialFix('telegram', 'Bad Request: chat not found')?.cause).toMatch(/admin/)
   expect(socialFix('threads', 'Token renewal failed — paste a new token: x')?.cause).toMatch(/Threads token/)
   expect(socialFix('bluesky', 'something odd').steps.length).toBeGreaterThan(1)
+  expect(socialFix('telegram', 'fetch failed')?.cause).toMatch(/Temporary/)
   expect(socialFix('facebook', '')).toBeNull()
 })

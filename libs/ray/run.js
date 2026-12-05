@@ -12,6 +12,7 @@ import { postLinkedIn } from '@/libs/social/providers/linkedin'
 import { postPinterest } from '@/libs/social/providers/pinterest'
 import { postThreads } from '@/libs/social/providers/threads'
 import { postYouTube } from '@/libs/social/providers/youtube'
+import { retryOnce } from '@/libs/social/retry'
 import { listAllSchedules } from '@/libs/social/schedule-store'
 import { HOUR, SENT, rayKey, raySetting, videoCost, weekSpend } from './plan'
 import { readRays, saveRay } from './store'
@@ -107,7 +108,7 @@ async function postDue(rows, quotes, now) {
         const result = { id, ok: false }
         try {
           const caption = `${await quoteCaption(quote, id)}\n\n${ray.aiNote}`
-          const posted = await POSTERS[id]({ quote, caption, videoUrl: r.videoUrl, posterUrl: r.videoUrl.replace(/\.mp4$/, '.jpg') })
+          const posted = await retryOnce(() => POSTERS[id]({ quote, caption, videoUrl: r.videoUrl, posterUrl: r.videoUrl.replace(/\.mp4$/, '.jpg') }))
           Object.assign(result, { ok: true, url: posted?.url || posted?.permalink || '' })
         } catch (err) {
           result.error = err.message || 'Failed'

@@ -4,10 +4,11 @@ import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/dashboard/toast'
+import SocialFix from './SocialFix'
 
 const field = 'w-full border border-line bg-ink px-3 py-2 text-sm text-paper outline-none focus:border-paper/40'
-const tone = { draft: 'warn', approved: 'default', posted: 'default', skipped: 'muted' }
-const label = { draft: 'Needs approval', approved: 'Approved — posts 11 pm', posted: 'Posted', skipped: 'Skipped' }
+const tone = { draft: 'warn', approved: 'default', posted: 'default', skipped: 'muted', expired: 'muted' }
+const label = { draft: 'Needs approval', approved: 'Approved — posts 11 pm', posted: 'Posted', skipped: 'Skipped', expired: 'Expired' }
 const day = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
 
 /** POST a trend action; returns the API's `trend` result or toasts the error. */
@@ -28,13 +29,16 @@ function TrendItem({ item, today }) {
   /** Only send text you typed, so a stale page never overwrites a newer draft. */
   const [edited, setEdited] = useState(false)
   const open = row.date === today && !['posted'].includes(row.status)
+  /** A day that ended without the card going out. */
+  const status = row.date < today && ['draft', 'approved'].includes(row.status) ? 'expired' : row.status
+  const failed = (row.results || []).filter((r) => !r.ok)
 
   async function act(action) {
     setBusy(true)
     try {
       setRow({ ...row, ...(await send({ date: row.date, text: edited ? row.text : undefined, action })) })
       setEdited(false)
-      toast({ approve: 'Approved', skip: 'Skipped' }[action] || 'Saved')
+      toast({ approve: 'Approved', skip: 'Skipped', retry: 'Retried' }[action] || 'Saved')
     } catch (err) {
       toast(err.message)
     } finally {
@@ -63,7 +67,7 @@ function TrendItem({ item, today }) {
           <p className="text-sm text-paper">
             {day(row.date)} · trending on {row.source}: <span className="text-muted-foreground">{row.topic}</span> · #{row.hashtag}
           </p>
-          <Badge variant={tone[row.status]}>{label[row.status]}</Badge>
+          <Badge variant={tone[status]}>{label[status]}</Badge>
         </div>
         <textarea rows={3} value={row.text} disabled={!open} onChange={(e) => {
             setRow({ ...row, text: e.target.value })
@@ -77,7 +81,19 @@ function TrendItem({ item, today }) {
             <Button size="sm" variant="ghost" disabled={busy} onClick={resend}>Resend alert</Button>
           </div>
         ) : null}
-        {row.error ? <p className="text-xs text-red-400">{row.error}</p> : null}
+        {failed.map((r) => (
+          <div key={r.id}>
+            <p className="text-xs text-red-400">
+              {r.id}: {r.error}
+            </p>
+            <SocialFix network={r.id} error={r.error} />
+          </div>
+        ))}
+        {row.status === 'posted' && failed.length ? (
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => act('retry')}>
+            {busy ? 'Retrying…' : `Retry ${failed.length} failed`}
+          </Button>
+        ) : null}
       </div>
     </li>
   )
