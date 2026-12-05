@@ -10,11 +10,14 @@ export async function resolveInstagramKeys() {
   }
 }
 
-export async function resolveFacebookKeys() {
-  const stored = await getIntegration('facebook')
+/** `ns` picks another credential set (e.g. 'shal-' for Sal's own accounts); those never fall back to env. */
+const fromEnv = (ns, name) => (ns ? '' : process.env[name] || '')
+
+export async function resolveFacebookKeys(ns = '') {
+  const stored = await getIntegration(`${ns}facebook`)
   return {
-    token: stored?.accessToken || process.env.FACEBOOK_PAGE_ACCESS_TOKEN || '',
-    pageId: stored?.extras?.pageId || process.env.FACEBOOK_PAGE_ID || '',
+    token: stored?.accessToken || fromEnv(ns, 'FACEBOOK_PAGE_ACCESS_TOKEN'),
+    pageId: stored?.extras?.pageId || fromEnv(ns, 'FACEBOOK_PAGE_ID'),
   }
 }
 
@@ -26,22 +29,22 @@ export async function resolveThreadsKeys() {
   }
 }
 
-export async function resolveLinkedInKeys() {
-  const stored = await getIntegration('linkedin')
+export async function resolveLinkedInKeys(ns = '') {
+  const stored = await getIntegration(`${ns}linkedin`)
   return {
-    token: stored?.accessToken || process.env.LINKEDIN_ACCESS_TOKEN || '',
-    orgId: stored?.extras?.orgId || process.env.LINKEDIN_ORG_ID || '',
-    memberId: stored?.extras?.memberId || process.env.LINKEDIN_MEMBER_ID || '',
+    token: stored?.accessToken || fromEnv(ns, 'LINKEDIN_ACCESS_TOKEN'),
+    orgId: stored?.extras?.orgId || fromEnv(ns, 'LINKEDIN_ORG_ID'),
+    memberId: stored?.extras?.memberId || fromEnv(ns, 'LINKEDIN_MEMBER_ID'),
   }
 }
 
-export async function resolveXKeys() {
-  const stored = await getIntegration('x')
+export async function resolveXKeys(ns = '') {
+  const stored = await getIntegration(`${ns}x`)
   return {
-    consumerKey: stored?.extras?.apiKey || process.env.X_API_KEY || '',
-    consumerSecret: stored?.extras?.apiSecret || process.env.X_API_SECRET || '',
-    token: stored?.accessToken || process.env.X_ACCESS_TOKEN || '',
-    tokenSecret: stored?.extras?.accessSecret || process.env.X_ACCESS_SECRET || '',
+    consumerKey: stored?.extras?.apiKey || fromEnv(ns, 'X_API_KEY'),
+    consumerSecret: stored?.extras?.apiSecret || fromEnv(ns, 'X_API_SECRET'),
+    token: stored?.accessToken || fromEnv(ns, 'X_ACCESS_TOKEN'),
+    tokenSecret: stored?.extras?.accessSecret || fromEnv(ns, 'X_ACCESS_SECRET'),
   }
 }
 

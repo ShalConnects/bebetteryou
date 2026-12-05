@@ -1,0 +1,71 @@
+/**
+ * @jest-environment node
+ */
+const mockDocs = {}
+const mockPost = { linkedin: jest.fn(), x: jest.fn(), facebook: jest.fn() }
+const keep = (id) => mockDocs[id]
+
+jest.mock('@/libs/mongo', () => ({ connectDB: async () => {} }))
+jest.mock('@/libs/integrations/store', () => ({
+  getIntegration: async () => ({ accessToken: 't', extras: { memberId: 'm', apiKey: 'k', apiSecret: 's', accessSecret: 'a', pageId: 'p' } }),
+  markIntegrationOk: async () => {},
+  saveIntegration: async () => {},
+}))
+jest.mock('@/libs/social/providers/linkedin', () => ({ postLinkedIn: (...a) => mockPost.linkedin(...a) }))
+jest.mock('@/libs/social/providers/facebook', () => ({ postFacebook: (...a) => mockPost.facebook(...a) }))
+jest.mock('@/libs/social/providers/x', () => ({ postX: (...a) => mockPost.x(...a) }))
+jest.mock('@/models/ShalSocialPost', () => ({
+  __esModule: true,
+  default: {
+    create: async (d) => (mockDocs.p1 = { _id: 'p1', status: 'pending', results: {}, createdAt: new Date(), ...d }),
+    findOneAndUpdate: ({ _id, status }, { $set }) => ({
+      lean: async () => {
+        const d = keep(_id)
+        if (!d || !status.$in.includes(d.status)) return null
+        return Object.assign(d, $set)
+      },
+    }),
+    updateOne: async ({ _id }, { $set }) => {
+      for (const [k, v] of Object.entries($set)) keep(_id).results[k.replace('results.', '')] = v
+    },
+    findByIdAndUpdate: (id, { $set }) => ({ lean: async () => Object.assign(keep(id), $set) }),
+  },
+}))
+
+import { createPost, retryPost } from '@/libs/shal-social/run'
+
+const posts = { linkedin: { text: 'hello', comment: 'c' }, x: { text: 'one\n---\ntwo' } }
+describe('personal posts', () => {
+  beforeEach(() => {
+    Object.values(mockPost).forEach((f) => f.mockReset())
+    mockPost.linkedin.mockResolvedValue({ url: 'https://li/1' })
+    mockPost.x.mockResolvedValueOnce({ data: { id: '100' } }).mockResolvedValueOnce({ data: { id: '101' } })
+  })
+
+  it('chains an X thread with replyTo and posts the image only on the first tweet', async () => {
+    const out = await createPost({ text: 'hello', posts, image: 'data:image/jpeg;base64,AAAA' })
+    expect(out.status).toBe('done')
+    expect(mockPost.x.mock.calls.map(([a]) => [a.caption, a.replyTo, Boolean(a.imageBuffer)])).toEqual([
+      ['one', undefined, true],
+      ['two', '100', false],
+    ])
+    expect(out.results.x.url).toBe('https://x.com/i/web/status/100')
+  })
+
+  it('retries only the networks that failed', async () => {
+    mockPost.x.mockReset().mockRejectedValueOnce(new Error('X is down'))
+    const first = await createPost({ text: 'hello', posts })
+    expect(first.status).toBe('failed')
+    expect(first.results.x.error).toBe('X is down')
+
+    mockPost.x.mockReset().mockResolvedValueOnce({ data: { id: '1' } }).mockResolvedValueOnce({ data: { id: '2' } })
+    const again = await retryPost('p1')
+    expect(again.status).toBe('done')
+    expect(mockPost.linkedin).toHaveBeenCalledTimes(1)
+  })
+
+  it('refuses an empty post and a past date', async () => {
+    await expect(createPost({ text: '  ', posts })).rejects.toThrow(/Write something/)
+    await expect(createPost({ text: 'hi', posts, runAt: '2020-01-01T14:00:00Z' })).rejects.toThrow(/future/)
+  })
+})

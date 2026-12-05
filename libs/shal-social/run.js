@@ -1,0 +1,161 @@
+import { connectDB } from '@/libs/mongo'
+import ShalSocialPost from '@/models/ShalSocialPost'
+import { getIntegration, markIntegrationOk, saveIntegration } from '@/libs/integrations/store'
+import { postFacebook } from '@/libs/social/providers/facebook'
+import { postLinkedIn } from '@/libs/social/providers/linkedin'
+import { postX } from '@/libs/social/providers/x'
+import { SEP } from './adapt'
+import { FIELDS, NETWORKS } from './networks'
+
+/** Personal accounts are saved under this prefix, apart from BeBetterYou's. */
+const NS = 'shal-'
+const STALE_MS = 15 * 60 * 1000
+const bad = (message) => Object.assign(new Error(message), { status: 400 })
+
+/** A post to X is a thread when the text has several parts; the link is the last one. */
+async function postThread({ text }, image) {
+  let first
+  let prev
+  const parts = text.split(SEP).map((p) => p.trim()).filter(Boolean)
+  for (const [i, part] of parts.entries()) {
+    try {
+      const res = await postX({ caption: part, imageBuffer: i ? undefined : image, ns: NS, replyTo: prev })
+      prev = res.data.id
+      first ||= prev
+    } catch (error) {
+      throw new Error(i ? `Thread stopped after ${i} of ${parts.length}: ${error.message}` : error.message)
+    }
+  }
+  return { url: `https://x.com/i/web/status/${first}` }
+}
+
+const posters = {
+  linkedin: ({ text, comment }, image) => postLinkedIn({ caption: text, imageBuffer: image, ns: NS, comment }),
+  facebook: ({ text, comment }, image) => postFacebook({ caption: text, imageBuffer: image, ns: NS, comment }),
+  x: postThread,
+}
+
+/** Connected = every field the network needs is saved (LinkedIn's member ID is read from its token). */
+export async function accountStatus() {
+  const out = {}
+  for (const net of Object.keys(NETWORKS)) {
+    const doc = await getIntegration(NS + net)
+    const has = (key) => Boolean(key === 'accessToken' ? doc?.accessToken : doc?.extras?.[key])
+    out[net] = {
+      connected: FIELDS[net].every(([key]) => has(key) || (net === 'linkedin' && key === 'memberId')),
+      lastError: doc?.lastError || '',
+      lastOkAt: doc?.lastOkAt || null,
+    }
+  }
+  return out
+}
+
+/** Saves the pasted fields (blank ones keep what is already saved). LinkedIn reads the member ID from the token. */
+export async function connectAccount(net, values = {}) {
+  if (!NETWORKS[net]) throw bad('Unknown network')
+  const given = Object.fromEntries(FIELDS[net].map(([key]) => [key, String(values[key] || '').trim()]).filter(([, v]) => v))
+  const { accessToken, ...extras } = given
+  if (net === 'linkedin' && accessToken && !extras.memberId) {
+    const me = await fetch('https://api.linkedin.com/v2/userinfo', { headers: { Authorization: `Bearer ${accessToken}` } })
+    const info = await me.json().catch(() => ({}))
+    if (!me.ok || !info.sub) throw bad('LinkedIn would not give your member ID for that token. Make sure it has the "openid profile" scope, or paste the ID.')
+    extras.memberId = info.sub
+  }
+  await saveIntegration(NS + net, { accessToken, extras, lastError: '' })
+  return accountStatus()
+}
+
+const publicPost = (row) => ({
+  id: String(row._id),
+  text: row.text.slice(0, 140),
+  networks: Object.keys(row.posts || {}),
+  status: row.status,
+  runAt: row.runAt,
+  results: row.results || {},
+  createdAt: row.createdAt,
+})
+
+export async function listPosts() {
+  await connectDB()
+  const rows = await ShalSocialPost.find({}, { image: 0 }).sort({ createdAt: -1 }).limit(20).lean()
+  return rows.map(publicPost)
+}
+
+/** Posts now, or saves for the daily 14:00 UTC run when `runAt` is given. */
+export async function createPost({ text, posts, image, runAt }) {
+  const nets = Object.keys(posts || {})
+  if (!String(text || '').trim() || !nets.length) throw bad('Write something and pick a network.')
+  const accounts = await accountStatus()
+  for (const net of nets) {
+    if (!NETWORKS[net]) throw bad('Unknown network')
+    if (!accounts[net].connected) throw bad(`${NETWORKS[net]} is not connected.`)
+    if (!String(posts[net]?.text || '').trim()) throw bad(`${NETWORKS[net]} text is empty.`)
+  }
+  if (image && !/^data:image\/jpeg;base64,/.test(image)) throw bad('Image must be a JPEG.')
+  if (image && image.length > 3.5e6) throw bad('Image is too large.')
+  const when = runAt ? new Date(runAt) : new Date()
+  if (runAt && !(when > new Date())) throw bad('Pick a future date.')
+
+  await connectDB()
+  const doc = await ShalSocialPost.create({
+    text: String(text).trim(),
+    posts: Object.fromEntries(nets.map((n) => [n, { text: posts[n].text, comment: posts[n].comment || '' }])),
+    image: image ? image.split(',')[1] : '',
+    runAt: when,
+  })
+  return runAt ? publicPost(doc) : runPost(doc._id)
+}
+
+/** Posts each network that has not succeeded yet; every result is saved as it happens, so a retry never doubles one. */
+export async function runPost(id) {
+  await connectDB()
+  const doc = await ShalSocialPost.findOneAndUpdate(
+    { _id: id, status: { $in: ['pending', 'failed'] } },
+    { $set: { status: 'running' } },
+    { new: true }
+  ).lean()
+  if (!doc) return null
+  const image = doc.image ? Buffer.from(doc.image, 'base64') : undefined
+  const results = { ...doc.results }
+  for (const [net, content] of Object.entries(doc.posts)) {
+    if (results[net]?.ok) continue
+    try {
+      const res = await posters[net](content, image)
+      results[net] = { ok: true, url: res.url || '', warn: res.commentError || '' }
+      await markIntegrationOk(NS + net)
+    } catch (error) {
+      results[net] = { ok: false, error: error.message }
+      await saveIntegration(NS + net, { lastError: error.message })
+    }
+    await ShalSocialPost.updateOne({ _id: id }, { $set: { [`results.${net}`]: results[net] } })
+  }
+  const failed = Object.values(results).some((r) => !r.ok)
+  const done = await ShalSocialPost.findByIdAndUpdate(id, { $set: { status: failed ? 'failed' : 'done' } }, { new: true }).lean()
+  return publicPost(done)
+}
+
+export async function retryPost(id) {
+  const out = await runPost(id)
+  if (!out) throw bad('Nothing to retry.')
+  return out
+}
+
+/** Only a post still waiting for its date can be cancelled. */
+export async function cancelPost(id) {
+  await connectDB()
+  const { deletedCount } = await ShalSocialPost.deleteOne({ _id: id, status: 'pending' })
+  if (!deletedCount) throw bad('That post already went out.')
+}
+
+/** Daily cron: posts whatever is due. A run cut off mid-way is marked failed for a person to check, never replayed blind. */
+export async function runDuePosts(now = new Date()) {
+  await connectDB()
+  await ShalSocialPost.updateMany(
+    { status: 'running', updatedAt: { $lt: new Date(now - STALE_MS) } },
+    { $set: { status: 'failed' } }
+  )
+  const due = await ShalSocialPost.find({ status: 'pending', runAt: { $lte: now } }, { _id: 1 }).sort({ runAt: 1 }).limit(10).lean()
+  const ran = []
+  for (const { _id } of due) ran.push(await runPost(_id))
+  return { due: due.length, ran: ran.filter(Boolean).map((p) => ({ id: p.id, status: p.status })) }
+}

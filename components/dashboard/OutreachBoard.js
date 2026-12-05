@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { DashPanel, Stat } from '@/components/dashboard/ui'
+import ShalPostBoard from '@/components/dashboard/ShalPostBoard'
 
 const CONTACT_FILTERS = [
   ['all', 'All'],
@@ -231,6 +232,7 @@ export default function OutreachBoard({ initialStatus, initialPreview }) {
     ['contacts', 'Contacts'],
     ['tools', 'Tools'],
     ['sends', 'Sends'],
+    ['post', 'Post'],
   ]
 
   return (
@@ -576,6 +578,8 @@ export default function OutreachBoard({ initialStatus, initialPreview }) {
           </DashPanel>
         </>
       ) : null}
+
+      {tab === 'post' ? <ShalPostBoard /> : null}
 
       {tab === 'tools' ? (
         <>

@@ -20,7 +20,7 @@ async function uploadMedia(buffer, keys) {
   return json.data.id
 }
 
-async function createTweet(text, mediaId, keys) {
+async function createTweet(text, mediaId, keys, replyTo) {
   const url = 'https://api.x.com/2/tweets'
   const res = await fetch(url, {
     method: 'POST',
@@ -28,19 +28,26 @@ async function createTweet(text, mediaId, keys) {
       Authorization: oauth1Header('POST', url, {}, keys),
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ text, media: { media_ids: [mediaId] } }),
+    body: JSON.stringify({
+      text,
+      ...(mediaId && { media: { media_ids: [mediaId] } }),
+      ...(replyTo && { reply: { in_reply_to_tweet_id: replyTo } }),
+    }),
   })
   const json = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(json.detail || json.title || json.errors?.[0]?.message || 'X post failed')
   return json
 }
 
-/** X/Twitter: upload JPEG + tweet (OAuth 1.0a user context). */
-export async function postX({ caption, imageBuffer }) {
-  if (!imageBuffer?.length) throw new Error('Image file missing')
-  const keys = await resolveXKeys()
+/**
+ * X/Twitter: upload JPEG + tweet (OAuth 1.0a user context). With `ns` (personal accounts) the image is
+ * optional, and `replyTo` chains tweets into a thread.
+ */
+export async function postX({ caption, imageBuffer, ns, replyTo }) {
+  if (!imageBuffer?.length && !ns) throw new Error('Image file missing')
+  const keys = await resolveXKeys(ns)
   if (!hasXKeys(keys)) throw new Error('X API keys not configured')
 
-  const mediaId = await uploadMedia(imageBuffer, keys)
-  return createTweet(trimCaption(caption), mediaId, keys)
+  const mediaId = imageBuffer?.length ? await uploadMedia(imageBuffer, keys) : null
+  return createTweet(trimCaption(caption), mediaId, keys, replyTo)
 }
