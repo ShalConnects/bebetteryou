@@ -6,3 +6,10 @@ export const FIELDS = {
   x: [['apiKey', 'API key'], ['apiSecret', 'API secret'], ['accessToken', 'Access token'], ['accessSecret', 'Access token secret']],
   facebook: [['accessToken', 'Page access token'], ['pageId', 'Page ID']],
 }
+
+const day = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Dhaka' })
+const LABEL = { draft: 'Draft', running: 'Posting now', done: 'Posted', failed: 'Failed' }
+
+/** "Posted Sat 5 Dec", "Scheduled Sun 6 Dec, 8 pm", "Failed Sat 5 Dec": one wording for every list of posts. */
+export const postWhen = (p) =>
+  p.status === 'pending' ? `Scheduled ${day.format(new Date(p.runAt))}, 8 pm` : `${LABEL[p.status] || p.status} ${day.format(new Date(p.updatedAt || p.createdAt))}`

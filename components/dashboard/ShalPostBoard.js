@@ -5,7 +5,7 @@ import { DashError, DashPanel } from '@/components/dashboard/ui'
 import { toast } from '@/components/dashboard/toast'
 import { adminDays } from '@/libs/dashboard-ops'
 import { adapt, SEP } from '@/libs/shal-social/adapt'
-import { FIELDS, NETWORKS } from '@/libs/shal-social/networks'
+import { FIELDS, NETWORKS, postWhen } from '@/libs/shal-social/networks'
 
 const NETS = Object.keys(NETWORKS)
 const CONNECT_URL = { linkedin: '/api/social/linkedin/callback', x: '/api/social/x/callback?for=shal', facebook: '/api/social/facebook/callback' }
@@ -231,18 +231,21 @@ export default function ShalPostBoard() {
                   <p className="text-sm font-medium">{NETWORKS[net]}</p>
                   <textarea value={v.text} onChange={(e) => edit(net, 'text', e.target.value)} rows={net === 'x' ? 10 : 12} className={field} />
                   {net === 'x' ? (
-                    <p className="text-xs text-muted-foreground">
-                      Posts, separated by a --- line:{' '}
+                    <ol className="space-y-2">
                       {parts.map((p, i) => (
-                        <span key={i} className={p.trim().length > 280 ? 'text-red-300' : ''}>
-                          {i ? ' · ' : ''}
-                          {p.trim().length}/280
-                        </span>
+                        <li key={i} className="rounded-md border border-border p-2 text-xs">
+                          <p className={`mb-1 ${p.trim().length > 280 ? 'text-red-300' : 'text-muted-foreground'}`}>
+                            {i + 1}/{parts.length} · {p.trim().length}/280
+                          </p>
+                          <p className="whitespace-pre-wrap">{p.trim()}</p>
+                        </li>
                       ))}
-                    </p>
+                      <li className="text-xs text-muted-foreground">Edit above; a --- line starts the next post in the thread.</li>
+                    </ol>
                   ) : (
                     <>
                       <p className={`text-xs ${net === 'linkedin' && v.text.length > 3000 ? 'text-red-300' : 'text-muted-foreground'}`}>{v.text.length} characters</p>
+                      <span className="block text-xs text-muted-foreground">First comment</span>
                       <input
                         value={v.comment || ''}
                         onChange={(e) => edit(net, 'comment', e.target.value)}
@@ -311,28 +314,27 @@ export default function ShalPostBoard() {
             {history.map((p) => (
               <li key={p.id} className="rounded-md border border-border p-3">
                 <p className="text-foreground">{p.text}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {p.status === 'pending' ? `Scheduled ${new Date(p.runAt).toISOString().slice(0, 10)} 14:00 UTC` : `${p.status} ${new Date(p.updatedAt || p.createdAt).toISOString().slice(0, 10)}`} · {p.networks.map((n) => NETWORKS[n]).join(', ')}
-                </p>
-                {Object.entries(p.results).map(([net, r]) => (
-                  <p key={net} className={`text-xs ${r.ok ? 'text-muted-foreground' : 'text-red-300'}`}>
-                    {NETWORKS[net]}:{' '}
-                    {r.ok ? (
-                      <>
-                        {r.url ? (
-                          <a href={r.url} target="_blank" rel="noreferrer" className="underline">
-                            posted
-                          </a>
-                        ) : (
-                          'posted'
-                        )}
-                        {r.warn ? ` (comment failed: ${r.warn})` : ''}
-                      </>
+                <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+                  <span className={p.status === 'failed' ? 'text-red-300' : ''}>{postWhen(p)}</span>
+                  {p.networks.map((net) => {
+                    const r = p.results[net]
+                    const label = `${r ? (r.ok ? '✓' : '✕') : '·'} ${NETWORKS[net]}`
+                    return r?.url ? (
+                      <a key={net} href={r.url} target="_blank" rel="noreferrer" className="underline hover:text-foreground">
+                        {label}
+                      </a>
                     ) : (
-                      r.error
-                    )}
-                  </p>
-                ))}
+                      <span key={net}>{label}</span>
+                    )
+                  })}
+                </p>
+                {Object.entries(p.results)
+                  .filter(([, r]) => !r.ok || r.warn)
+                  .map(([net, r]) => (
+                    <p key={net} className="text-xs text-red-300">
+                      {NETWORKS[net]}: {r.ok ? `link comment failed: ${r.warn}` : r.error}
+                    </p>
+                  ))}
                 <div className="mt-2 flex gap-2">
                   {p.status === 'failed' ? (
                     <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => run(`retry-${p.id}`, { action: 'retry', id: p.id })}>

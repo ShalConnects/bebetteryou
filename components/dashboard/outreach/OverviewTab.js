@@ -14,17 +14,14 @@ export default function OverviewTab({ ofSent, preview, run, status }) {
             <Stat label="Complaints" value={status.complained ?? 0} hint={ofSent(status.complained)} />
           </div>
           {status.health?.paused ? (
-            <p className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-red-300">
-              Daily sending is paused: {status.health.bad} of the last {status.health.window} emails bounced or were
-              marked as spam ({percent(status.health.rate)}). Check the bounce reasons below, drop the source they come
-              from, then run Pre-clean list: the daily send restarts at 30 a day for a week. Send today asks before
-              sending anyway.
-              {status.bounceReasons?.length ? (
-                <span className="mt-2 block text-xs">
-                  Top bounce reasons: {status.bounceReasons.map((r) => `${r.reason} (${r.count})`).join(' · ')}
-                </span>
-              ) : null}
-            </p>
+            <div className="space-y-2 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-red-300">
+              <p className="font-medium">Sending paused: {percent(status.health.rate)} bounced</p>
+              <p>
+                {status.health.bad} of the last {status.health.window} emails bounced or were marked as spam. Pre-clean list (Tools) restarts
+                sending at 30 a day, but only a fresher list fixes dead mailboxes.
+                {status.bounceReasons?.length ? ` Reasons: ${status.bounceReasons.map((r) => `${r.reason} (${r.count})`).join(' · ')}.` : ''}
+              </p>
+            </div>
           ) : null}
           {preview ? (
             <DashPanel title={`Next batch (${preview.batchSize})`} description="HTML + plain-text dry-run preview.">

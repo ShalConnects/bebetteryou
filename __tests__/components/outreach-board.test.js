@@ -16,7 +16,7 @@ const noop = () => {}
 test('outreach overview renders with the paused notice', () => {
   const html = renderToString(<OutreachBoard initialStatus={status} initialPreview={null} />)
   expect(html).toContain('Valid on list')
-  expect(html).toContain('Daily sending is paused')
+  expect(html).toContain('Sending paused')
 })
 
 test('the other tabs render without missing pieces', () => {

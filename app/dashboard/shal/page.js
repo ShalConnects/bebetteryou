@@ -7,7 +7,7 @@ import { requireAdminPage } from '@/libs/dashboard-auth'
 import { getStatus } from '@/libs/shal-outreach/run'
 import { MAX_BAD_RATE } from '@/libs/shal-outreach/store'
 import { listPosts } from '@/libs/shal-social/run'
-import { NETWORKS } from '@/libs/shal-social/networks'
+import { NETWORKS, postWhen } from '@/libs/shal-social/networks'
 import { readToday, weekCounts } from '@/libs/shal-today'
 
 export const metadata = { title: 'ShalConnects Today' }
@@ -89,7 +89,7 @@ export default async function ShalToday() {
                   <li key={p.id}>
                     <p className="truncate">{p.text}</p>
                     <p className={p.status === 'failed' ? 'text-destructive' : 'text-muted-foreground'}>
-                      {p.status} · {p.networks.map((n) => NETWORKS[n]).join(', ')}
+                      {postWhen(p)} · {p.networks.map((n) => NETWORKS[n]).join(', ')}
                     </p>
                   </li>
                 ))}
