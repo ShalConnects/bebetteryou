@@ -66,6 +66,21 @@ export async function postTelegram({ caption, imageBuffer, chatId: to }) {
   }
 }
 
+/** A plain text message to one private chat (alerts without a picture). */
+export async function messageTelegram({ text, chatId }) {
+  const { token } = await resolveTelegramKeys()
+  if (!token || !chatId) throw new Error('Telegram not configured')
+  const res = await fetch(`${API}/bot${token}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId, text: text.slice(0, 4096), disable_web_page_preview: true }),
+    signal: AbortSignal.timeout(15000),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!data.ok) throw new Error(data.description || 'Telegram sendMessage failed')
+  return data.result
+}
+
 /** Send a dashboard alert to everyone on the alert list; one failing does not stop the rest. */
 export async function alertTelegram({ caption, imageBuffer }) {
   const { alertChats } = await resolveTelegramKeys()

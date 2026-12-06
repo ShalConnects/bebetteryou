@@ -2,8 +2,6 @@ import { connectDB } from '@/libs/mongo'
 import ShalDay from '@/models/ShalDay'
 import { news } from '@/config/news'
 import { get, rssItems } from '@/libs/rss'
-import { leads } from '@/config/leads'
-import { pickLeads } from '@/libs/shal-leads'
 
 const DAY = 864e5
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10)
@@ -30,12 +28,24 @@ export async function pickNews(read = (url) => get(url).then((r) => r.text())) {
 }
 
 export const refreshNews = async (date = bdDate()) => (await save(date, { news: await pickNews(), newsAt: new Date() })).news
-export const refreshLeads = async (date = bdDate()) => (await save(date, { leads: await pickLeads(), leadsAt: new Date() })).leads
-const fresh = (at, hours) => at && Date.now() - at < hours * 36e5
+
 
 /** `note` = check in (blank note is fine); `null` = undo today's check-in. */
 export const setGym = async (note, date = bdDate()) =>
   (await save(date, { gym: note == null ? null : { note: String(note).trim().slice(0, 200), at: new Date() } })).gym
+
+/** `done` = today's lead hunt (Find work) is done; false undoes it. */
+export const setWork = async (done, date = bdDate()) => (await save(date, { work: done ? { at: new Date() } : null })).work
+
+/** Days in a row (ending today or yesterday) among `dates`. */
+export function streak(dates, today = bdDate()) {
+  const set = new Set(dates)
+  const day = (back) => iso(Date.parse(today) - back * DAY)
+  const start = set.has(today) ? 0 : 1
+  let n = 0
+  while (set.has(day(start + n))) n++
+  return n
+}
 
 /** Check-ins per week (weeks start Saturday), this week first. */
 export function weekCounts(dates, today = bdDate(), weeks = 4) {
@@ -46,18 +56,21 @@ export function weekCounts(dates, today = bdDate(), weeks = 4) {
   })
 }
 
-/** Today's headlines (refetched when missing or older than `news.maxAgeHours`) and the last 5 weeks of check-ins, newest first. */
+/** Today's headlines (refetched when missing or older than `news.maxAgeHours`), the last 5 weeks of gym check-ins and the Find-work streak. */
 export async function readToday(date = bdDate()) {
   await connectDB()
-  const [day, rows] = await Promise.all([
+  const [day, rows, worked] = await Promise.all([
     ShalDay.findOne({ date }).lean(),
     ShalDay.find({ gym: { $ne: null }, date: { $gte: iso(Date.parse(date) - 35 * DAY) } }).sort({ date: -1 }).lean(),
+    ShalDay.distinct('date', { work: { $ne: null }, date: { $gte: iso(Date.parse(date) - 120 * DAY) } }),
   ])
-  let leadsError = ''
-  const newsOk = day?.news?.some((t) => t.items.length) && fresh(day.newsAt, news.maxAgeHours)
-  const [headlines, posts] = await Promise.all([
-    newsOk ? day.news : refreshNews(date).catch(() => day?.news || []),
-    fresh(day?.leadsAt, leads.maxAgeHours) ? day.leads : refreshLeads(date).catch((e) => ((leadsError = e.message), day?.leads || [])),
-  ])
-  return { date, news: headlines, newsAt: newsOk ? day.newsAt : new Date(), leads: posts, leadsError, gyms: rows.map((r) => ({ date: r.date, note: r.gym.note })) }
+  const fresh = day?.news?.some((t) => t.items.length) && Date.now() - day.newsAt < news.maxAgeHours * 36e5
+  const headlines = fresh ? day.news : await refreshNews(date).catch(() => day?.news || [])
+  return {
+    date,
+    news: headlines,
+    newsAt: fresh ? day.newsAt : new Date(),
+    gyms: rows.map((r) => ({ date: r.date, note: r.gym.note })),
+    work: { today: Boolean(day?.work), streak: streak(worked, date) },
+  }
 }

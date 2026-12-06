@@ -6,7 +6,8 @@ jest.mock('@/models/ShalDay', () => ({ __esModule: true, default: {} }))
 const mockAsk = jest.fn()
 jest.mock('@/libs/ai', () => ({ askJson: (...a) => mockAsk(...a) }))
 
-import { findArticle, streak, writeLesson } from '@/libs/shal-learn'
+import { findArticle, writeLesson } from '@/libs/shal-learn'
+import { streak } from '@/libs/shal-today'
 
 const reply = (data) => ({ ok: true, json: async () => data })
 const article = { title: 'Bayt al-Hikma', text: 'x'.repeat(2000), url: 'u' }

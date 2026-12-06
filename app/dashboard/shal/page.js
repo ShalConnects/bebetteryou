@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import GymCard from '@/components/dashboard/GymCard'
+import FindWorkCard from '@/components/dashboard/FindWorkCard'
 import LearnPanel from '@/components/dashboard/LearnPanel'
 import PanelTabs from '@/components/dashboard/PanelTabs'
 import RefreshNews from '@/components/dashboard/RefreshNews'
@@ -51,7 +52,7 @@ export default async function ShalToday() {
             )}
           </DashPanel>
 
-          <DashPanel title="News, Leads & Learn" description={t ? `Updated ${clock.format(new Date(t.newsAt))}` : null} action={<RefreshNews />}>
+          <DashPanel title="News, Find work & Learn" description={t ? `Updated ${clock.format(new Date(t.newsAt))}` : null} action={<RefreshNews />}>
             <PanelTabs
               tabs={[
                 [
@@ -80,24 +81,7 @@ export default async function ShalToday() {
                 )}
                   </div>,
                 ],
-                [
-                  `Leads${t?.leads?.length ? ` (${t.leads.length})` : ''}`,
-                  <div key="leads" className="space-y-2 text-sm">
-                    <p className="text-muted-foreground">People asking for a developer this week. Open a post and reply there yourself.</p>
-                    {t?.leads?.length ? (
-                      <ul className="space-y-2">
-                        {t.leads.map((it) => (
-                          <li key={it.link}>
-                            <a href={it.link} target="_blank" rel="noreferrer" className="hover:underline">{it.title}</a>
-                            <span className="text-muted-foreground"> · {[it.source, it.date && new Date(it.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })].filter(Boolean).join(' · ')}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-muted-foreground">{t?.leadsError || 'No new posts right now. Press Refresh later.'}</p>
-                    )}
-                  </div>,
-                ],
+                ['Find work', t ? <FindWorkCard key="work" work={t.work} /> : <Failed key="work" error={today.error} />],
                 ['Learn', learn.value ? <LearnPanel key="learn" learn={learn.value} /> : <Failed key="learn" error={learn.error} />],
               ]}
             />

@@ -2,12 +2,14 @@ import { NextResponse } from 'next/server'
 import { requireAdmin } from '@/libs/auth-helpers'
 import { withApiLogging } from '@/libs/api-middleware'
 import { logError } from '@/libs/logger'
-import { refreshLeads, refreshNews, setGym } from '@/libs/shal-today'
+import { refreshNews, setGym, setWork } from '@/libs/shal-today'
 import { markLearned, nextLesson } from '@/libs/shal-learn'
+import { sendTodayBrief } from '@/libs/shal-brief'
 
 const actions = {
-  // Leads failing (Reddit down or not set up) never blocks the news refresh; its reason comes back instead.
-  news: async () => ({ news: await refreshNews(), ...(await refreshLeads().then((leads) => ({ leads }), (e) => ({ leadsError: e.message }))) }),
+  news: () => refreshNews().then((news) => ({ news })),
+  work: ({ done }) => setWork(done).then((work) => ({ work })),
+  brief: () => sendTodayBrief(),
   lesson: () => nextLesson().then((lessons) => ({ lessons })),
   learned: ({ i }) => markLearned(i).then(() => ({ ok: true })),
 }

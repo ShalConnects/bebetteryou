@@ -1,7 +1,7 @@
 import { connectDB } from '@/libs/mongo'
 import { askJson } from '@/libs/ai'
 import { learn } from '@/config/learn'
-import { bdDate } from '@/libs/shal-today'
+import { bdDate, streak } from '@/libs/shal-today'
 import ShalDay from '@/models/ShalDay'
 
 const WIKI = 'https://en.wikipedia.org/w/api.php'
@@ -76,16 +76,6 @@ export async function ensureLesson(date = bdDate()) {
 export async function markLearned(i, date = bdDate()) {
   await connectDB()
   await ShalDay.updateOne({ date }, { $set: { [`lessons.${Number(i)}.learned`]: true } })
-}
-
-/** Days in a row (ending today or yesterday) with a lesson marked learned. */
-export function streak(dates, today = bdDate()) {
-  const set = new Set(dates)
-  const day = (d, back) => new Date(Date.parse(d) - back * 864e5).toISOString().slice(0, 10)
-  let start = set.has(today) ? 0 : 1
-  let n = 0
-  while (set.has(day(today, start + n))) n++
-  return n
 }
 
 /** Today's lessons, earlier ones (last 14 days) and the streak. */
