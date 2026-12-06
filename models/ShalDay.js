@@ -1,12 +1,14 @@
 import mongoose from 'mongoose'
 
-/** ShalConnects Today, one row per Bangladesh date: the day's headlines and gym check-in `{ note, at }`. */
+/** ShalConnects Today, one row per Bangladesh date: headlines, gym check-in `{ note, at }` and Learn lessons. */
 const ShalDaySchema = new mongoose.Schema(
   {
     date: { type: String, required: true, unique: true },
     news: { type: mongoose.Schema.Types.Mixed, default: undefined },
     newsAt: Date,
     gym: { type: mongoose.Schema.Types.Mixed, default: undefined },
+    /** `[{ topic, title, paragraphs, game, source: { title, url }, learned }]` */
+    lessons: { type: [mongoose.Schema.Types.Mixed], default: undefined },
   },
   { timestamps: true }
 )

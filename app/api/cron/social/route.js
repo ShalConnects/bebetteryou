@@ -21,6 +21,7 @@ import { runRay } from '@/libs/ray/run'
 import { runDuePosts } from '@/libs/shal-social/run'
 import { draftTrend, postTrend } from '@/libs/trends/run'
 import { refreshNews } from '@/libs/shal-today'
+import { ensureLesson } from '@/libs/shal-learn'
 
 /**
  * Daily Vercel Cron (plus the 17:00 UTC trend post):
@@ -133,6 +134,7 @@ async function handleGet(req) {
     const serial = await step('Daily serial (X)', runDailySerial)
     const bookPin = await step('Sunday book pin', runBookPin)
     const news = await step('ShalConnects news', refreshNews)
+    await step('ShalConnects lesson', () => ensureLesson())
 
     return NextResponse.json({
       ok: true,
