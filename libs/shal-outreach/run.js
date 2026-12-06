@@ -32,6 +32,7 @@ import { resolveMx } from 'node:dns/promises'
 import { kickCron } from '@/libs/secret'
 import { logInfo } from '@/libs/logger'
 import { scanSites, scanSitesRun } from './site.js'
+import { personalizeAll, tryOnSite } from './personalize.js'
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -133,6 +134,9 @@ export async function sendTodayBatch({ force = false } = {}) {
     const candidates = selectBatch(fresh, [...sent.map((s) => s.email), ...stopped], Math.ceil(room * 1.5))
     const batch = (await mailable(candidates)).slice(0, room)
     attempted = batch.length
+    // Each email opens with that business and one real finding about its site (plain version if a site can't be read).
+    await updateSendProgress(owner, { phase: 'preparing', total: batch.length, currentEmail: 'reading their websites…' })
+    const personal = await personalizeAll(batch)
     const gap = sendGapMs()
     // Rough ETA before first send (~0.9s/email + gap).
     const seedAvg = 900 + gap
@@ -156,7 +160,7 @@ export async function sendTodayBatch({ force = false } = {}) {
           done: ok,
           failed: failures.length,
         })
-        await deliverEmail(person.email, outreachLetter(person))
+        await deliverEmail(person.email, outreachLetter({ ...person, personal: personal.get(person.email) }))
         await markSent(person.email)
         ok += 1
         const elapsed = Date.now() - started
@@ -300,4 +304,4 @@ export async function kickShalOutreachCron() {
   if (outreachCronEnabled()) await kickCron('shalOutreach=1')
 }
 
-export { getStatus, getSendProgress, outreachLetter, preClean, resumeSending, scanSitesRun }
+export { getStatus, getSendProgress, outreachLetter, preClean, resumeSending, scanSitesRun, tryOnSite }

@@ -12,15 +12,19 @@ const PLATFORMS = [
 
 const domainOf = (email) => email.split('@')[1]
 
-/** Opens the homepage: `{ live: false }` for dead or parked sites, else `{ live: true, platform }`. */
+/**
+ * Opens the homepage: `{ live: false }` for dead or parked sites, else `{ live: true, platform, url, html, ms }`
+ * (`url` after redirects, `ms` to load the page).
+ */
 export async function checkSite(domain) {
   for (const url of [`https://${domain}`, `https://www.${domain}`, `http://${domain}`]) {
     try {
+      const start = Date.now()
       const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(8000), headers: { 'User-Agent': 'Mozilla/5.0 (site check)' } })
       if (res.status >= 500 || res.status === 404) continue
       const html = (await res.text()).slice(0, 300_000)
       if (PARKED.test(html) || html.length < 200) return { live: false }
-      return { live: true, platform: PLATFORMS.find(([, re]) => re.test(html))?.[0] || 'site' }
+      return { live: true, platform: PLATFORMS.find(([, re]) => re.test(html))?.[0] || 'site', url: res.url || url, html, ms: Date.now() - start }
     } catch {
       /* try the next address */
     }

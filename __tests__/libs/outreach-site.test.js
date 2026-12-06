@@ -14,11 +14,11 @@ const body = (extra) => `<html><head><title>Shop</title></head><body>${'x'.repea
 
 test('tells live stores, plain sites, parked and dead domains apart', async () => {
   global.fetch = jest.fn().mockResolvedValue(page(body('<script src="https://cdn.shopify.com/s/x.js">')))
-  expect(await checkSite('a.com')).toEqual({ live: true, platform: 'shopify' })
+  expect(await checkSite('a.com')).toMatchObject({ live: true, platform: 'shopify' })
   global.fetch = jest.fn().mockResolvedValue(page(body('/wp-content/plugins/woocommerce/')))
-  expect(await checkSite('a.com')).toEqual({ live: true, platform: 'woocommerce' })
+  expect(await checkSite('a.com')).toMatchObject({ live: true, platform: 'woocommerce' })
   global.fetch = jest.fn().mockResolvedValue(page(body('')))
-  expect(await checkSite('a.com')).toEqual({ live: true, platform: 'site' })
+  expect(await checkSite('a.com')).toMatchObject({ live: true, platform: 'site' })
   global.fetch = jest.fn().mockResolvedValue(page(body('This domain is for sale!')))
   expect(await checkSite('a.com')).toEqual({ live: false })
   global.fetch = jest.fn().mockRejectedValue(new Error('ENOTFOUND'))
@@ -34,4 +34,13 @@ test('the email names their site and fits the platform', () => {
   expect(site.text).toMatch(/^Hi Bob,/)
   expect(site.text).toContain('websites for small businesses')
   expect(site.html).not.toContain('<img')
+})
+
+test('a personal email opens with the business and its finding, and falls back when the AI gives nothing', async () => {
+  const personal = { platform: 'shopify', subject: 'magical elves and speed', opener: 'You make custom elf costumes.', finding: 'The homepage took 6.2s to load.', tip: 'Compress the hero image.' }
+  const mail = outreachLetter({ email: 'jo@magicalelves.com', platform: 'shopify', personal })
+  expect(mail.subject).toBe('magical elves and speed')
+  expect(mail.text).toContain('You make custom elf costumes.\n\nThe homepage took 6.2s to load. Compress the hero image.')
+  expect(mail.text).toContain('fix and build Shopify stores')
+  expect(outreachLetter({ email: 'jo@magicalelves.com', personal: null }).subject).toBe('Quick idea for magicalelves.com')
 })

@@ -1,5 +1,27 @@
+import { useState } from 'react'
 import { DashPanel } from '@/components/dashboard/ui'
 import { SendProgressBar, estimateSendSeconds, formatDuration, percent } from '@/components/dashboard/outreach/parts'
+
+/** Sends the personal email for any site to your own inbox, to see exactly what a prospect would get. */
+function TryOnSite({ busy, run }) {
+  const [domain, setDomain] = useState('')
+  const [to, setTo] = useState('')
+  const [sent, setSent] = useState(null)
+  return (
+    <DashPanel title="Try the email on a site" description="Reads the site like a real send would, then mails the result to you. Takes up to a minute.">
+      <div className="flex flex-wrap gap-2">
+        <input value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="Site, e.g. balanze.cash" />
+        <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="Send to (your email)" type="email" />
+        <button type="button" className="btn" disabled={Boolean(busy) || !domain || !to} onClick={async () => setSent(await run('try', { domain, to }))}>
+          {busy === 'try' ? 'Reading the site…' : 'Send test'}
+        </button>
+      </div>
+      {sent?.text ? (
+        <pre className="mt-3 whitespace-pre-wrap rounded-md border border-border p-3 text-sm">{`Subject: ${sent.subject}\n\n${sent.text}`}</pre>
+      ) : null}
+    </DashPanel>
+  )
+}
 
 export default function ToolsTab({ busy, confirmedOptIn, contacts, csv, error, fileName, importMode, load, onFile, run, sendProgress, setConfirmedOptIn, setCsv, setError, setImportMode, setUnsubEmail, status, unsubEmail }) {
   return (
@@ -91,6 +113,8 @@ export default function ToolsTab({ busy, confirmedOptIn, contacts, csv, error, f
               {busy === 'scan' ? 'Starting…' : 'Check all websites'}
             </button>
           </DashPanel>
+
+          <TryOnSite busy={busy} run={run} />
 
           <DashPanel title="Send" description="Self-test → hello@shalconnects.com. Send uses today’s remaining room.">
             <div className="flex flex-wrap gap-2">

@@ -153,6 +153,7 @@ export default function OutreachBoard({ initialStatus, initialPreview }) {
         setFileName('')
         setConfirmedOptIn(false)
       }
+      if (action === 'try') toast(`Test sent to ${data.to}${data.personal ? '' : ' (plain version: the site could not be read)'}`)
       if (action === 'scan') toast('Website check started. It runs in the background; refresh in a few minutes to see progress.')
       if (action === 'resume') toast('Sending resumed: the daily run sends again, starting at 30 a day.')
       if (action === 'clean') {

@@ -27,28 +27,31 @@ const PITCH = {
   woocommerce: 'I help WooCommerce store owners get more sales from the traffic they already have: faster pages, a clearer path to checkout, and small design fixes that build trust.',
   site: 'I build and refresh websites for small businesses: fast, mobile-friendly sites that turn visitors into enquiries and sales.',
 }
+const WHAT_I_DO = { shopify: 'fix and build Shopify stores', woocommerce: 'fix and build WooCommerce stores', site: 'build and fix websites for small businesses' }
 const escapeHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 /**
  * A short, plain email that reads like one person writing to another (designed newsletters land in
- * Promotions or spam). Names their own site, taken from the address, and asks for an easy "yes".
+ * Promotions or spam). With `personal` (from personalize.js) it opens with their business and one real
+ * finding plus a free tip; without it, the plain version names their site and asks for an easy "yes".
  */
-export function outreachLetter({ name = '', email = 'you@yourstore.com', platform = 'site' } = {}) {
+export function outreachLetter({ name = '', email = 'you@yourstore.com', platform = 'site', personal = null } = {}) {
   const domain = email.split('@')[1]
   const kind = PITCH[platform] ? platform : 'site'
-  const subject = `Quick idea for ${domain}`
-  const text = `Hi${name.trim() ? ` ${name.trim()}` : ''},
-
-I came across ${domain} and had a quick look at the ${kind === 'site' ? 'site' : 'store'}.
-
-${PITCH[kind]} Some recent work: ${WORK_URL}
-
-Want me to send 3 quick improvements I'd make to ${domain}? Just reply "yes". No cost and no call needed.
-
-Shalauddin Kader
-ShalConnects · shalconnects.com
-
-P.S. Not for you? Reply "no" and I won't email again.`
+  const hi = `Hi${name.trim() ? ` ${name.trim()}` : ''},`
+  const body = personal
+    ? [
+        personal.opener,
+        [personal.finding, personal.tip].filter(Boolean).join(' '),
+        `I ${WHAT_I_DO[kind]} (recent work: ${WORK_URL}). Happy to send the rest of what I'd change for ${domain}. Just reply "yes".`,
+      ]
+    : [
+        `I came across ${domain} and had a quick look at the ${kind === 'site' ? 'site' : 'store'}.`,
+        `${PITCH[kind]} Some recent work: ${WORK_URL}`,
+        `Want me to send 3 quick improvements I'd make to ${domain}? Just reply "yes". No cost and no call needed.`,
+      ]
+  const subject = personal?.subject || `Quick idea for ${domain}`
+  const text = [hi, ...body.filter(Boolean), 'Shalauddin Kader\nShalConnects · shalconnects.com', 'Not for you? Reply "no" and I won\'t email again.'].join('\n\n')
   const html = text
     .split('\n\n')
     .map((p) => `<p>${escapeHtml(p).replace(/\n/g, '<br>').replace(WORK_URL, `<a href="${WORK_URL}">${WORK_URL}</a>`)}</p>`)
