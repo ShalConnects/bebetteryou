@@ -3,6 +3,8 @@
  */
 const mockState = { linkedin: null, failed: 0, health: { paused: false } }
 jest.mock('@/libs/mongo', () => ({ connectDB: async () => {} }))
+jest.mock('@/libs/shal-learn', () => ({ readLearn: async () => mockState.learn }))
+jest.mock('@/libs/shal-today', () => ({ bdDate: () => '2026-12-05' }))
 jest.mock('@/libs/integrations/store', () => ({ getIntegration: async () => mockState.linkedin }))
 jest.mock('@/libs/shal-outreach/store', () => ({ sendHealth: async () => mockState.health }))
 jest.mock('@/models/ShalSocialPost', () => ({ __esModule: true, default: { countDocuments: async () => mockState.failed } }))
@@ -23,4 +25,14 @@ test('reports an expiring LinkedIn sign-in, failed posts and paused outreach', a
   const out = await shalAlerts(NOW)
   expect(out.map((a) => a.label)).toEqual(['LinkedIn', 'Post', 'Outreach'])
   expect(out[0].text).toContain('3 days')
+})
+
+test('warns in the evening when a streak would end tonight', async () => {
+  Object.assign(mockState, { linkedin: null, failed: 0, health: { paused: false } })
+  mockState.learn = { streak: 4, today: [{ learned: false }] }
+  const evening = Date.parse('2026-12-05T13:00:00Z') // 7 pm Bangladesh
+  expect((await shalAlerts(evening)).map((a) => a.text)).toEqual(["Today's lesson isn't done. Your 4-day streak ends tonight"])
+  expect(await shalAlerts(Date.parse('2026-12-05T06:00:00Z'))).toEqual([]) // noon: too early
+  mockState.learn = { streak: 5, today: [{ learned: true }] }
+  expect(await shalAlerts(evening)).toEqual([])
 })

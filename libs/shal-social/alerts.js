@@ -2,10 +2,12 @@ import { connectDB } from '@/libs/mongo'
 import { getIntegration } from '@/libs/integrations/store'
 import { sendHealth } from '@/libs/shal-outreach/store'
 import ShalSocialPost from '@/models/ShalSocialPost'
+import { readLearn } from '@/libs/shal-learn'
+import { bdDate } from '@/libs/shal-today'
 
 const POST = '/dashboard/shal/post'
 
-/** Things on the ShalConnects side that need a person: sign-ins running out, failed posts, paused outreach. */
+/** Things on the ShalConnects side that need a person: sign-ins running out, failed posts, paused outreach, a Learn streak about to end. */
 export async function shalAlerts(now = Date.now()) {
   const out = []
 
@@ -21,6 +23,13 @@ export async function shalAlerts(now = Date.now()) {
 
   const health = await sendHealth()
   if (health?.paused) out.push({ variant: 'danger', label: 'Outreach', text: `Daily sending is paused: ${health.bad} of the last ${health.window} emails bounced`, href: '/dashboard/outreach' })
+
+  // From 6 pm Bangladesh, a streak that only reaches yesterday ends at midnight unless today's lesson is marked.
+  const evening = Number(new Date(now).toLocaleString('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Dhaka' })) >= 18
+  const learn = evening ? await readLearn(bdDate(new Date(now))) : null
+  if (learn?.streak && !learn.today.some((l) => l.learned)) {
+    out.push({ variant: 'warn', label: 'Learn', text: `Today's lesson isn't done. Your ${learn.streak}-day streak ends tonight`, href: '/dashboard/shal' })
+  }
 
   return out
 }
