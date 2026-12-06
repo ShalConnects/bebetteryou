@@ -45,3 +45,11 @@ test('a personal email opens with the business and its finding, and falls back w
   expect(mail.text).toContain('the other things')
   expect(outreachLetter({ email: 'jo@magicalelves.com', personal: null }).subject).toBe('Quick idea for magicalelves.com')
 })
+
+test('agencies get the white-label pitch, never a critique of their site', () => {
+  const mail = outreachLetter({ email: 'hi@northwind.agency', track: 'agency', personal: { subject: 'overflow shopify help for Northwind', opener: 'Saw that Northwind builds Shopify stores for outdoor brands.' } })
+  expect(mail.subject).toBe('overflow shopify help for Northwind')
+  expect(mail.text).toContain('white-label')
+  expect(mail.text).toContain('You keep the client')
+  expect(outreachLetter({ email: 'hi@northwind.agency', track: 'agency' }).subject).toBe('Overflow Shopify help for northwind.agency')
+})

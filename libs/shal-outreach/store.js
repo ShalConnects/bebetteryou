@@ -145,7 +145,7 @@ export async function loadAudience() {
   await connectDB()
   const rows = await ShalOutreachContact.find({}).sort({ createdAt: 1 }).lean()
   return {
-    people: rows.map((r) => ({ email: r.email, name: r.name || '', platform: r.site?.platform })),
+    people: rows.map((r) => ({ email: r.email, name: r.name || '', platform: r.site?.platform, track: r.track })),
     removed: [],
     listMissing: rows.length === 0,
   }
@@ -232,6 +232,7 @@ export async function recordDeliveryEvent({
 }
 
 /** @param {'merge'|'replace'} mode */
+/** `mode`: 'merge', 'replace', or 'agency' (merge, tagged for the white-label agency email). */
 export async function importPeople(csvText, { mode = 'merge' } = {}) {
   await connectDB()
   const { people, removed } = parseList(csvText)
@@ -260,7 +261,7 @@ export async function importPeople(csvText, { mode = 'merge' } = {}) {
         updateOne: {
           filter: { email: person.email },
           update: {
-            $set: { name: person.name || '' },
+            $set: { name: person.name || '', ...(mode === 'agency' ? { track: 'agency' } : {}) },
             $setOnInsert: { email: person.email },
           },
           upsert: true,

@@ -7,12 +7,16 @@ function TryOnSite({ busy, run }) {
   const [domain, setDomain] = useState('')
   const [to, setTo] = useState('')
   const [sent, setSent] = useState(null)
+  const [agency, setAgency] = useState(false)
   return (
     <DashPanel title="Try the email on a site" description="Reads the site like a real send would, then mails the result to you. Takes up to a minute.">
       <div className="flex flex-wrap gap-2">
         <input value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="Site, e.g. balanze.cash" />
         <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="Send to (your email)" type="email" />
-        <button type="button" className="btn" disabled={Boolean(busy) || !domain || !to} onClick={async () => setSent(await run('try', { domain, to }))}>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={agency} onChange={(e) => setAgency(e.target.checked)} /> Agency version
+        </label>
+        <button type="button" className="btn" disabled={Boolean(busy) || !domain || !to} onClick={async () => setSent(await run('try', { domain, to, agency }))}>
           {busy === 'try' ? 'Reading the site…' : 'Send test'}
         </button>
       </div>
@@ -55,6 +59,10 @@ export default function ToolsTab({ busy, confirmedOptIn, contacts, csv, error, f
                 Merge (safe default)
               </label>
               <label className="flex items-center gap-2">
+                <input type="radio" name="importMode" checked={importMode === 'agency'} onChange={() => setImportMode('agency')} />
+                Merge as agencies (white-label pitch)
+              </label>
+              <label className="flex items-center gap-2">
                 <input
                   type="radio"
                   name="importMode"
@@ -87,7 +95,7 @@ export default function ToolsTab({ busy, confirmedOptIn, contacts, csv, error, f
               }}
               className="btn mt-3"
             >
-              {busy === 'import' ? 'Importing…' : importMode === 'replace' ? 'Replace list' : 'Merge import'}
+              {busy === 'import' ? 'Importing…' : { replace: 'Replace list', agency: 'Import agencies' }[importMode] || 'Merge import'}
             </button>
           </DashPanel>
 

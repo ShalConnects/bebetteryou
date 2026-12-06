@@ -62,7 +62,7 @@ async function handlePost(request) {
       return NextResponse.json(
         await importCsv(body?.csv, {
           confirmedOptIn: Boolean(body?.confirmedOptIn),
-          mode: body?.mode === 'replace' ? 'replace' : 'merge',
+          mode: body?.mode,
         })
       )
     }

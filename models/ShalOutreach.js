@@ -7,6 +7,8 @@ const ContactSchema = new mongoose.Schema(
     name: { type: String, default: '' },
     /** Set by the site check: `{ platform: 'shopify' | 'woocommerce' | 'wordpress' | 'site', checkedAt }`. */
     site: { type: mongoose.Schema.Types.Mixed, default: undefined },
+    /** 'agency' gets the white-label pitch; unset means a store or business owner. */
+    track: { type: String, default: undefined },
   },
   { timestamps: { createdAt: true, updatedAt: true } }
 )

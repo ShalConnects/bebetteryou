@@ -129,7 +129,8 @@ export async function sendTodayBatch({ force = false } = {}) {
       await scanSites({ deadline: Date.now() + 60_000, limit: room * 4 })
       people = (await loadAudience()).people
     }
-    const fresh = ready()
+    // Agencies first: one yes from them can mean steady overflow work.
+    const fresh = ready().sort((a, b) => (b.track === 'agency') - (a.track === 'agency'))
     // Over-select so dropping dead domains still fills the day.
     const candidates = selectBatch(fresh, [...sent.map((s) => s.email), ...stopped], Math.ceil(room * 1.5))
     const batch = (await mailable(candidates)).slice(0, room)
@@ -237,7 +238,7 @@ export async function sendTodayBatch({ force = false } = {}) {
 export async function importCsv(csv, { confirmedOptIn, mode = 'merge' } = {}) {
   if (!confirmedOptIn) throw new Error('Confirm opt-in before importing.')
   if (!String(csv || '').trim()) throw new Error('Paste emails or choose a CSV file.')
-  const importMode = mode === 'replace' ? 'replace' : 'merge'
+  const importMode = ['replace', 'agency'].includes(mode) ? mode : 'merge'
   const result = await importPeople(csv, { mode: importMode })
   return {
     total: result.peopleCount,

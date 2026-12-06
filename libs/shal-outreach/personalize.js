@@ -58,9 +58,10 @@ function ownCheck({ html, url, ms }) {
  * One email's personal parts, from that site's homepage and speed:
  * `{ subject, opener, finding, tip }`, or `null` when the site can't be read (the plain version is sent then).
  */
-export async function personalize(domain) {
+export async function personalize(domain, track) {
   const site = await checkSite(domain)
   if (!site.live) return null
+  if (track === 'agency') return agencyOpener(domain, site)
   let speedNote = 'Google speed score used'
   const speed = await pageSpeed(site.url).catch((e) => ((speedNote = e.name === 'TimeoutError' ? 'Google speed test timed out' : e.message), null))
   const facts = speed ? { googleMobileSpeed: speed } : { ownCheck: ownCheck(site) }
@@ -85,14 +86,33 @@ Reply as {
   return result.subject && (result.opener || result.finding) ? result : null
 }
 
+/** For agencies: never critique their own site; just show we know what they do. `{ subject, opener }` or null. */
+async function agencyOpener(domain, site) {
+  const out = await askJson({
+    models: aiModels,
+    maxTokens: 300,
+    system: 'You help a freelance Shopify developer write one line of a short email to a web or eCommerce agency, offering white-label help. Use only the page text. Reply with JSON only.',
+    prompt: `Agency website: ${domain}
+Page text: ${pageText(site.html)}
+
+Reply as {
+ "opener": one friendly sentence to the agency about what they do or who they build for, specific to them, like "Saw that Northwind builds Shopify stores for outdoor brands." (max 22 words; "" if unclear),
+ "subject": 3 to 6 words, lower case except names, like "overflow shopify help for Northwind"
+}`,
+  })
+  const opener = typeof out.opener === 'string' && out.opener.length <= 200 ? out.opener.trim() : ''
+  const subject = typeof out.subject === 'string' && out.subject.length <= 70 ? out.subject.trim() : ''
+  return opener && subject ? { platform: site.platform, subject, opener, speedNote: 'agency: no speed check' } : null
+}
+
 /** Personal parts for a whole batch, a few sites at a time; a site that fails just gets the plain email. */
 export async function personalizeAll(people, concurrency = 10) {
   const out = new Map()
   let i = 0
   const worker = async () => {
     while (i < people.length) {
-      const { email } = people[i++]
-      out.set(email, await personalize(email.split('@')[1]).catch(() => null))
+      const { email, track } = people[i++]
+      out.set(email, await personalize(email.split('@')[1], track).catch(() => null))
     }
   }
   await Promise.all(Array.from({ length: concurrency }, worker))
@@ -100,13 +120,14 @@ export async function personalizeAll(people, concurrency = 10) {
 }
 
 /** Sends the personal email for `domain` to `to` (Sal's own inbox), to see what a prospect would get. */
-export async function tryOnSite({ to, domain }) {
+export async function tryOnSite({ to, domain, agency }) {
   const { deliverEmail } = await import('./deliver.js')
   const { outreachLetter } = await import('./letter.js')
   const site = String(domain || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '').toLowerCase()
   if (!site.includes('.') || !String(to || '').includes('@')) throw new Error('Give a site (like balanze.cash) and your email address.')
-  const personal = await personalize(site)
-  const letter = outreachLetter({ email: `hello@${site}`, platform: personal?.platform, personal })
+  const track = agency ? 'agency' : undefined
+  const personal = await personalize(site, track)
+  const letter = outreachLetter({ email: `hello@${site}`, platform: personal?.platform, track, personal })
   await deliverEmail(String(to).trim(), letter)
   return { to, personal: Boolean(personal), speed: personal?.speedNote || 'site could not be read', subject: letter.subject, text: letter.text }
 }

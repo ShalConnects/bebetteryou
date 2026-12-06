@@ -35,11 +35,18 @@ const escapeHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace
  * Promotions or spam). With `personal` (from personalize.js) it opens with their business and one real
  * finding plus a free tip; without it, the plain version names their site and asks for an easy "yes".
  */
-export function outreachLetter({ name = '', email = 'you@yourstore.com', platform = 'site', personal = null } = {}) {
+export function outreachLetter({ name = '', email = 'you@yourstore.com', platform = 'site', track, personal = null } = {}) {
   const domain = email.split('@')[1]
   const kind = PITCH[platform] ? platform : 'site'
   const hi = `Hi${name.trim() ? ` ${name.trim()}` : ''},`
-  const body = personal
+  const body = track === 'agency'
+    ? [
+        personal?.opener || `I came across ${domain}.`,
+        "I'm a Shopify and WooCommerce developer (ShalConnects, since 2017) and I take on overflow work for agencies, white-label: theme builds and fixes, speed work and store migrations. You keep the client; I deliver under your name, on your deadlines.",
+        `Some recent work: ${WORK_URL}`,
+        'If you ever have more projects than hands, would a quick chat be useful? Just reply "yes".',
+      ]
+    : personal
     ? [
         personal.opener,
         [personal.finding, personal.tip].filter(Boolean).join(' '),
@@ -50,7 +57,7 @@ export function outreachLetter({ name = '', email = 'you@yourstore.com', platfor
         `${PITCH[kind]} Some recent work: ${WORK_URL}`,
         `Want me to send 3 quick improvements I'd make to ${domain}? Just reply "yes". No cost and no call needed.`,
       ]
-  const subject = personal?.subject || `Quick idea for ${domain}`
+  const subject = personal?.subject || (track === 'agency' ? `Overflow Shopify help for ${domain}` : `Quick idea for ${domain}`)
   const text = [hi, ...body.filter(Boolean), 'Shalauddin Kader\nShalConnects · shalconnects.com', 'Not for you? Reply "no" and I won\'t email again.'].join('\n\n')
   const html = text
     .split('\n\n')
