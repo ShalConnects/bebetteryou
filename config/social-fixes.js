@@ -70,6 +70,14 @@ export const socialFixes = {
     ],
     generic: ['Check the LinkedIn token and org id fields on this page.', ...retry],
   },
+  tiktok: {
+    rules: [
+      { match: /private_account|unaudited/i, cause: 'TikTok only allows posting to a private account until the app is approved', steps: ['In the TikTok app: Profile → ☰ → Settings and privacy → Privacy → turn on Private account.', 'Post again; switch it back to public once TikTok approves the app.'] },
+      { match: /access_token|expired|scope|unauthori[sz]ed|not connected/i, cause: 'TikTok sign-in expired', steps: reconnect('TikTok', 'the BeBetterYou TikTok account') },
+      { match: /spam|frequency|limit|cap/i, cause: 'TikTok posting limit reached for today', steps: ['Wait until tomorrow; TikTok lifts it on its own.', ...retry] },
+    ],
+    generic: reconnect('TikTok', 'the BeBetterYou TikTok account'),
+  },
   pinterest: {
     rules: [
       { match: /401|expired|invalid.*token|unauthori[sz]ed/i, cause: 'Pinterest sign-in expired', steps: reconnect('Pinterest', 'the BeBetterYou Pinterest account') },

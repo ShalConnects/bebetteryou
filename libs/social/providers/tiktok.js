@@ -21,8 +21,9 @@ async function call(path, { token, body, form, get } = {}) {
     ...(get ? {} : { body: form ? new URLSearchParams(form) : JSON.stringify(body || {}) }),
   })
   const data = await res.json().catch(() => ({}))
+  /** Keep TikTok's error code: its messages are vague, the code says what to fix. */
   const err =
-    (data.error?.code && data.error.code !== 'ok' && (data.error.message || data.error.code)) ||
+    (data.error?.code && data.error.code !== 'ok' && `${data.error.code}: ${data.error.message || ''}`) ||
     data.error_description ||
     (typeof data.error === 'string' && data.error)
   if (!res.ok || err) throw new Error(`TikTok: ${err || `HTTP ${res.status}`}`)

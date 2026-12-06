@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import SocialFix from './SocialFix'
 
 const api = (body) =>
   fetch('/api/social/post', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tiktok: true, ...body }) }).then(
@@ -121,6 +122,7 @@ export default function TiktokPost() {
         Post to TikTok
       </button>
       {note ? <p className="text-sm text-quiet">{note}</p> : null}
+      {/^TikTok:|Failed/.test(note) ? <SocialFix network="tiktok" error={note} /> : null}
     </div>
   )
 }
