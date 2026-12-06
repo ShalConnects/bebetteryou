@@ -129,6 +129,7 @@ async function handleGet(req) {
     const weekReviewQueued = new Date().getUTCDay() === weekReviewWeekday
     if (weekReviewQueued) await kickCron('weekReview=1')
     await kickCron('ray=1')
+    await kickCron('meanings=1')
     // Own run: personal posts due today (scheduled from the ShalConnects dashboard).
     await kickCron('personalPosts=1')
     // Its own run: last in this one, it was cut off when the steps above used the whole time budget.
