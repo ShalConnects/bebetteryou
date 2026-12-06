@@ -65,7 +65,7 @@ export const copy = {
     'Quote cards every day on the site and where you follow us. Built for people who want to be better than yesterday.',
   aboutLead: 'Hey you — yeah, you.',
   newsletterTitle: 'Stay in the loop.',
-  signupTile: 'Get a card like this in your inbox every day.',
+  signupTile: 'Get one card in your inbox every day.',
   newsletterSub: 'Quote card roundups when we send them — plus blog and book notes if you want them.',
   surpriseTitle: 'How do you feel?',
   surpriseSub: 'Pick a mood. We’ll deal one card.',
