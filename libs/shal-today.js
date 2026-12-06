@@ -53,10 +53,11 @@ export async function readToday(date = bdDate()) {
     ShalDay.findOne({ date }).lean(),
     ShalDay.find({ gym: { $ne: null }, date: { $gte: iso(Date.parse(date) - 35 * DAY) } }).sort({ date: -1 }).lean(),
   ])
+  let leadsError = ''
   const newsOk = day?.news?.some((t) => t.items.length) && fresh(day.newsAt, news.maxAgeHours)
   const [headlines, posts] = await Promise.all([
     newsOk ? day.news : refreshNews(date).catch(() => day?.news || []),
-    fresh(day?.leadsAt, leads.maxAgeHours) ? day.leads : refreshLeads(date).catch(() => day?.leads || []),
+    fresh(day?.leadsAt, leads.maxAgeHours) ? day.leads : refreshLeads(date).catch((e) => ((leadsError = e.message), day?.leads || [])),
   ])
-  return { date, news: headlines, newsAt: newsOk ? day.newsAt : new Date(), leads: posts, gyms: rows.map((r) => ({ date: r.date, note: r.gym.note })) }
+  return { date, news: headlines, newsAt: newsOk ? day.newsAt : new Date(), leads: posts, leadsError, gyms: rows.map((r) => ({ date: r.date, note: r.gym.note })) }
 }

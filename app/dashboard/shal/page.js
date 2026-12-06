@@ -94,7 +94,7 @@ export default async function ShalToday() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-muted-foreground">No new posts right now. Press Refresh later.</p>
+                      <p className="text-muted-foreground">{t?.leadsError || 'No new posts right now. Press Refresh later.'}</p>
                     )}
                   </div>,
                 ],
