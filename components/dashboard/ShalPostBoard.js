@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { DashError, DashPanel } from '@/components/dashboard/ui'
 import { toast } from '@/components/dashboard/toast'
-import { adminDays } from '@/libs/dashboard-ops'
+import PostCalendar from '@/components/dashboard/shal/PostCalendar'
 import { adapt, SEP } from '@/libs/shal-social/adapt'
 import { FIELDS, NETWORKS, postWhen } from '@/libs/shal-social/networks'
 
@@ -80,9 +80,6 @@ export default function ShalPostBoard() {
     }
   }, [load])
 
-  // Next 14 days whose 14:00 UTC run is still ahead, like the BeBetterYou schedule calendar.
-  const slots = useMemo(() => adminDays(14).filter(({ key }) => new Date(`${key}T14:00:00Z`) > new Date()), [])
-  const taken = new Set((data?.posts || []).filter((p) => p.status === 'pending').map((p) => String(p.runAt).slice(0, 10)))
 
   const drafts = (data?.posts || []).filter((p) => p.status === 'draft')
   const history = (data?.posts || []).filter((p) => p.status !== 'draft')
@@ -91,8 +88,11 @@ export default function ShalPostBoard() {
   const reset = () => {
     setText('')
     setOver({})
+    setOff({})
     setImage('')
     setDraftId('')
+    setLater(false)
+    setDate('')
   }
   const view = (net) => ({ ...adapted[net], ...over[net] })
   const connected = (net) => Boolean(data?.accounts?.[net]?.connected)
@@ -136,10 +136,24 @@ export default function ShalPostBoard() {
       setText(draft.text)
       setImage(draft.image)
       setLinkInPost(draft.linkInPost)
-      setOver({})
+      // A scheduled post comes back with its own per-network versions, networks and day.
+      setOver(draft.posts)
+      if (Object.keys(draft.posts).length) setOff(Object.fromEntries(NETS.map((n) => [n, !draft.posts[n]])))
+      setLater(Boolean(draft.runAt))
+      if (draft.runAt) setDate(String(draft.runAt).slice(0, 10))
       setDraftId(draft.id)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      toTop()
     })
+
+  const toTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    document.getElementById('post-text')?.focus({ preventScroll: true })
+  }
+  const pickDay = (key) => {
+    setLater(true)
+    setDate(key)
+    toTop()
+  }
 
   const save = (net) =>
     run(
@@ -157,6 +171,7 @@ export default function ShalPostBoard() {
 
       <DashPanel title="Write a post" description="Write once. Each network gets its own version below, which you can edit before posting.">
         <textarea
+          id="post-text"
           value={text}
           onChange={(e) => {
             setText(e.target.value)
@@ -263,30 +278,22 @@ export default function ShalPostBoard() {
               <input type="radio" checked={!later} onChange={() => setLater(false)} /> Post now
             </label>
             <label className="flex items-center gap-2">
-              <input type="radio" checked={later} onChange={() => { setLater(true); setDate((d) => d || slots[0]?.key || '') }} /> Schedule
+              <input type="radio" checked={later} onChange={() => setLater(true)} /> Schedule
             </label>
             {later ? (
-              <div className="flex w-full flex-wrap gap-2">
-                {slots.map(({ key, label }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setDate(key)}
-                    className={`rounded-md border px-2 py-1 text-xs ${date === key ? 'border-primary bg-primary/15 text-foreground' : 'border-border text-muted-foreground hover:border-primary/50'}`}
-                  >
-                    {label}
-                    {taken.has(key) ? ' ·1' : ''}
-                  </button>
-                ))}
-              </div>
+              <span className="text-muted-foreground">{date ? postWhen({ status: 'pending', runAt: `${date}T14:00:00Z` }) : 'Pick a day in the calendar below'}</span>
             ) : null}
             <button type="button" className="btn" disabled={Boolean(busy) || (later && !date)} onClick={submit}>
-              {busy === 'post' ? 'Posting…' : later ? 'Schedule' : `Post to ${chosen.map((n) => NETWORKS[n]).join(', ')}`}
+              {busy === 'post' ? 'Posting…' : later ? (draftId ? 'Save changes' : 'Schedule') : `Post to ${chosen.map((n) => NETWORKS[n]).join(', ')}`}
             </button>
           </div>
           {later ? <p className="mt-2 text-xs text-muted-foreground">Scheduled posts go out in the daily run at 14:00 UTC (9–10 AM US East, 8 PM Bangladesh).</p> : null}
         </DashPanel>
       ) : null}
+
+      <DashPanel title="Next 14 days" description="Click a day to write a post for it, or a scheduled post to edit or move it.">
+        <PostCalendar posts={history} selected={later ? date : ''} onDay={pickDay} onPost={openDraft} />
+      </DashPanel>
 
       {drafts.length ? (
         <DashPanel title="Drafts" description="Saved to finish later. Open one to edit, schedule or post it.">
@@ -339,6 +346,11 @@ export default function ShalPostBoard() {
                   {p.status === 'failed' ? (
                     <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => run(`retry-${p.id}`, { action: 'retry', id: p.id })}>
                       Retry failed
+                    </button>
+                  ) : null}
+                  {p.status === 'pending' ? (
+                    <button type="button" className="btn btn-outline" disabled={Boolean(busy)} onClick={() => openDraft(p.id)}>
+                      Edit
                     </button>
                   ) : null}
                   {p.status === 'pending' ? (

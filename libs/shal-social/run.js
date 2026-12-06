@@ -132,6 +132,9 @@ export async function listPosts() {
 }
 
 /** Posts now, or saves for the daily 14:00 UTC run when `runAt` is given. */
+/** Drafts and not-yet-run scheduled posts can be opened and changed. */
+const EDITABLE = { $in: ['draft', 'pending'] }
+
 export async function createPost({ text, posts, image, runAt, draftId }) {
   const nets = Object.keys(posts || {})
   if (!String(text || '').trim() || !nets.length) throw bad('Write something and pick a network.')
@@ -153,7 +156,7 @@ export async function createPost({ text, posts, image, runAt, draftId }) {
     hasImage: Boolean(image),
     runAt: when,
   })
-  if (draftId) await ShalSocialPost.deleteOne({ _id: draftId, status: 'draft' })
+  if (draftId) await ShalSocialPost.deleteOne({ _id: draftId, status: EDITABLE })
   return runAt ? publicPost(doc) : runPost(doc._id)
 }
 
@@ -169,7 +172,7 @@ export async function saveDraft({ id, text, image, linkInPost }) {
   await connectDB()
   const fields = { text: String(text).trim(), image: image ? image.split(',')[1] : '', hasImage: Boolean(image), linkInPost: Boolean(linkInPost), status: 'draft', posts: {} }
   const doc = id
-    ? await ShalSocialPost.findOneAndUpdate({ _id: id, status: 'draft' }, { $set: fields }, { new: true }).lean()
+    ? await ShalSocialPost.findOneAndUpdate({ _id: id, status: EDITABLE }, { $set: fields }, { new: true }).lean()
     : await ShalSocialPost.create(fields)
   if (!doc) throw bad('That draft is gone.')
   return publicPost(doc)
@@ -177,9 +180,10 @@ export async function saveDraft({ id, text, image, linkInPost }) {
 
 export async function getDraft(id) {
   await connectDB()
-  const doc = await ShalSocialPost.findOne({ _id: id, status: 'draft' }).lean()
-  if (!doc) throw bad('That draft is gone.')
-  return { id: String(doc._id), text: doc.text, linkInPost: Boolean(doc.linkInPost), image: doc.image ? `data:image/jpeg;base64,${doc.image}` : '' }
+  const doc = await ShalSocialPost.findOne({ _id: id, status: EDITABLE }).lean()
+  if (!doc) throw bad('That post has already gone out or was removed.')
+  const { posts = {}, runAt } = doc
+  return { id: String(doc._id), text: doc.text, linkInPost: Boolean(doc.linkInPost), image: doc.image ? `data:image/jpeg;base64,${doc.image}` : '', posts, runAt }
 }
 
 export async function deleteDraft(id) {
