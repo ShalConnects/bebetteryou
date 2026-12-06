@@ -15,11 +15,12 @@ const pageText = (html) =>
 /** Google's mobile speed test (needs PAGESPEED_API_KEY; Google refuses keyless calls most days). */
 async function pageSpeed(url) {
   const key = process.env.PAGESPEED_API_KEY?.trim()
-  if (!key) return null
+  if (!key) throw new Error('PAGESPEED_API_KEY is not set')
   const q = new URLSearchParams({ url, strategy: 'mobile', category: 'performance', key })
   const res = await fetch(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?${q}`, { signal: AbortSignal.timeout(50_000) })
-  if (!res.ok) return null
-  const { lighthouseResult: lh } = await res.json()
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.error?.message || `PageSpeed ${res.status}`)
+  const { lighthouseResult: lh } = data
   const audits = Object.values(lh?.audits || {})
   return {
     score: Math.round((lh?.categories?.performance?.score || 0) * 100),
@@ -60,7 +61,8 @@ function ownCheck({ html, url, ms }) {
 export async function personalize(domain) {
   const site = await checkSite(domain)
   if (!site.live) return null
-  const speed = await pageSpeed(site.url).catch(() => null)
+  let speedNote = 'Google speed score used'
+  const speed = await pageSpeed(site.url).catch((e) => ((speedNote = e.name === 'TimeoutError' ? 'Google speed test timed out' : e.message), null))
   const facts = speed ? { googleMobileSpeed: speed } : { ownCheck: ownCheck(site) }
   const out = await askJson({
     models: aiModels,
@@ -79,7 +81,7 @@ Reply as {
 }`,
   })
   const clean = (t, max) => (typeof t === 'string' && t.trim().length <= max ? t.trim() : '')
-  const result = { platform: site.platform, subject: clean(out.subject, 70), opener: clean(out.opener, 200), finding: clean(out.finding, 250), tip: clean(out.tip, 350) }
+  const result = { speedNote, platform: site.platform, subject: clean(out.subject, 70), opener: clean(out.opener, 200), finding: clean(out.finding, 250), tip: clean(out.tip, 350) }
   return result.subject && (result.opener || result.finding) ? result : null
 }
 
@@ -106,5 +108,5 @@ export async function tryOnSite({ to, domain }) {
   const personal = await personalize(site)
   const letter = outreachLetter({ email: `hello@${site}`, platform: personal?.platform, personal })
   await deliverEmail(String(to).trim(), letter)
-  return { to, personal: Boolean(personal), subject: letter.subject, text: letter.text }
+  return { to, personal: Boolean(personal), speed: personal?.speedNote || 'site could not be read', subject: letter.subject, text: letter.text }
 }
