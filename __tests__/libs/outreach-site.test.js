@@ -42,5 +42,6 @@ test('a personal email opens with the business and its finding, and falls back w
   expect(mail.subject).toBe('magical elves and speed')
   expect(mail.text).toContain('You make custom elf costumes.\n\nThe homepage took 6.2s to load. Compress the hero image.')
   expect(mail.text).toContain('fix and build Shopify stores')
+  expect(mail.text).toContain('the other things')
   expect(outreachLetter({ email: 'jo@magicalelves.com', personal: null }).subject).toBe('Quick idea for magicalelves.com')
 })

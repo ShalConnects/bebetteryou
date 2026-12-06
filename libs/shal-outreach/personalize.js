@@ -44,6 +44,12 @@ function ownCheck({ html, url, ms }) {
     scripts: (html.match(/<script\b/gi) || []).length,
     copyrightYear: year || null,
     hasEmailSignup: /type=["']email["']/i.test(html),
+    hasMetaDescription: /<meta[^>]+name=["']description["'][^>]+content=["'][^"']{20,}/i.test(html),
+    hasSocialPreviewImage: /<meta[^>]+property=["']og:image["']/i.test(html),
+    imagesMissingAltText: (html.match(/<img\b(?![^>]*\balt=["'][^"']+["'])[^>]*>/gi) || []).length,
+    renderBlockingScriptsInHead: ((html.split(/<\/head>/i)[0] || '').match(/<script\b(?![^>]*\b(async|defer|type=["']application\/ld\+json))[^>]*\bsrc=/gi) || []).length,
+    hasGoogleBusinessData: /application\/ld\+json/i.test(html),
+    hasAnalytics: /googletagmanager|google-analytics|gtag\(|plausible|fbq\(/i.test(html),
   }
 }
 
@@ -66,8 +72,8 @@ Page text: ${pageText(site.html)}
 Measured facts: ${JSON.stringify(facts)}
 
 Reply as {
- "opener": one sentence about what this business actually does or sells, specific enough that it could only be about them (max 22 words; "" if the page text doesn't make it clear),
- "finding": one sentence stating the single most useful measured fact about their site, with the number${speed ? ' (say it is from Google\'s speed test)' : ''}; "" if nothing in the facts is a real problem,
+ "opener": one friendly sentence spoken to the owner ("you"/"your") about what their business does or sells, specific enough that it could only be about them, like "Saw that Balanze helps people track where their money goes." (max 22 words; "" if the page text doesn't make it clear),
+ "finding": one sentence spoken to the owner about the single fact above that most likely costs them customers or search traffic, with its number or detail${speed ? ' (say it is from Google\'s speed test)' : ''} (e.g. no description for Google, no preview image when the link is shared, images without alt text, scripts slowing the first load, old copyright year); "" only if every fact looks fine,
  "tip": one or two sentences giving one specific, practical fix for that finding and why it helps them get customers (max 45 words; "" if finding is ""),
  "subject": 3 to 6 words, lower case except names, mentioning their business or site, no clickbait
 }`,

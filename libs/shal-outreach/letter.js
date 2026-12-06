@@ -43,7 +43,7 @@ export function outreachLetter({ name = '', email = 'you@yourstore.com', platfor
     ? [
         personal.opener,
         [personal.finding, personal.tip].filter(Boolean).join(' '),
-        `I ${WHAT_I_DO[kind]} (recent work: ${WORK_URL}). Happy to send the rest of what I'd change for ${domain}. Just reply "yes".`,
+        `I ${WHAT_I_DO[kind]} (recent work: ${WORK_URL}). ${personal.finding ? `Want me to send the other things I'd change on ${domain}` : `Want me to send 3 quick improvements I'd make to ${domain}`}? Just reply "yes".`,
       ]
     : [
         `I came across ${domain} and had a quick look at the ${kind === 'site' ? 'site' : 'store'}.`,
