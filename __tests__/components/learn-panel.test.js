@@ -1,7 +1,6 @@
 /**
  * @jest-environment node
  */
-jest.mock('next/navigation', () => ({ useRouter: () => ({ refresh() {} }) }))
 import { renderToString } from 'react-dom/server'
 import LearnPanel from '@/components/dashboard/LearnPanel'
 

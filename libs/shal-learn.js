@@ -16,10 +16,10 @@ async function wiki(params) {
   return res.json()
 }
 
-/** A real, long-enough article for the topic: `{ title, text, url }`. */
+/** A real, long-enough article for the topic, from its well-read results (not obscure stubs): `{ title, text, url }`. */
 export async function findArticle(topic, rand = Math.random) {
   for (let tries = 0; tries < 4; tries++) {
-    const { query } = await wiki({ action: 'query', list: 'search', srsearch: pick(topic.searches, rand()), srlimit: '20', sroffset: String(Math.floor(rand() * 200)) })
+    const { query } = await wiki({ action: 'query', list: 'search', srsearch: pick(topic.searches, rand()), srlimit: '20', sroffset: String(Math.floor(rand() * 60)), srqiprofile: 'popular_inclinks_pv' })
     const hit = pick(query?.search || [], rand())
     if (!hit) continue
     const { query: page } = await wiki({ action: 'query', prop: 'extracts', explaintext: '1', exsectionformat: 'plain', titles: hit.title })

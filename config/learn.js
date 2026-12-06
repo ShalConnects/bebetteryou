@@ -6,8 +6,8 @@ export const learn = {
   perDay: 3, // the daily lesson plus up to two "Another one"
   models: { gemini: 'gemini-flash-lite-latest', anthropic: 'claude-haiku-4-5-20251001' },
   topics: [
-    { label: 'Marketing', searches: ['marketing', 'advertising campaign', 'brand strategy', 'consumer behaviour'] },
-    { label: 'Business', searches: ['business strategy', 'company founded', 'entrepreneur', 'economics'] },
+    { label: 'Marketing', searches: ['advertising campaign', 'marketing history', 'brand', 'slogan', 'consumer psychology'] },
+    { label: 'Business', searches: ['company history', 'business model', 'entrepreneur', 'economic history'] },
     { label: 'Science & space', searches: ['astronomy', 'space mission', 'physics', 'biology discovery'] },
     { label: 'History', searches: ['ancient history', 'empire', 'revolution', 'medieval'] },
     { label: 'Islamic history', searches: ['Islamic Golden Age', 'caliphate', 'Muslim scholar', 'Ottoman Empire', 'Mughal Empire'] },
