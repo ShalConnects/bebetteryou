@@ -8,8 +8,9 @@ const API = 'https://open.tiktokapis.com/v2'
 export const tiktokScopes = 'user.info.basic,video.upload,video.publish'
 export const tiktokApp = () => ({ key: String(process.env.TIKTOK_CLIENT_KEY || '').trim(), secret: String(process.env.TIKTOK_CLIENT_SECRET || '').trim() })
 
+/** `disable_auto_auth`: always show TikTok's consent screen, even when the app was approved before. */
 export const tiktokAuthUrl = ({ redirectUri, state }) =>
-  `https://www.tiktok.com/v2/auth/authorize/?${new URLSearchParams({ client_key: tiktokApp().key, scope: tiktokScopes, response_type: 'code', redirect_uri: redirectUri, state })}`
+  `https://www.tiktok.com/v2/auth/authorize/?${new URLSearchParams({ client_key: tiktokApp().key, scope: tiktokScopes, response_type: 'code', redirect_uri: redirectUri, state, disable_auto_auth: '1' })}`
 
 async function call(path, { token, body, form, get } = {}) {
   const res = await fetch(`${API}${path}`, {
