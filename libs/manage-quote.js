@@ -12,7 +12,7 @@ function cardFile(n) {
 
 export { normalizeRelated }
 
-export async function updateQuote(slug, { text, author, tags, theme, related, regenerate = false }) {
+export async function updateQuote(slug, { text, author, tags, theme, related, meaning, regenerate = false }) {
   const existing = (await readQuotes()).find((q) => q.slug === slug)
   if (!existing) throw new Error('Quote not found')
 
@@ -33,6 +33,8 @@ export async function updateQuote(slug, { text, author, tags, theme, related, re
     if (resolved && knownThemes(tagRows).has(resolved)) next.theme = resolved
     else delete next.theme
   }
+
+  if (meaning !== undefined) next.meaning = String(meaning).trim()
 
   if (related !== undefined) {
     const pins = normalizeRelated(related)

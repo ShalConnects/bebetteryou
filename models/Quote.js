@@ -9,6 +9,8 @@ const QuoteSchema = new mongoose.Schema(
     author: { type: String, default: '' },
     tags: { type: [String], default: [] },
     theme: { type: String, default: '' },
+    /** "What it means" note shown on the card page. */
+    meaning: { type: String },
     /** Public pages only list the current cardRevision. */
     rev: { type: Number },
     /**

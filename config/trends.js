@@ -1,3 +1,4 @@
+import { aiModels } from './ai'
 /** Trend posts: one motivational card a day from what the US is talking about. */
 export const trends = {
   /** Sources take turns by date; if one has nothing safe, the next is tried. */
@@ -19,7 +20,7 @@ export const trends = {
   /** Card corner label in place of a card number. */
   label: 'TRENDING',
   /** Gemini (free tier) is used when GEMINI_API_KEY is set, else Anthropic. */
-  models: { gemini: 'gemini-flash-lite-latest', anthropic: 'claude-haiku-4-5-20251001' },
+  models: aiModels,
 }
 
 export const trendRules = `Skip anything about: death, illness, crime, violence, disasters, accidents, war, politics or government, a named real person or celebrity, a company, brand, product or game, a named TV show, movie, series, song, album, book or app, a sports match, injury or result, religion, money or markets, or anything sad or divisive.

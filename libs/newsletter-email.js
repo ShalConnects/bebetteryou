@@ -2,6 +2,8 @@ import { appConfig, getUrl } from '@/config/app'
 import { brand, socials } from '@/config/site'
 import { postHref } from '@/libs/blog-url'
 import { booksHref } from '@/libs/books-url'
+import { printHref } from '@/libs/print-link'
+import { isPrintableQuote } from '@/libs/quote-text'
 
 export const DEFAULT_NEWSLETTER_PREFS = Object.freeze({
   quotes: true,
@@ -103,20 +105,22 @@ function bookPickHtml(book) {
   `
 }
 
-function shopHtml() {
+/** Shop block; with a printable `card`, it sells that exact card on a tee or mug. */
+function shopHtml(card) {
+  const own = card && appConfig.features.enablePrintShop && isPrintableQuote(card)
   return `
     ${sectionLabel('Wear the words')}
     <p style="margin:0 0 12px;font-family:${FONT_BODY};line-height:1.5;font-size:14px;">
-      Turn a quote into a tee or mug — print on demand from the shop.
+      ${own ? 'Like today’s card? Put it on a tee or mug.' : 'Turn a quote into a tee or mug — print on demand from the shop.'}
     </p>
-    <p style="margin:0;">${cta(getUrl('/shop'), 'Shop tees & mugs')}</p>
+    <p style="margin:0;">${own ? cta(getUrl(printHref(card.slug)), `Get card #${card.n} on a tee`) : cta(getUrl('/shop'), 'Shop tees & mugs')}</p>
   `
 }
 
 /** Shared discovery block — only sections with real content. Shop always. */
 export function discoveryHtml(extras = {}) {
-  const { quotes = [], posts = [], book = null } = extras
-  return `${quoteGridHtml(quotes)}${postsListHtml(posts)}${bookPickHtml(book)}${shopHtml()}`
+  const { quotes = [], posts = [], book = null, card } = extras
+  return `${quoteGridHtml(quotes)}${postsListHtml(posts)}${bookPickHtml(book)}${shopHtml(card)}`
 }
 
 function socialLinksHtml() {
@@ -210,7 +214,7 @@ export function buildQuoteEmail({ quote, token, extras = {} }) {
     ${img}
     <p style="margin:0 0 12px;font-family:${FONT_DISPLAY};font-size:18px;line-height:1.55;color:#e9fdf0;text-align:center;">“${escapeHtml(quote.text)}”${escapeHtml(author)}</p>
     <p style="margin:0 0 8px;text-align:center;">${cta(pageUrl, `Open card #${quote.n}`)}</p>
-    ${discoveryHtml(extras)}
+    ${discoveryHtml({ ...extras, card: quote })}
   `
   return {
     subject: `New quote #${quote.n} — ${brand.name}`,

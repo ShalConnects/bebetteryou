@@ -8,8 +8,10 @@ import { saveImage, shareOrCopy, shareTargets } from '@/libs/share'
 import { scriptureShareText } from '@/libs/scripture-core'
 import { useScriptureQuote } from './TraditionProvider'
 
-const btn =
-  'inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center text-quiet transition-colors hover:text-paper sm:min-h-10 sm:min-w-10'
+const btn = 'inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center text-quiet transition-colors hover:text-paper sm:min-h-10 sm:min-w-10'
+
+/** Offered right after someone saves a card. */
+const afterSave = ['whatsapp', 'facebook', 'telegram']
 
 function Icon({ children, ...props }) {
   return (
@@ -26,17 +28,16 @@ export function useShareProps(share, quote) {
 }
 
 /** Share controls — `row` (aside) or `rail` (vertical from md). */
-export default function QuoteShareRail({
-  url,
-  text,
-  image,
-  fileName,
-  layout = 'rail',
-  showActions = true,
-  showSocial = true,
-}) {
+export default function QuoteShareRail({ url, text, image, fileName, layout = 'rail', showActions = true, showSocial = true }) {
   const [note, setNote] = useState('')
+  const [saved, setSaved] = useState(false)
   const slug = slugFromQuoteUrl(url)
+  const targets = shareTargets({ url, text, media: image })
+  const link = ({ id, label, href }) => (
+    <a key={id} href={href} target="_blank" rel="noreferrer" aria-label={`Share on ${label}`} className={btn} onClick={() => trackShare(slug, id)}>
+      <SocialIcon id={id} />
+    </a>
+  )
 
   async function flash(msg) {
     if (!msg) return
@@ -69,6 +70,7 @@ export default function QuoteShareRail({
     try {
       await saveImage(image, fileName)
       trackDownload(slug)
+      setSaved(true)
     } catch {
       flash('Could not save')
     }
@@ -107,28 +109,15 @@ export default function QuoteShareRail({
           </button>
         </>
       ) : null}
-      {showActions && showSocial && layout === 'rail' ? (
-        <span className="hidden h-px w-3 bg-line md:block" aria-hidden />
-      ) : null}
-      {showSocial
-        ? shareTargets({ url, text, media: image }).map(({ id, label, href }) => (
-            <a
-              key={id}
-              href={href}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Share on ${label}`}
-              className={btn}
-              onClick={() => trackShare(slug, id)}
-            >
-              <SocialIcon id={id} />
-            </a>
-          ))
-        : null}
-      {note ? (
-        <p className="basis-full text-center text-[9px] uppercase tracking-[0.14em] text-quiet md:basis-auto md:max-w-[4.5rem] md:leading-tight">
-          {note}
+      {showActions && showSocial && layout === 'rail' ? <span className="hidden h-px w-3 bg-line md:block" aria-hidden /> : null}
+      {showSocial ? targets.map(link) : null}
+      {saved ? (
+        <p className="flex basis-full items-center gap-1 text-xs text-quiet">
+          Saved. Send it to a friend: {targets.filter((t) => afterSave.includes(t.id)).map(link)}
         </p>
+      ) : null}
+      {note ? (
+        <p className="basis-full text-center text-[9px] uppercase tracking-[0.14em] text-quiet md:basis-auto md:max-w-[4.5rem] md:leading-tight">{note}</p>
       ) : null}
     </div>
   )

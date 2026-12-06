@@ -15,6 +15,7 @@ import { handleApiError } from '@/libs/api'
 import { withApiLogging } from '@/libs/api-middleware'
 import { logError } from '@/libs/logger'
 import { cronAuthorized, kickCron } from '@/libs/secret'
+import { fillMeanings } from '@/libs/quote-meaning'
 import { weekReviewWeekday } from '@/config/social'
 import { publishWeekReview } from '@/libs/week-review-publish'
 import { runRay } from '@/libs/ray/run'
@@ -68,6 +69,10 @@ async function handleGet(req) {
     const trendRun = { 1: ['Trend post', postTrend], draft: ['Trend draft', draftTrend] }[url.searchParams.get('trend')]
     if (trendRun) {
       return NextResponse.json({ ok: true, trend: await step(...trendRun) })
+    }
+
+    if (url.searchParams.get('meanings') === '1') {
+      return NextResponse.json({ ok: true, meanings: await step('Card meanings', fillMeanings) })
     }
 
     if (url.searchParams.get('ray') === '1') {

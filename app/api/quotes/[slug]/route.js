@@ -21,6 +21,7 @@ export async function PATCH(req, { params }) {
       tags: body?.tags,
       theme: body?.theme,
       related: body?.related,
+      meaning: body?.meaning,
       regenerate: Boolean(body?.regenerate),
     })
     revalidateQuote(slug)

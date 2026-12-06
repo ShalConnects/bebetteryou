@@ -14,6 +14,12 @@ export default function QuoteAside({ quote, prev, next, share, books = [], posts
   return (
     <aside className="quote-aside" aria-label="Quote details">
       <QuoteShareRail {...shareProps} layout="row" showActions={false} />
+      {quote.meaning ? (
+        <section>
+          <h2 className="text-[11px] uppercase tracking-[0.2em] text-quiet">What it means</h2>
+          <p className="mt-3 leading-relaxed text-body/85">{quote.meaning}</p>
+        </section>
+      ) : null}
       <TraditionPassage tags={quote.tags} slug={quote.slug} n={quote.n} theme={theme} />
       <RelatedPosts posts={posts} />
       <RelatedBooks books={books} />

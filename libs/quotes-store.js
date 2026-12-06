@@ -60,7 +60,7 @@ export async function readQuotes() {
     await connectDB()
     const remote = asList(
       await Quote.find()
-        .select('slug n src text author tags theme related rev status publishAt createdAt deleted')
+        .select('slug n src text author tags theme meaning related rev status publishAt createdAt deleted')
         .lean()
     )
     const map = new Map(local.map((q) => [q.slug, q]))

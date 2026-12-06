@@ -225,7 +225,8 @@ describe('newsletter', () => {
       expect(mail.html).toContain('width:65%')
       expect(mail.html).toContain('/quotes/bby-221')
       expect(mail.html).toContain('More cards')
-      expect(mail.html).toContain('/shop')
+      /** Printable card: sells that card (or the shop when printing is off). */
+      expect(mail.html).toMatch(/\/print\/bby-221|\/shop/)
     })
 
     it('builds blog email with summary before CTA then discovery', () => {
