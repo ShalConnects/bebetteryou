@@ -89,7 +89,7 @@ export default async function ShalToday() {
                         {t.leads.map((it) => (
                           <li key={it.link}>
                             <a href={it.link} target="_blank" rel="noreferrer" className="hover:underline">{it.title}</a>
-                            <span className="text-muted-foreground"> · {[it.source && `r/${it.source}`, it.date && new Date(it.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })].filter(Boolean).join(' · ')}</span>
+                            <span className="text-muted-foreground"> · {[it.source, it.date && new Date(it.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })].filter(Boolean).join(' · ')}</span>
                           </li>
                         ))}
                       </ul>
