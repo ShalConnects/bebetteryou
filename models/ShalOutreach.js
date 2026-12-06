@@ -5,6 +5,8 @@ const ContactSchema = new mongoose.Schema(
   {
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     name: { type: String, default: '' },
+    /** Set by the site check: `{ platform: 'shopify' | 'woocommerce' | 'wordpress' | 'site', checkedAt }`. */
+    site: { type: mongoose.Schema.Types.Mixed, default: undefined },
   },
   { timestamps: { createdAt: true, updatedAt: true } }
 )

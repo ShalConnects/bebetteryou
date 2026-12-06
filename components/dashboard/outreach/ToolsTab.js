@@ -78,6 +78,20 @@ export default function ToolsTab({ busy, confirmedOptIn, contacts, csv, error, f
             </button>
           </DashPanel>
 
+          <DashPanel
+            title="Website check"
+            description="Opens each not-yet-mailed contact's website. Dead or parked sites are skipped for good (they usually mean a dead mailbox); live ones get the store or website version of the email. Runs in the background; refresh to see progress."
+          >
+            {status.sites ? (
+              <p className="mb-3 text-sm">
+                {status.sites.live.toLocaleString()} live · {status.sites.down.toLocaleString()} down · {status.sites.unchecked.toLocaleString()} not checked yet
+              </p>
+            ) : null}
+            <button type="button" disabled={Boolean(busy)} onClick={() => run('scan')} className="btn btn-outline">
+              {busy === 'scan' ? 'Starting…' : 'Check all websites'}
+            </button>
+          </DashPanel>
+
           <DashPanel title="Send" description="Self-test → hello@shalconnects.com. Send uses today’s remaining room.">
             <div className="flex flex-wrap gap-2">
               <button type="button" disabled={Boolean(busy)} onClick={() => run('self')} className="btn btn-outline">

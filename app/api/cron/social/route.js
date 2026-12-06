@@ -9,6 +9,7 @@ import { kickNewsletterSendQueue, processNewsletterSendQueue } from '@/libs/news
 import {
   kickShalOutreachCron,
   outreachCronEnabled,
+  scanSitesRun,
   sendCronBatch,
 } from '@/libs/shal-outreach/run'
 import { handleApiError } from '@/libs/api'
@@ -82,6 +83,10 @@ async function handleGet(req) {
     if (url.searchParams.get('emailOnly') === '1') {
       const result = await runNewsletterCronPipeline()
       return NextResponse.json({ ok: true, ...result })
+    }
+
+    if (url.searchParams.get('siteScan') === '1') {
+      return NextResponse.json({ ok: true, siteScan: await step('Outreach site check', scanSitesRun) })
     }
 
     if (url.searchParams.get('personalPosts') === '1') {

@@ -14,7 +14,8 @@ const PERSONAL = new Set(
   iinet tpg adam westnet ozemail iprimus aapt telstra xtra clear paradise vodafone tiscali btinternet
   btopenworld sky talktalk virginmedia virgin ntlworld blueyonder orange wanadoo free sfr laposte neuf
   libero alice tin virgilio tiscalinet interia wp o2 onet seznam centrum t-online freenet arcor
-  suddenlink optimum midco mymts uwclub pipex amis citromail italymail op poczta gamil gmial hotmial`.split(/\s+/)
+  suddenlink optimum midco mymts uwclub pipex amis citromail italymail op poczta gamil gmial hotmial
+  frontiernet qwest mindspring prodigy adelphia insightbb peoplepc netcom erols worldnet bellatlantic`.split(/\s+/)
 )
 const DISPOSABLE = /^(mailinator|guerrillamail|10minutemail|tempmail|temp-mail|yopmail|trashmail|sharklasers|getnada|dispostable|maildrop|throwawaymail|fakeinbox)\./
 const INSTITUTION = /\.(edu|mil|gov|sch\.[a-z]{2}|ac\.[a-z]{2}|edu\.[a-z]{2}|gov\.[a-z]{2})$|(^|\.)nhs\.(net|uk)$/
@@ -36,7 +37,7 @@ export function cleanReason(email) {
 export const fixTypoDomain = (email) => email.replace(BAD_TLD, '.com')
 
 /** Stop reasons set by cleaning (and the send-time mail-server check), not by the person. */
-export const CLEAN_REASONS = ['invalid', 'typo-domain', 'disposable', 'personal-mailbox', 'institution', 'no-mail-server']
+export const CLEAN_REASONS = ['invalid', 'typo-domain', 'disposable', 'personal-mailbox', 'institution', 'no-mail-server', 'site-down']
 
 /** Pulls the address out of pasted text such as "<a@b.com>", "mailto:a@b.com" or "Name <a@b.com>". */
 export const extractEmail = (text) => (String(text || '').match(/[^\s<>"'(),;:]+@[^\s<>"'(),;:]+/)?.[0] || '').replace(/[.]+$/, '').toLowerCase()

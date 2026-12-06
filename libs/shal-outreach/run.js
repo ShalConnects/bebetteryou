@@ -31,6 +31,7 @@ import {
 import { resolveMx } from 'node:dns/promises'
 import { kickCron } from '@/libs/secret'
 import { logInfo } from '@/libs/logger'
+import { scanSites, scanSitesRun } from './site.js'
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -43,12 +44,12 @@ export async function previewBatch() {
   const rows = await ShalOutreachContact.find({})
     .sort({ createdAt: 1 })
     .limit(800)
-    .select({ email: 1, name: 1, _id: 0 })
+    .select({ email: 1, name: 1, site: 1, _id: 0 })
     .lean()
   const candidates = rows.filter((r) => !blocked.has(r.email))
   const used = sent.filter((s) => s.day === day()).length
   const batch = selectBatch(candidates, [], Math.max(0, status.cap - used))
-  const letter = outreachLetter({ name: batch[0]?.name })
+  const letter = outreachLetter({ name: batch[0]?.name, email: batch[0]?.email, platform: batch[0]?.site?.platform })
   return {
     ...status,
     listMissing: status.listMissing,
@@ -61,7 +62,7 @@ export async function previewBatch() {
 }
 
 export async function sendSelfTest() {
-  const letter = outreachLetter()
+  const letter = outreachLetter({ email: 'owner@examplestore.com', platform: 'shopify' })
   const data = await deliverEmail(FROM_ADDRESS, letter)
   return { to: FROM_ADDRESS, id: data?.id || null, subject: letter.subject }
 }
@@ -114,13 +115,20 @@ export async function sendTodayBatch({ force = false } = {}) {
       etaSeconds: null,
     })
 
-    const { people, listMissing } = await loadAudience()
+    let { people, listMissing } = await loadAudience()
     if (listMissing) throw new Error('List missing. Import CSV first.')
 
     const [sent, stopped, bouncedDomains] = await Promise.all([loadSentEmails(), loadStoppedEmails(), loadBouncedDomains()])
     const used = sent.filter((s) => s.day === day()).length
     const room = Math.max(0, dailyCap(health.since) - used)
-    const fresh = people.filter((p) => !bouncedDomains.has(domainOf(p.email)))
+    // Only contacts whose website was checked and is live; check more first if today's room isn't covered.
+    const blocked = new Set([...sent.map((s) => s.email), ...stopped])
+    const ready = () => people.filter((p) => p.platform && !blocked.has(p.email) && !bouncedDomains.has(domainOf(p.email)))
+    if (ready().length < room * 1.5) {
+      await scanSites({ deadline: Date.now() + 60_000, limit: room * 4 })
+      people = (await loadAudience()).people
+    }
+    const fresh = ready()
     // Over-select so dropping dead domains still fills the day.
     const candidates = selectBatch(fresh, [...sent.map((s) => s.email), ...stopped], Math.ceil(room * 1.5))
     const batch = (await mailable(candidates)).slice(0, room)
@@ -148,7 +156,7 @@ export async function sendTodayBatch({ force = false } = {}) {
           done: ok,
           failed: failures.length,
         })
-        await deliverEmail(person.email, outreachLetter({ name: person.name }))
+        await deliverEmail(person.email, outreachLetter(person))
         await markSent(person.email)
         ok += 1
         const elapsed = Date.now() - started
@@ -292,4 +300,4 @@ export async function kickShalOutreachCron() {
   if (outreachCronEnabled()) await kickCron('shalOutreach=1')
 }
 
-export { getStatus, getSendProgress, outreachLetter, preClean, resumeSending }
+export { getStatus, getSendProgress, outreachLetter, preClean, resumeSending, scanSitesRun }

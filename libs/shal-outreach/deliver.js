@@ -1,27 +1,12 @@
-import {
-  FROM_ADDRESS,
-  loadLogoAttachment,
-  LOGO_CID_SRC,
-  outreachLetter,
-  resolveFrom,
-} from './letter.js'
+import { FROM_ADDRESS, outreachLetter, resolveFrom } from './letter.js'
 import { unsubUrlFor } from './store.js'
 
-function withCidLogo(letter) {
-  const base = letter || outreachLetter({ logoSrc: LOGO_CID_SRC })
-  const html = String(base.html || '').replace(
-    /(<img\b[^>]*?\bsrc=")[^"]*(")/i,
-    `$1${LOGO_CID_SRC}$2`
-  )
-  return { ...base, html }
-}
-
 /** Sends via ShalConnects Resend only — never BeBetterYou RESEND_API_KEY. */
-export async function deliverEmail(to, letter = outreachLetter({ logoSrc: LOGO_CID_SRC })) {
+export async function deliverEmail(to, letter = outreachLetter({ email: to })) {
   const key = process.env.SHALCONNECTS_RESEND_API_KEY?.trim()
   if (!key) throw new Error('Set SHALCONNECTS_RESEND_API_KEY (ShalConnects Resend, not BeBetterYou).')
 
-  const payload = withCidLogo(letter)
+  const payload = letter
 
   const unsubUrl = unsubUrlFor(to)
   const listUnsub = unsubUrl
@@ -47,7 +32,6 @@ export async function deliverEmail(to, letter = outreachLetter({ logoSrc: LOGO_C
       html: payload.html,
       text: payload.text,
       headers,
-      attachments: [loadLogoAttachment()],
     }),
   })
   const body = await res.json().catch(() => ({}))

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireAdmin } from '@/libs/auth-helpers'
 import { handleApiError } from '@/libs/api'
 import { withApiLogging } from '@/libs/api-middleware'
+import { kickCron } from '@/libs/secret'
 import {
   createOutreachContact,
   getSendProgress,
@@ -52,6 +53,8 @@ async function handlePost(request) {
     if (action === 'self') return NextResponse.json(await sendSelfTest())
     if (action === 'send') return NextResponse.json(await sendTodayBatch({ force: Boolean(body?.force) }))
     if (action === 'clean') return NextResponse.json(await preClean())
+    // Starts the background check of every not-yet-mailed contact's website (it re-kicks itself until done).
+    if (action === 'scan') return NextResponse.json(await kickCron('siteScan=1').then(() => ({ started: true })))
     if (action === 'resume') return NextResponse.json(await resumeSending().then(() => ({ ok: true })))
     if (action === 'import') {
       return NextResponse.json(

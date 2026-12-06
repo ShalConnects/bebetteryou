@@ -145,7 +145,7 @@ export async function loadAudience() {
   await connectDB()
   const rows = await ShalOutreachContact.find({}).sort({ createdAt: 1 }).lean()
   return {
-    people: rows.map((r) => ({ email: r.email, name: r.name || '' })),
+    people: rows.map((r) => ({ email: r.email, name: r.name || '', platform: r.site?.platform })),
     removed: [],
     listMissing: rows.length === 0,
   }
@@ -706,6 +706,10 @@ export async function getStatus() {
     ])
 
   const remaining = Math.max(0, valid - sentTotal - cleaned)
+  const [siteLive, siteDown] = await Promise.all([
+    ShalOutreachContact.countDocuments({ site: { $exists: true } }),
+    ShalOutreachStop.countDocuments({ reason: 'site-down' }),
+  ])
   const cap = dailyCap(health.since)
 
   // Dedupe noisy import rows; hide CSV header leftovers like "email,name".
@@ -735,6 +739,7 @@ export async function getStatus() {
     usedToday,
     cap,
     roomToday: Math.max(0, cap - usedToday),
+    sites: { live: siteLive, down: siteDown, unchecked: Math.max(0, remaining - siteLive) },
     hasResendKey: Boolean(process.env.SHALCONNECTS_RESEND_API_KEY?.trim()),
     hasWebhookSecret: Boolean(process.env.SHALCONNECTS_RESEND_WEBHOOK_SECRET?.trim()),
     webhookUrl: `${siteOrigin()}/api/webhook/shal-resend`,
