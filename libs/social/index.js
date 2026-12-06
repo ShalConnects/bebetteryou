@@ -16,6 +16,7 @@ import { postPinterest } from './providers/pinterest'
 import { postThreads } from './providers/threads'
 import { postBluesky } from './providers/bluesky'
 import { postTelegram } from './providers/telegram'
+import { postTiktok } from './providers/tiktok'
 import { encodeQuoteShort } from '@/libs/social/quote-short'
 import { recordPost } from './post-store'
 
@@ -29,6 +30,7 @@ const providers = {
   threads: postThreads,
   bluesky: postBluesky,
   telegram: postTelegram,
+  tiktok: postTiktok,
 }
 
 /** Env + Integrations store; YouTube probes refresh; Pinterest may be OAuth-connected. */
@@ -129,14 +131,15 @@ function localImagePath(src) {
 }
 
 /** Post a saved quote to selected networks. Returns [{ id, ok, error? }]. */
-export async function postQuote(slug, networkIds) {
+export async function postQuote(slug, networkIds, extra) {
   const quote = (await readQuotes()).find((q) => q.slug === slug)
   if (!quote) throw new Error('Quote not found')
-  return postCard(quote, networkIds)
+  return postCard(quote, networkIds, extra)
 }
 
 /** Post any card-shaped `{ slug, text, author, tags, src }` (a quote or a trend card); logs under its slug. */
-export async function postCard(quote, networkIds) {
+/** `extra` (manual posts): a `caption` override and per-network `options`, passed to the provider. */
+export async function postCard(quote, networkIds, extra = {}) {
   const { slug } = quote
 
   const statusList = await readyNetworks()
@@ -156,8 +159,8 @@ export async function postCard(quote, networkIds) {
       const post = providers[id]
       if (!post) return { id, label: meta.label, ok: false, error: 'Not implemented' }
       try {
-        const caption = await quoteCaption(quote, id)
-        const posted = await retryOnce(() => post({ caption, imageUrl, imageBuffer, quote }))
+        const caption = extra.caption || (await quoteCaption(quote, id))
+        const posted = await retryOnce(() => post({ caption, imageUrl, imageBuffer, quote, options: extra.options }))
         const result = {
           id,
           label: meta.label,

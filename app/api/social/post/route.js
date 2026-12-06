@@ -4,6 +4,7 @@ import { fieldsToPatch } from '@/libs/integrations/credentials'
 import { listIntegrationStatus } from '@/libs/integrations/status'
 import { clearIntegration, saveIntegration } from '@/libs/integrations/store'
 import { postQuote, previewQuoteShort, readyNetworks } from '@/libs/social'
+import { tiktokScreen } from '@/libs/social/providers/tiktok'
 import { manualPostResults } from '@/libs/social/post-log'
 import { readPosts, recordPost } from '@/libs/social/post-store'
 import {
@@ -138,6 +139,16 @@ export async function POST(req) {
       return NextResponse.json({ ray: await (body.repost ? repostRay(body.slug) : saveRayScript(body)) })
     } catch (err) {
       return NextResponse.json({ error: err.message || 'Save failed' }, { status: 400 })
+    }
+  }
+
+  /** TikTok post screen: the account's options and recent cards, or post one card's video with the chosen options. */
+  if (body?.tiktok === true) {
+    try {
+      if (body.action !== 'post') return NextResponse.json({ tiktok: await tiktokScreen() })
+      return NextResponse.json({ results: await postQuote(body.slug, ['tiktok'], { caption: body.caption, options: body.options }) })
+    } catch (err) {
+      return NextResponse.json({ error: err.message || 'TikTok failed' }, { status: 400 })
     }
   }
 

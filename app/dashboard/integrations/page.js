@@ -31,6 +31,7 @@ export default async function IntegrationsPage({ searchParams }) {
   else if (params.pinterest) flash = `Pinterest: ${params.pinterest}`
   else if (params.youtube && ytNotes[params.youtube]) flash = ytNotes[params.youtube]
   else if (params.youtube) flash = `YouTube: ${params.youtube}`
+  else if (params.tiktok) flash = `TikTok: ${params.tiktok}`
 
   return (
     <DashPage

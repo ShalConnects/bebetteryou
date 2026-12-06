@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import SocialFix from './SocialFix'
+import TiktokPost from './TiktokPost'
 
 function StatusBadge({ row }) {
   if (row.pending) {
@@ -39,6 +40,8 @@ function ServiceCard({ row, values, onChange, onSave, onClear, busy }) {
           ) : null}
         </p>
       ) : null}
+
+      {row.id === 'tiktok' && row.ready ? <TiktokPost /> : null}
 
       {row.fields?.length ? (
         <form

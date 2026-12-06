@@ -51,6 +51,11 @@ export const postNetworks = [
     env: ['YOUTUBE_CLIENT_ID', 'YOUTUBE_CLIENT_SECRET', 'YOUTUBE_REFRESH_TOKEN'],
   },
   {
+    id: 'tiktok',
+    label: 'TikTok',
+    env: ['TIKTOK_CLIENT_KEY', 'TIKTOK_CLIENT_SECRET'],
+  },
+  {
     id: 'pinterest',
     label: 'Pinterest',
     env: ['PINTEREST_ACCESS_TOKEN', 'PINTEREST_BOARD_ID'],

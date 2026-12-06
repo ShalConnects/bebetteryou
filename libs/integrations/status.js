@@ -214,6 +214,13 @@ export async function listIntegrationStatus() {
         { key: 'accessToken', label: 'Access token', secret: true, env: 'X_ACCESS_TOKEN' },
         { key: 'accessSecret', label: 'Access secret', secret: true, env: 'X_ACCESS_SECRET' },
       ]
+    } else if (net.id === 'tiktok') {
+      const stored = await getIntegration('tiktok')
+      row.connectable = Boolean(process.env.TIKTOK_CLIENT_KEY && process.env.TIKTOK_CLIENT_SECRET)
+      row.ready = row.connectable && Boolean(stored?.refreshToken)
+      row.reconnect = row.ready
+      row.detail = row.ready ? `Posting as ${stored.extras?.name || 'your TikTok account'}` : row.connectable ? 'Use Connect TikTok while signed in to the account that should post' : 'Not configured'
+      row.connectHref = row.connectable ? '/api/social/tiktok/callback' : null
     } else if (net.id === 'bluesky') {
       const stored = await getIntegration('bluesky')
       const handle = stored?.extras?.handle || process.env.BLUESKY_HANDLE

@@ -12,6 +12,7 @@ import { postInstagramReel } from '@/libs/social/providers/instagram'
 import { postLinkedIn } from '@/libs/social/providers/linkedin'
 import { postPinterest } from '@/libs/social/providers/pinterest'
 import { postThreads } from '@/libs/social/providers/threads'
+import { postTiktok } from '@/libs/social/providers/tiktok'
 import { postYouTube } from '@/libs/social/providers/youtube'
 import { retryOnce } from '@/libs/social/retry'
 import { listAllSchedules } from '@/libs/social/schedule-store'
@@ -93,6 +94,7 @@ const POSTERS = {
   facebook: ({ caption, videoUrl }) => postFacebook({ videoUrl, caption }),
   threads: ({ caption, videoUrl }) => postThreads({ videoUrl, caption }),
   linkedin: async ({ caption, videoUrl }) => postLinkedIn({ caption, video: await fetchBuffer(videoUrl) }),
+  tiktok: async ({ caption, videoUrl }) => postTiktok({ caption, video: await fetchBuffer(videoUrl), aigc: true }),
   pinterest: async ({ quote, caption, videoUrl, posterUrl }) =>
     postPinterest({ quote, caption, video: await fetchBuffer(videoUrl), coverUrl: posterUrl }),
 }
