@@ -51,7 +51,7 @@ export default async function ShalToday() {
             )}
           </DashPanel>
 
-          <DashPanel title="News & Learn" description={t ? `News updated ${clock.format(new Date(t.newsAt))}` : null} action={<RefreshNews />}>
+          <DashPanel title="News, Leads & Learn" description={t ? `Updated ${clock.format(new Date(t.newsAt))}` : null} action={<RefreshNews />}>
             <PanelTabs
               tabs={[
                 [
@@ -78,6 +78,24 @@ export default async function ShalToday() {
                 ) : (
                   <Failed error={today.error} />
                 )}
+                  </div>,
+                ],
+                [
+                  `Leads${t?.leads?.length ? ` (${t.leads.length})` : ''}`,
+                  <div key="leads" className="space-y-2 text-sm">
+                    <p className="text-muted-foreground">People asking for a developer this week. Open a post and reply there yourself.</p>
+                    {t?.leads?.length ? (
+                      <ul className="space-y-2">
+                        {t.leads.map((it) => (
+                          <li key={it.link}>
+                            <a href={it.link} target="_blank" rel="noreferrer" className="hover:underline">{it.title}</a>
+                            <span className="text-muted-foreground"> · {[it.source && `r/${it.source}`, it.date && new Date(it.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })].filter(Boolean).join(' · ')}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-muted-foreground">No new posts right now. Press Refresh later.</p>
+                    )}
                   </div>,
                 ],
                 ['Learn', learn.value ? <LearnPanel key="learn" learn={learn.value} /> : <Failed key="learn" error={learn.error} />],

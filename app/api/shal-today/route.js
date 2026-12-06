@@ -2,11 +2,11 @@ import { NextResponse } from 'next/server'
 import { requireAdmin } from '@/libs/auth-helpers'
 import { withApiLogging } from '@/libs/api-middleware'
 import { logError } from '@/libs/logger'
-import { refreshNews, setGym } from '@/libs/shal-today'
+import { refreshLeads, refreshNews, setGym } from '@/libs/shal-today'
 import { markLearned, nextLesson } from '@/libs/shal-learn'
 
 const actions = {
-  news: () => refreshNews().then((news) => ({ news })),
+  news: () => Promise.all([refreshNews(), refreshLeads()]).then(([news, leads]) => ({ news, leads })),
   lesson: () => nextLesson().then((lessons) => ({ lessons })),
   learned: ({ i }) => markLearned(i).then(() => ({ ok: true })),
 }

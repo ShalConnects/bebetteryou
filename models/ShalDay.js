@@ -7,6 +7,9 @@ const ShalDaySchema = new mongoose.Schema(
     news: { type: mongoose.Schema.Types.Mixed, default: undefined },
     newsAt: Date,
     gym: { type: mongoose.Schema.Types.Mixed, default: undefined },
+    /** Posts from people looking for a developer: `[{ title, link, date, source }]`. */
+    leads: { type: mongoose.Schema.Types.Mixed, default: undefined },
+    leadsAt: Date,
     /** `[{ topic, title, paragraphs, game, source: { title, url }, learned }]` */
     lessons: { type: [mongoose.Schema.Types.Mixed], default: undefined },
   },
