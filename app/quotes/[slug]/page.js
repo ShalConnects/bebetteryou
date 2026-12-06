@@ -1,6 +1,9 @@
 import { getQuote, listQuotes, neighbors } from '@/libs/content'
 import { quoteAlt, quoteLabel, quoteOneLine, quoteTitle } from '@/libs/quote-text'
 import { relatedForQuote } from '@/libs/related'
+import { themesForQuote } from '@/libs/scripture'
+import { themesMap } from '@/libs/tag-lane'
+import { readTags } from '@/libs/tags-store'
 import { buildMetadata, quoteJsonLd } from '@/libs/seo'
 import JsonLd from '@/components/site/JsonLd'
 import { appConfig, getUrl } from '@/config/app'
@@ -41,6 +44,7 @@ export default async function QuotePage({ params }) {
     fileName: `bby${quote.n}.jpg`,
   }
   const related = await relatedForQuote(quote)
+  const [lane] = themesForQuote(quote.tags, quote.theme, themesMap(await readTags()))
   const rayVideo = (await postedRays()).find((r) => r.slug === quote.slug)
   const books = appConfig.features.enableBooks ? related.books : []
   const posts = appConfig.features.enableBlog ? related.posts : []
@@ -50,14 +54,7 @@ export default async function QuotePage({ params }) {
       <h1 className="sr-only">{quoteTitle(quote)}</h1>
       <div className="quote-detail-grid">
         <QuoteDetailMedia quote={quote} share={share} alt={quoteAlt(quote)} priority />
-        <QuoteAside
-          quote={quote}
-          prev={prev}
-          next={next}
-          share={share}
-          books={books}
-          posts={posts}
-        />
+        <QuoteAside quote={quote} prev={prev} next={next} share={share} books={books} posts={posts} lane={lane} />
       </div>
       {rayVideo ? (
         <section className="mt-12 space-y-3 text-center">

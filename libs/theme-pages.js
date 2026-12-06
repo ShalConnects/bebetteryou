@@ -1,12 +1,13 @@
 import { themeLanes } from '@/config/themes'
 import { traditions } from '@/config/traditions'
 import { listQuotes } from '@/libs/content'
+import { relatedBooksFor } from '@/libs/related'
 import { getScriptureBook, themesForQuote } from '@/libs/scripture'
+import { seedFromKey } from '@/libs/scripture-core'
 import { themesMap } from '@/libs/tag-lane'
 import { readTags } from '@/libs/tags-store'
 
-/** The 15 themes, each mood lane followed by its finer themes. */
-export const allThemes = Object.entries(themeLanes).flatMap(([lane, subs]) => [lane, ...subs])
+export { allThemes } from '@/config/themes'
 const laneOf = Object.fromEntries(Object.entries(themeLanes).flatMap(([lane, subs]) => subs.map((s) => [s, lane])))
 export const passageTraditions = traditions.filter((t) => t.id !== 'none')
 
@@ -26,8 +27,11 @@ export function cardsForTheme(quotes, theme, map) {
 /** Everything a theme page or guide needs, in one read. */
 export async function themeContext(theme) {
   const [quotes, tags, book] = await Promise.all([listQuotes(), readTags(), getScriptureBook()])
+  const cards = cardsForTheme(quotes, theme, themesMap(tags))
   return {
-    cards: cardsForTheme(quotes, theme, themesMap(tags)),
+    cards,
+    /** Books matched on the tags of the theme's top cards. */
+    books: relatedBooksFor([...new Set(cards.slice(0, 12).flatMap((q) => q.tags || []))], undefined, seedFromKey(theme)),
     passages: (tradition) => (book[tradition]?.[theme] || []).filter((p) => p.verified !== false),
   }
 }

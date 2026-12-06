@@ -9,6 +9,7 @@ import { postHref } from '@/libs/blog-url'
 import { readTrends } from '@/libs/trends/store'
 import { trendPath } from '@/libs/trends/url'
 import { postedRays } from '@/libs/ray/store'
+import { allThemes, themeHref } from '@/config/themes'
 
 export { sitePitch }
 
@@ -115,7 +116,8 @@ export async function getSitemapEntries() {
     changeFrequency: 'yearly',
     priority: 0.5,
   }))
-  return [...staticEntries, ...tagEntries, ...quoteEntries, ...trendEntries, ...rayEntries, ...postEntries]
+  const themeEntries = allThemes.map((t) => ({ url: `${base}${themeHref(t)}`, lastModified: listed, changeFrequency: 'weekly', priority: 0.7 }))
+  return [...staticEntries, ...themeEntries, ...tagEntries, ...quoteEntries, ...trendEntries, ...rayEntries, ...postEntries]
 }
 
 /** Who we are + sitelinks search box. Rendered once, on the homepage. */
