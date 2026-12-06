@@ -14,13 +14,13 @@ export function briefText(news, lessons, date = new Date()) {
 }
 
 /**
- * Daily run: refresh the news, make today's lesson, and message Sal on Telegram. Only the first chat on the
- * alert list gets it (that's Sal); people added later for trend approvals don't get his personal brief.
+ * Daily run: refresh the news, make today's lesson, and message Sal on Telegram. Only his own chat (matched by
+ * name) gets it; others on the alert list, added for trend approvals, never get his personal brief.
  */
 export async function sendTodayBrief() {
   const date = bdDate()
   const [news, lessons] = await Promise.all([refreshNews(date), ensureLesson(date).catch(() => [])])
-  const [me] = (await resolveTelegramKeys()).alertChats
+  const me = (await resolveTelegramKeys()).alertChats.find((c) => /s(h)?alauddin/i.test(c.name))
   if (me) await messageTelegram({ text: briefText(news, lessons), chatId: me.id })
   return { sections: news.length, lesson: Boolean(lessons.length), telegram: Boolean(me) }
 }
