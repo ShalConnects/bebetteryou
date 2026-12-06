@@ -2,6 +2,16 @@ import { FROM_ADDRESS, outreachLetter, resolveFrom } from './letter.js'
 import { unsubUrlFor } from './store.js'
 
 /** Sends via ShalConnects Resend only — never BeBetterYou RESEND_API_KEY. */
+/** What happened to a sent email, from Resend: `{ id, to, last_event, created_at, subject }`. */
+export async function emailStatus(id) {
+  const key = process.env.SHALCONNECTS_RESEND_API_KEY?.trim()
+  const res = await fetch(`https://api.resend.com/emails/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${key}` } })
+  const body = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(body?.message || `Resend ${res.status}`)
+  const { to, last_event, created_at, subject } = body
+  return { id, to, last_event, created_at, subject }
+}
+
 export async function deliverEmail(to, letter = outreachLetter({ email: to })) {
   const key = process.env.SHALCONNECTS_RESEND_API_KEY?.trim()
   if (!key) throw new Error('Set SHALCONNECTS_RESEND_API_KEY (ShalConnects Resend, not BeBetterYou).')

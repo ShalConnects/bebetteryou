@@ -56,6 +56,7 @@ async function handlePost(request) {
     if (action === 'clean') return NextResponse.json(await preClean())
     // Starts the background check of every not-yet-mailed contact's website (it re-kicks itself until done).
     if (action === 'scan') return NextResponse.json(await kickCron('siteScan=1').then(() => ({ started: true })))
+    if (action === 'email-status') return NextResponse.json(await (await import('@/libs/shal-outreach/deliver.js')).emailStatus(body?.id))
     if (action === 'try') return NextResponse.json(await tryOnSite(body))
     if (action === 'resume') return NextResponse.json(await resumeSending().then(() => ({ ok: true })))
     if (action === 'import') {

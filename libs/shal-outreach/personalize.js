@@ -128,6 +128,6 @@ export async function tryOnSite({ to, domain, agency }) {
   const track = agency ? 'agency' : undefined
   const personal = await personalize(site, track)
   const letter = outreachLetter({ email: `hello@${site}`, platform: personal?.platform, track, personal })
-  await deliverEmail(String(to).trim(), letter)
-  return { to, personal: Boolean(personal), speed: personal?.speedNote || 'site could not be read', subject: letter.subject, text: letter.text }
+  const sent = await deliverEmail(String(to).trim(), letter)
+  return { id: sent?.id, to, personal: Boolean(personal), speed: personal?.speedNote || 'site could not be read', subject: letter.subject, text: letter.text }
 }
