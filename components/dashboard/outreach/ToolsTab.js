@@ -79,7 +79,9 @@ export default function ToolsTab({ busy, confirmedOptIn, contacts, csv, error, f
                 onChange={(e) => setConfirmedOptIn(e.target.checked)}
                 className="mt-1"
               />
-              I confirm every address opted in for ShalConnects marketing on the old site.
+              {importMode === 'agency'
+                ? 'These are business addresses the agencies publish themselves (B2B). Every email names who sent it and how to opt out.'
+                : 'I confirm every address opted in for ShalConnects marketing on the old site.'}
             </label>
             <button
               type="button"

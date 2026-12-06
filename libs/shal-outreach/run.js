@@ -236,7 +236,7 @@ export async function sendTodayBatch({ force = false } = {}) {
 }
 
 export async function importCsv(csv, { confirmedOptIn, mode = 'merge' } = {}) {
-  if (!confirmedOptIn) throw new Error('Confirm opt-in before importing.')
+  if (!confirmedOptIn) throw new Error('Tick the confirmation before importing.')
   if (!String(csv || '').trim()) throw new Error('Paste emails or choose a CSV file.')
   const importMode = ['replace', 'agency'].includes(mode) ? mode : 'merge'
   const result = await importPeople(csv, { mode: importMode })
