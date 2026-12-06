@@ -30,6 +30,8 @@ const quranic = Amiri_Quran({
 export const metadata = {
   ...buildMetadata(),
   icons: { icon: brand.favicon },
+  /** Google Search Console "HTML tag" check: set GOOGLE_SITE_VERIFICATION to the tag's content value. */
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
 }
 
 export default function RootLayout({ children }) {
