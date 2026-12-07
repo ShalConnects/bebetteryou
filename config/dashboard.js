@@ -41,6 +41,7 @@ export const contentTabs = sections('/dashboard/quotes', [
   ['week', 'Week review'],
   ['ray', 'Ray videos'],
   ['trend', 'Trend'],
+  ['fables', 'Fables'],
 ])
 
 export const audienceTabs = sections('/dashboard/subscribers', [

@@ -67,3 +67,7 @@ next-env.d.ts
 
 # local Ray video rows when Mongo is not usable
 /data/ray-videos.json
+
+# Fable videos and assets (local only)
+/fables/
+data/fable-tasks.json

@@ -16,7 +16,8 @@
     "youtube:auth": "node scripts/youtube-auth.mjs",
     "pinterest:boards": "node scripts/pinterest-boards.mjs",
     "threads:me": "node scripts/threads-me.mjs",
-    "pinterest:auth": "node scripts/pinterest-auth.mjs"
+    "pinterest:auth": "node scripts/pinterest-auth.mjs",
+    "fable-shorts": "node --env-file=.env.local scripts/upload-fable-shorts.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-sesv2": "^3.1160.0",

@@ -4,6 +4,10 @@ import ScheduleCalendar from '@/components/dashboard/ScheduleCalendar'
 import QuoteManager from '@/components/dashboard/QuoteManager'
 import RayBoard from '@/components/dashboard/RayBoard'
 import TrendBoard from '@/components/dashboard/TrendBoard'
+import FableBoard from '@/components/dashboard/FableBoard'
+import fables from '@/data/fables.json'
+import { shortSlots } from '@/libs/fables/plan'
+import { readFableTasks } from '@/libs/fables/store'
 import BulkAdd from '@/components/dashboard/BulkAdd'
 import WeekReview from '@/components/dashboard/WeekReview'
 import QuoteForm from '@/components/site/QuoteForm'
@@ -112,6 +116,13 @@ const tabs = {
     return (
       <DashPanel description="At 8 pm Bangladesh time a card is drafted from today's US trends (Google, X and Bluesky take turns). Approve it by 11 pm and it posts everywhere; skipped or unapproved days post nothing. Fridays are skipped.">
         <TrendBoard rows={(await readTrends()).slice(0, 14)} today={new Date().toISOString().slice(0, 10)} alerts={(await resolveTelegramKeys()).alertChats} />
+      </DashPanel>
+    )
+  },
+  async fables() {
+    return (
+      <DashPanel description="Long fables are scheduled in YouTube Studio. When one goes live: pin its comment, paste the description, upload the .srt and add it to the playlist. Save each video's link once — the copied description only links fables that are already live, and fable Shorts use it.">
+        <FableBoard data={fables} shorts={shortSlots(fables)} tasks={await readFableTasks()} />
       </DashPanel>
     )
   },

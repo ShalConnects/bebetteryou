@@ -13,3 +13,6 @@ HANDOFF.md
 
 # Print files are Blob-backed on Vercel (see libs/asset-store.js)
 public/print
+
+# Fable videos and assets (local only)
+/fables/
