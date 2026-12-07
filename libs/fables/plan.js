@@ -46,3 +46,18 @@ export function fableDescription(fable, data, links = {}, now = new Date()) {
 /** Description for a fable Short: hook line and a link to the full story. */
 export const shortDescription = (short, fable, link, site) =>
   `${short.title}\n\n▶ Full story: ${fable.name} — ${link}\n\n👉 ${site}\n#shorts #motivation #aesopsfables`
+
+/** Today-page items: live fables with unticked tasks, and fable Shorts still to upload (red when one is due within 2 days). */
+export function fableAlerts(data, tasks, now = new Date()) {
+  const href = '/dashboard/quotes?section=fables'
+  const todo = shortSlots(data).filter((s) => !tasks[`short-${s.n}`]?.link && new Date(s.publishAt) > now)
+  const soon = todo.some((s) => new Date(s.publishAt) - now < 2 * 864e5)
+  return [
+    ...data.fables
+      .filter((f) => isLive(f.liveAt, now) && ['comment', 'description', 'srt', 'playlist'].some((k) => !tasks[`fable-${f.n}`]?.done?.[k]))
+      .map((f) => ({ variant: 'warn', label: 'Fables', text: `#${f.n} ${f.name} is live: pin comment, description, .srt, playlist`, href })),
+    ...(todo.length
+      ? [{ variant: soon ? 'danger' : 'warn', label: 'Shorts', text: `${todo.length} fable Shorts still to upload: run npm run fable-shorts -- --apply (4 a day)`, href }]
+      : []),
+  ]
+}

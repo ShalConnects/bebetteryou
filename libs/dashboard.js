@@ -20,6 +20,9 @@ import {
   upcomingPending,
 } from '@/libs/dashboard-ops'
 import { shalAlerts } from '@/libs/shal-social/alerts'
+import fables from '@/data/fables.json'
+import { fableAlerts } from '@/libs/fables/plan'
+import { readFableTasks } from '@/libs/fables/store'
 import { nextQuoteN } from './quotes-store'
 
 /** One overview panel failing (Mongo down, analytics off) must not blank the page. */
@@ -75,6 +78,7 @@ export async function adminOverview(quotes) {
       upcoming: upcomingPending(schedules, 3),
       brokenSocial: social.filter((n) => n.lastError),
       shalAlerts: await settle('ShalConnects alerts', shalAlerts, []),
+      fableAlerts: await settle('Fable alerts', async () => fableAlerts(fables, await readFableTasks()), []),
       weekReviewMisses: weekMisses.map(([id]) => social.find((n) => n.id === id)?.label || id),
       emptyDays: emptyPostDays(schedules, 3),
       shortsBacklog: countYoutubeShortsBacklog(quotes, postsBySlug),
