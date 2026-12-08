@@ -24,16 +24,16 @@ function copy(text, what) {
 }
 
 /** One long fable: status, link, and the go-live checklist with copy buttons. */
-function FableRow({ fable, data, tasks, setTask }) {
+export function FableRow({ fable, data, tasks }) {
   const key = `fable-${fable.n}`
-  const task = tasks[key] || { link: '', done: {} }
+  const [task, setTask] = useState(tasks[key] || { link: '', done: {} })
   const [link, setLink] = useState(task.link)
   const live = isLive(fable.liveAt)
   const [variant, label] = fableStatus(fable, task)
-  const links = Object.fromEntries(data.fables.map((f) => [f.n, tasks[`fable-${f.n}`]?.link]))
+  const links = Object.fromEntries(data.fables.map((f) => [f.n, f.n === fable.n ? task.link : tasks[`fable-${f.n}`]?.link]))
 
   const update = (patch, msg) =>
-    save(key, patch).then((t) => (setTask(key, t), msg && toast(msg)), (e) => toast(e.message))
+    save(key, patch).then((t) => (setTask(t), msg && toast(msg)), (e) => toast(e.message))
 
   return (
     <li id={key} className="scroll-mt-4 space-y-3 border border-line p-4">
@@ -63,52 +63,5 @@ function FableRow({ fable, data, tasks, setTask }) {
         ))}
       </div>
     </li>
-  )
-}
-
-/** Long fables (reminders) and fable Shorts (uploaded scheduled by `npm run fable-shorts`). */
-export default function FableBoard({ data, shorts, tasks: initial }) {
-  const [tasks, setTasks] = useState(initial)
-  const setTask = (key, t) => setTasks((all) => ({ ...all, [key]: t }))
-  const name = Object.fromEntries(data.fables.map((f) => [f.n, f.name]))
-  const due = data.fables.filter((f) => fableStatus(f, tasks[`fable-${f.n}`])[0] === 'warn')
-
-  return (
-    <div className="space-y-6">
-      {due.length ? (
-        <p className="border border-amber-400/40 p-3 text-sm text-paper">
-          Needs your attention: {due.map((f) => `#${f.n} ${f.name}`).join(', ')}
-        </p>
-      ) : null}
-      <ul className="space-y-3">
-        {data.fables.map((f) => (
-          <FableRow key={f.n} fable={f} data={data} tasks={tasks} setTask={setTask} />
-        ))}
-      </ul>
-      <div className="space-y-2">
-        <p className="text-sm text-paper">Fable Shorts · Tue/Thu/Sun 6 pm ET · upload with <code>npm run fable-shorts</code></p>
-        <ul className="divide-y divide-line border border-line">
-          {shorts.map((s) => {
-            const up = tasks[`short-${s.n}`]?.link
-            const parent = tasks[`fable-${s.parent}`]?.link
-            const status = !up ? (parent ? 'Ready to upload' : 'Waiting for fable link') : isLive(s.publishAt) ? 'Live' : 'Scheduled'
-            return (
-              <li key={s.n} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
-                <span className="text-paper">
-                  {s.n}. {s.title} <span className="text-muted-foreground">· {name[s.parent]} · {both(s.publishAt)}</span>
-                </span>
-                {up ? (
-                  <a href={up} target="_blank" rel="noreferrer">
-                    <Badge>{status}</Badge>
-                  </a>
-                ) : (
-                  <Badge variant="muted">{status}</Badge>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      </div>
-    </div>
   )
 }

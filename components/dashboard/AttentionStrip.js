@@ -21,7 +21,7 @@ export default function AttentionStrip({
   trendDraft = null,
   trendMisses = [],
 }) {
-  const trendTab = manageQuotesHref({ section: 'trend' })
+  const trendTab = manageQuotesHref({ section: 'schedules' })
   const overdue = upcoming.filter((row) => slotStatus(row) === 'overdue')
   const items = [
     failures.length && ['danger', 'Failed', `${plural(failures.length, 'schedule')} failed — retry from the calendar`, calendar],

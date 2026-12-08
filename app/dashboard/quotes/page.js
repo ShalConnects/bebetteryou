@@ -2,17 +2,17 @@ import FillSchedule from '@/components/dashboard/FillSchedule'
 import ScheduleBoard from '@/components/dashboard/ScheduleBoard'
 import ScheduleCalendar from '@/components/dashboard/ScheduleCalendar'
 import QuoteManager from '@/components/dashboard/QuoteManager'
-import RayBoard from '@/components/dashboard/RayBoard'
-import TrendBoard from '@/components/dashboard/TrendBoard'
-import FableBoard from '@/components/dashboard/FableBoard'
+import { RayItem } from '@/components/dashboard/RayBoard'
+import TrendBoard, { TrendItem } from '@/components/dashboard/TrendBoard'
+import { FableRow } from '@/components/dashboard/FableBoard'
 import fables from '@/data/fables.json'
-import { shortSlots } from '@/libs/fables/plan'
+import { shortSlots, shortsToUpload } from '@/libs/fables/plan'
 import { readFableTasks } from '@/libs/fables/store'
 import BulkAdd from '@/components/dashboard/BulkAdd'
 import WeekReview from '@/components/dashboard/WeekReview'
 import QuoteForm from '@/components/site/QuoteForm'
 import { DashPage, DashPanel, PageTabs } from '@/components/dashboard/ui'
-import { contentParents, contentTabs, quoteTabs } from '@/config/dashboard'
+import { contentAliases, contentParents, contentTabs, quoteTabs } from '@/config/dashboard'
 import { laneChips } from '@/libs/content-calendar'
 import { requireAdminPage } from '@/libs/dashboard-auth'
 import { scriptureThemeOptions } from '@/libs/manage-scripture'
@@ -41,27 +41,44 @@ async function laneProps(quotes) {
 
 const tabs = {
   async schedules(quotes, params) {
-    const [schedules, { items: rays }, trends, tasks] = await Promise.all([
+    const [schedules, ray, trends, tasks, { alertChats }] = await Promise.all([
       listAllSchedules({ limit: 100 }),
       rayBoard(),
       readTrends(),
       readFableTasks(),
+      resolveTelegramKeys(),
     ])
     const postsBySlug = await readPostsBySlugs(schedules.map((s) => s.slug))
-    const lanes = laneChips({ rays, trends, fables, shorts: shortSlots(fables), tasks })
+    const lanes = laneChips({ rays: ray.items, trends, fables, shorts: shortSlots(fables), tasks })
+    const trendDay = new Date().toISOString().slice(0, 10)
+    const editor = {
+      ray: (item) => <RayItem item={item} />,
+      trend: (item) => <TrendItem item={item} today={trendDay} />,
+      fables: (fable) => <FableRow fable={fable} data={fables} tasks={tasks} />,
+    }
+    const toUpload = shortsToUpload(fables, tasks).length
     return (
       <>
         <DashPanel
-          title="Next 3 weeks"
-          description={`Cards go out ${postDaysLabel} at 8 pm Bangladesh time (14:00 UTC cron). ${fables.pattern}.`}
+          title="Calendar"
+          description={`Cards ${postDaysLabel} at 8 pm BD. Ray talks through Mon/Wed/Sat cards (approve up to 2 days ahead). Trend card drafted 8 pm, approve by 11 pm (not Fridays). ${fables.pattern}. Anything that needs you opens by itself.`}
           action={<FillSchedule />}
         >
+          <div className="mb-4 space-y-2 text-sm text-muted-foreground">
+            <p>
+              Ray, last 7 days: ${ray.spend.toFixed(2)} of ${ray.cap} · about ${ray.cost.toFixed(2)} a video
+              {toUpload ? ` · ${toUpload} fable Shorts to upload: npm run fable-shorts -- --apply` : ''}
+            </p>
+            <TrendBoard latest={trends[0]} today={trendDay} alerts={alertChats} />
+          </div>
           <ScheduleCalendar
             schedules={schedules}
             quotes={quotes}
             postsBySlug={postsBySlug}
             lanes={lanes}
+            editor={editor}
             hidden={String(params.hide || '').split(',').filter(Boolean)}
+            past={params.past === '1'}
           />
         </DashPanel>
         <DashPanel title="Queue & history" description="Green posted, red failed, grey waiting — per network.">
@@ -118,42 +135,20 @@ const tabs = {
       </DashPanel>
     )
   },
-  async ray() {
-    return (
-      <DashPanel description="Ray talks through the Mon, Wed and Sat cards. Approve a script and it goes to Higgsfield up to two days ahead; the finished video posts at 8 pm to YouTube Shorts, Instagram Reels, Facebook, Threads, Pinterest and LinkedIn in place of that card's post there.">
-        <RayBoard {...await rayBoard()} />
-      </DashPanel>
-    )
-  },
-  async trend() {
-    return (
-      <DashPanel description="At 8 pm Bangladesh time a card is drafted from today's US trends (Google, X and Bluesky take turns). Approve it by 11 pm and it posts everywhere; skipped or unapproved days post nothing. Fridays are skipped.">
-        <TrendBoard rows={(await readTrends()).slice(0, 14)} today={new Date().toISOString().slice(0, 10)} alerts={(await resolveTelegramKeys()).alertChats} />
-      </DashPanel>
-    )
-  },
-  async fables() {
-    return (
-      <DashPanel
-        description={`${fables.pattern}. Long fables are scheduled in YouTube Studio. When one goes live: pin its comment, paste the description, upload the .srt and add it to the playlist. Save each video's link once — the copied description only links fables that are already live, and fable Shorts use it.`}
-      >
-        <FableBoard data={fables} shorts={shortSlots(fables)} tasks={await readFableTasks()} />
-      </DashPanel>
-    )
-  },
 }
 
 export default async function AdminQuotesPage({ searchParams }) {
   await requireAdminPage()
   const params = (await searchParams) || {}
-  const section = Object.hasOwn(tabs, params.section) ? params.section : params.quote ? 'cards' : 'schedules'
+  const asked = contentAliases[params.section] || params.section
+  const section = Object.hasOwn(tabs, asked) ? asked : params.quote ? 'cards' : 'schedules'
   const active = contentParents[section] || section
   const body = await tabs[section](await readQuotes(), params)
 
   return (
     <DashPage
       title="Content"
-      description="One calendar for everything that posts, plus quotes, Ray, trends and fables."
+      description="One calendar for everything that posts — quote cards, Ray, trends and fables — plus the quote library."
       tabs={contentTabs}
       active={active}
     >

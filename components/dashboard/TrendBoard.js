@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/dashboard/toast'
@@ -22,7 +23,7 @@ async function send(body) {
   return data.trend
 }
 
-function TrendItem({ item, today }) {
+export function TrendItem({ item, today }) {
   const [row, setRow] = useState(item)
   const [busy, setBusy] = useState(false)
   /** Only send text you typed, so a stale page never overwrites a newer draft. */
@@ -98,9 +99,10 @@ function TrendItem({ item, today }) {
   )
 }
 
-export default function TrendBoard({ rows, today, alerts }) {
+/** Telegram alert people and the Draft now button; the cards themselves sit in the calendar. */
+export default function TrendBoard({ latest, today, alerts }) {
+  const router = useRouter()
   const [people, setPeople] = useState(alerts)
-  const [items, setItems] = useState(rows)
   const [drafting, setDrafting] = useState(false)
 
   async function draft() {
@@ -108,7 +110,7 @@ export default function TrendBoard({ rows, today, alerts }) {
     try {
       const row = await send({ action: 'draft' })
       if (row.skipped) throw new Error(`No draft: ${row.reason}${row.tried ? ` (${row.tried.join('; ')})` : ''}`)
-      setItems([row, ...items.filter((r) => r.date !== row.date)])
+      router.refresh()
     } catch (err) {
       toast(err.message)
     } finally {
@@ -128,36 +130,25 @@ export default function TrendBoard({ rows, today, alerts }) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <span>{people.length ? 'Telegram alerts go to:' : 'No Telegram alerts yet.'}</span>
-        {people.map((p) => (
-          <span key={p.id} className="inline-flex items-center gap-1 border border-line px-2 py-0.5 text-paper">
-            {p.name}
-            <button type="button" aria-label={`Remove ${p.name}`} onClick={() => alertsAction('unlink', p.id)} className="text-muted-foreground hover:text-paper">
-              ×
-            </button>
-          </span>
-        ))}
-        <button type="button" onClick={() => alertsAction('link')} className="underline">
-          Add someone
-        </button>
-        <span className="text-xs">(they send @BeBetterYouBot a message first)</span>
-      </div>
-      {items[0]?.date !== today || ['draft', 'skipped'].includes(items[0]?.status) ? (
+    <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+      <span>{people.length ? 'Telegram alerts go to:' : 'No Telegram alerts yet.'}</span>
+      {people.map((p) => (
+        <span key={p.id} className="inline-flex items-center gap-1 border border-line px-2 py-0.5 text-paper">
+          {p.name}
+          <button type="button" aria-label={`Remove ${p.name}`} onClick={() => alertsAction('unlink', p.id)} className="text-muted-foreground hover:text-paper">
+            ×
+          </button>
+        </span>
+      ))}
+      <button type="button" onClick={() => alertsAction('link')} className="underline">
+        Add someone
+      </button>
+      <span className="text-xs">(they send @BeBetterYouBot a message first)</span>
+      {latest?.date !== today || ['draft', 'skipped'].includes(latest?.status) ? (
         <Button size="sm" variant="outline" disabled={drafting} onClick={draft}>
-          {drafting ? 'Reading trends…' : items[0]?.date === today ? 'Redraft (new topic)' : 'Draft now'}
+          {drafting ? 'Reading trends…' : latest?.date === today ? 'Redraft (new topic)' : 'Draft trend now'}
         </Button>
       ) : null}
-      {items.length ? (
-        <ul className="space-y-3">
-          {items.map((row) => (
-            <TrendItem key={`${row.date}-${row.src}`} item={row} today={today} />
-          ))}
-        </ul>
-      ) : (
-        <p className="text-sm text-muted-foreground">No trend cards yet. The first is drafted at 8 pm (not on Fridays).</p>
-      )}
     </div>
   )
 }

@@ -12,7 +12,7 @@ const day = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday: 'sho
 const words = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0)
 
 /** One Ray video: edit the hook and script, approve, then follow it to posted. */
-function RayItem({ item }) {
+export function RayItem({ item }) {
   const [row, setRow] = useState(item)
   const [busy, setBusy] = useState(false)
   const locked = ['generating', 'ready', 'posted'].includes(row.status)
@@ -93,24 +93,5 @@ function RayItem({ item }) {
       </div>
       {row.error ? <p className="text-xs text-red-400">{row.error}</p> : null}
     </li>
-  )
-}
-
-export default function RayBoard({ items, spend, cap, cost }) {
-  return (
-    <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        Last 7 days: ${spend.toFixed(2)} of ${cap} · about ${cost.toFixed(2)} a video
-      </p>
-      {items.length ? (
-        <ul className="space-y-3">
-          {items.map((item) => (
-            <RayItem key={item.slug} item={item} />
-          ))}
-        </ul>
-      ) : (
-        <p className="text-sm text-muted-foreground">No cards on a Ray day (Mon, Wed, Sat) in the next two weeks.</p>
-      )}
-    </div>
   )
 }

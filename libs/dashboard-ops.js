@@ -154,9 +154,10 @@ export function formatScheduleWhen(iso) {
 }
 
 /** Deep-link into Manage quotes (cards + optional retry networks). */
-export function manageQuotesHref({ quote, retry, section, date, tag, hide } = {}) {
+export function manageQuotesHref({ quote, retry, section, date, tag, hide, past } = {}) {
   const q = new URLSearchParams()
   if (hide?.length) q.set('hide', hide.join(','))
+  if (past) q.set('past', '1')
   if (date) q.set('date', date)
   if (tag) q.set('tag', tag)
   if (quote) q.set('quote', quote)

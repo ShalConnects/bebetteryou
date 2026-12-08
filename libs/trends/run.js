@@ -91,7 +91,7 @@ export async function draftTrend(now = new Date(), { force = false } = {}) {
 function alertDraft(row, image) {
   return alertTelegram({
     imageBuffer: image,
-    caption: `Trend draft (${row.source}: ${row.topic}, ${getSiteUrl()}${trendPath(row)})\n\n"${row.text}"\n\nApprove by 11 pm: ${getSiteUrl()}/dashboard/quotes?section=trend`,
+    caption: `Trend draft (${row.source}: ${row.topic}, ${getSiteUrl()}${trendPath(row)})\n\n"${row.text}"\n\nApprove by 11 pm: ${getSiteUrl()}/dashboard/quotes?section=schedules`,
   })
 }
 

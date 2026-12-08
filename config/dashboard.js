@@ -36,9 +36,6 @@ const sections = (path, items) => items.map(([id, label]) => ({ id, label, href:
 export const contentTabs = sections('/dashboard/quotes', [
   ['schedules', 'Calendar'],
   ['cards', 'Quotes'],
-  ['ray', 'Ray videos'],
-  ['trend', 'Trend'],
-  ['fables', 'Fables'],
 ])
 
 /** Sub-tabs of Quotes, and sections opened from inside another tab → the tab they light up. */
@@ -48,6 +45,8 @@ export const quoteTabs = sections('/dashboard/quotes', [
   ['bulk', 'Bulk add'],
 ])
 export const contentParents = { new: 'cards', bulk: 'cards', week: 'schedules' }
+/** Old tabs now inside the calendar — their links still land there. */
+export const contentAliases = { ray: 'schedules', trend: 'schedules', fables: 'schedules' }
 
 export const audienceTabs = sections('/dashboard/subscribers', [
   ['list', 'Subscribers'],

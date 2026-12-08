@@ -54,10 +54,14 @@ export function fableDescription(fable, data, links = {}, now = new Date()) {
 export const shortDescription = (short, fable, link, site) =>
   `${short.title}\n\n▶ Full story: ${fable.name} — ${link}\n\n👉 ${site}\n#shorts #motivation #aesopsfables`
 
+/** Fable Shorts not uploaded yet whose slot is still ahead. */
+export const shortsToUpload = (data, tasks, now = new Date()) =>
+  shortSlots(data).filter((s) => !tasks[`short-${s.n}`]?.link && new Date(s.publishAt) > now)
+
 /** Today-page items: live fables with unticked tasks, and fable Shorts still to upload (red when one is due within 2 days). */
 export function fableAlerts(data, tasks, now = new Date()) {
-  const href = '/dashboard/quotes?section=fables'
-  const todo = shortSlots(data).filter((s) => !tasks[`short-${s.n}`]?.link && new Date(s.publishAt) > now)
+  const href = '/dashboard/quotes?section=schedules'
+  const todo = shortsToUpload(data, tasks, now)
   const soon = todo.some((s) => new Date(s.publishAt) - now < 2 * 864e5)
   return [
     ...data.fables
