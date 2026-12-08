@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation'
 import { Sheet } from '@/components/ui/sheet'
 import { cn } from '@/libs/cn'
 
-/** A row that opens `children` (any editor) in the side panel; closing refreshes the page's data. */
-export default function OpenInPanel({ title, summary, className, children }) {
-  const [open, setOpen] = useState(false)
+/** A row or button that opens `children` (any editor) in the side panel; closing refreshes the page's data. */
+export default function OpenInPanel({ title, summary, className, defaultOpen = false, children }) {
+  const [open, setOpen] = useState(defaultOpen)
   const router = useRouter()
   return (
     <>

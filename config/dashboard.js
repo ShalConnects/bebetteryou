@@ -33,20 +33,8 @@ export function navForPath(pathname) {
 /** In-page tabs. Same-page tabs share one `?section=` param, so old deep links keep working. */
 const sections = (path, items) => items.map(([id, label]) => ({ id, label, href: `${path}?section=${id}` }))
 
-export const contentTabs = sections('/dashboard/quotes', [
-  ['schedules', 'Calendar'],
-  ['cards', 'Quotes'],
-])
-
-/** Sub-tabs of Quotes, and sections opened from inside another tab → the tab they light up. */
-export const quoteTabs = sections('/dashboard/quotes', [
-  ['cards', 'Cards'],
-  ['new', 'New quote'],
-  ['bulk', 'Bulk add'],
-])
-export const contentParents = { new: 'cards', bulk: 'cards', week: 'schedules' }
-/** Old tabs now inside the calendar — their links still land there. */
-export const contentAliases = { ray: 'schedules', trend: 'schedules', fables: 'schedules' }
+/** Content is one calendar page; these old ?section= links open the matching side panel instead. */
+export const contentPanels = { cards: 'all', new: 'new', bulk: 'bulk', week: 'week' }
 
 export const audienceTabs = sections('/dashboard/subscribers', [
   ['list', 'Subscribers'],

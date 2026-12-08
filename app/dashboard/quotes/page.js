@@ -12,8 +12,11 @@ import { readFableTasks } from '@/libs/fables/store'
 import BulkAdd from '@/components/dashboard/BulkAdd'
 import WeekReview from '@/components/dashboard/WeekReview'
 import QuoteForm from '@/components/site/QuoteForm'
-import { DashPage, DashPanel, PageTabs } from '@/components/dashboard/ui'
-import { contentAliases, contentParents, contentTabs, quoteTabs } from '@/config/dashboard'
+import { DashPage, DashPanel } from '@/components/dashboard/ui'
+import OpenInPanel from '@/components/dashboard/OpenInPanel'
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/libs/cn'
+import { contentPanels } from '@/config/dashboard'
 import { laneChips } from '@/libs/content-calendar'
 import { requireAdminPage } from '@/libs/dashboard-auth'
 import { scriptureThemeOptions } from '@/libs/manage-scripture'
@@ -29,7 +32,6 @@ import { postDaysLabel } from '@/config/social'
 
 export const metadata = { title: 'Content' }
 
-/** Each tab fetches only what it renders. */
 /** Tag catalog, tagged examples and existing texts: what tag suggestions and duplicate checks need. */
 async function laneProps(quotes) {
   const withText = quotes.filter((q) => q.text)
@@ -40,124 +42,115 @@ async function laneProps(quotes) {
   }
 }
 
-const tabs = {
-  async schedules(quotes, params) {
-    const [schedules, ray, trends, tasks, { alertChats }, tags, themeOptions] = await Promise.all([
-      listAllSchedules({ limit: 100 }),
-      rayBoard(),
-      readTrends(),
-      readFableTasks(),
-      resolveTelegramKeys(),
-      readTags(),
-      scriptureThemeOptions(),
-    ])
-    const postsBySlug = await readPostsBySlugs(schedules.map((s) => s.slug))
-    const lanes = laneChips({ rays: ray.items, trends, fables, shorts: shortSlots(fables), tasks })
-    const trendDay = new Date().toISOString().slice(0, 10)
-    const editor = {
-      quote: (quote) => <QuoteEditor quote={quote} tagOptions={tagNames(tags)} themeOptions={themeOptions} />,
-      ray: (item) => <RayItem item={item} />,
-      trend: (item) => <TrendItem item={item} today={trendDay} />,
-      video: (fable) => <FableRow fable={fable} data={fables} tasks={tasks} />,
-    }
-    const toUpload = shortsToUpload(fables, tasks).length
-    return (
-      <>
-        <DashPanel
-          title="Calendar"
-          description={`Cards ${postDaysLabel} at 8 pm BD. Ray talks through Mon/Wed/Sat cards (approve up to 2 days ahead). Trend card drafted 8 pm, approve by 11 pm (not Fridays). ${fables.pattern}. Click anything to open it.`}
-          action={<FillSchedule />}
-        >
-          <div className="mb-4 space-y-2 text-sm text-muted-foreground">
-            <p>
-              Ray, last 7 days: ${ray.spend.toFixed(2)} of ${ray.cap} · about ${ray.cost.toFixed(2)} a video
-              {toUpload ? ` · ${toUpload} fable Shorts to upload: npm run fable-shorts -- --apply` : ''}
-            </p>
-            <TrendBoard latest={trends[0]} today={trendDay} alerts={alertChats} />
-          </div>
-          <ScheduleCalendar
-            schedules={schedules}
-            quotes={quotes}
-            postsBySlug={postsBySlug}
-            lanes={lanes}
-            editor={editor}
-            hidden={String(params.hide || '').split(',').filter(Boolean)}
-            past={params.past === '1'}
-          />
-        </DashPanel>
-        <DashPanel title="Queue & history" description="Green posted, red failed, grey waiting — per network.">
-          <ScheduleBoard
-            initial={schedules}
-            postsBySlug={postsBySlug}
-            covers={Object.fromEntries(quotes.map((q) => [q.slug, q.src]))}
-          />
-        </DashPanel>
-      </>
-    )
-  },
-  async cards(quotes, params) {
-    const retry = String(params.retry || '').split(',').map((s) => s.trim()).filter(Boolean)
-    const [tags, themeOptions] = await Promise.all([readTags(), scriptureThemeOptions()])
-    return (
-      <QuoteManager
-        quotes={quotes}
-        tagOptions={tagNames(tags)}
-        themeOptions={themeOptions}
-        initialSlug={String(params.quote || '').trim() || null}
-        initialRetry={retry}
-        initialTag={String(params.tag || '')}
-      />
-    )
-  },
-  async new(quotes, params) {
-    const [lane, themeOptions] = await Promise.all([laneProps(quotes), scriptureThemeOptions()])
-    return (
-      <DashPanel>
-        <QuoteForm
-          {...lane}
-          nextN={nextQuoteN(quotes)}
-          tagOptions={tagNames(lane.tagCatalog)}
-          themeOptions={themeOptions}
-          postDate={params.date}
-        />
-      </DashPanel>
-    )
-  },
-  async bulk(quotes) {
-    return (
-      <DashPanel description="Paste many quotes, one per line. Review the cleaned text, author, tag and theme (or let AI detect them), then create them as drafts.">
-        <BulkAdd {...await laneProps(quotes)} themeOptions={await scriptureThemeOptions()} />
-      </DashPanel>
-    )
-  },
-  async week(quotes) {
-    const range = fridayWeekRange()
-    const { quotes: weekQuotes, mode } = await pickWeekReviewQuotes(quotes, range)
-    return (
-      <DashPanel description="Publishes itself every Friday at 8 pm Bangladesh time: Sat–Thu cards as a carousel, collage, YouTube Short, Threads thread and digest email. Use the button to preview or go early.">
-        <WeekReview quotes={weekQuotes} range={publicRange(range)} mode={mode} />
-      </DashPanel>
-    )
-  },
-}
-
+/**
+ * One page: the calendar, where every day's quote, video, Ray and trend opens in the side panel, and
+ * header buttons for New quote, Bulk add, All quotes and Week review in the same panel. Old links
+ * (?section=cards|new|bulk|week, ?quote=) open the matching panel.
+ */
 export default async function AdminQuotesPage({ searchParams }) {
   await requireAdminPage()
   const params = (await searchParams) || {}
-  const asked = contentAliases[params.section] || params.section
-  const section = Object.hasOwn(tabs, asked) ? asked : params.quote ? 'cards' : 'schedules'
-  const active = contentParents[section] || section
-  const body = await tabs[section](await readQuotes(), params)
+  const quotes = await readQuotes()
+  const [schedules, ray, trends, tasks, { alertChats }, lane, themeOptions, week] = await Promise.all([
+    listAllSchedules({ limit: 100 }),
+    rayBoard(),
+    readTrends(),
+    readFableTasks(),
+    resolveTelegramKeys(),
+    laneProps(quotes),
+    scriptureThemeOptions(),
+    pickWeekReviewQuotes(quotes, fridayWeekRange()),
+  ])
+  const postsBySlug = await readPostsBySlugs(schedules.map((s) => s.slug))
+  const lanes = laneChips({ rays: ray.items, trends, fables, shorts: shortSlots(fables), tasks })
+  const tagOptions = tagNames(lane.tagCatalog)
+  const trendDay = new Date().toISOString().slice(0, 10)
+  const editor = {
+    quote: (quote) => <QuoteEditor quote={quote} tagOptions={tagOptions} themeOptions={themeOptions} />,
+    ray: (item) => <RayItem item={item} />,
+    trend: (item) => <TrendItem item={item} today={trendDay} />,
+    video: (fable) => <FableRow fable={fable} data={fables} tasks={tasks} />,
+  }
+  const toUpload = shortsToUpload(fables, tasks).length
+  const opened = params.quote ? 'all' : contentPanels[params.section]
+  const panel = (id, label, children) => (
+    <OpenInPanel
+      key={id}
+      title={label}
+      summary={label}
+      defaultOpen={opened === id}
+      className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'w-auto')}
+    >
+      {children}
+    </OpenInPanel>
+  )
 
   return (
     <DashPage
       title="Content"
-      description="One calendar for everything that posts — quote cards, Ray, trends and fables — plus the quote library."
-      tabs={contentTabs}
-      active={active}
+      description="One calendar for everything that posts: quote cards, videos, Ray, Shorts and trends."
+      actions={[
+        panel(
+          'new',
+          'New quote',
+          <QuoteForm
+            {...lane}
+            nextN={nextQuoteN(quotes)}
+            tagOptions={tagOptions}
+            themeOptions={themeOptions}
+            postDate={params.date}
+          />
+        ),
+        panel('bulk', 'Bulk add', <BulkAdd {...lane} themeOptions={themeOptions} />),
+        panel(
+          'all',
+          'All quotes',
+          <QuoteManager
+            quotes={quotes}
+            tagOptions={tagOptions}
+            themeOptions={themeOptions}
+            initialSlug={String(params.quote || '').trim() || null}
+            initialRetry={String(params.retry || '')
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean)}
+            initialTag={String(params.tag || '')}
+          />
+        ),
+        panel('week', 'Week review', <WeekReview quotes={week.quotes} range={publicRange(fridayWeekRange())} mode={week.mode} />),
+      ]}
     >
-      {active === 'cards' ? <PageTabs tabs={quoteTabs} active={section} /> : null}
-      {body}
+      <DashPanel
+        title="Calendar"
+        description={`Cards ${postDaysLabel} at 8 pm BD. Ray talks through Mon/Wed/Sat cards (approve up to 2 days ahead). Trend card drafted 8 pm, approve by 11 pm (not Fridays). ${fables.pattern}. Click anything to open it.`}
+        action={<FillSchedule />}
+      >
+        <div className="mb-4 space-y-2 text-sm text-muted-foreground">
+          <p>
+            Ray, last 7 days: ${ray.spend.toFixed(2)} of ${ray.cap} · about ${ray.cost.toFixed(2)} a video
+            {toUpload ? ` · ${toUpload} fable Shorts to upload: npm run fable-shorts -- --apply` : ''}
+          </p>
+          <TrendBoard latest={trends[0]} today={trendDay} alerts={alertChats} />
+        </div>
+        <ScheduleCalendar
+          schedules={schedules}
+          quotes={quotes}
+          postsBySlug={postsBySlug}
+          lanes={lanes}
+          editor={editor}
+          hidden={String(params.hide || '')
+            .split(',')
+            .filter(Boolean)}
+          past={params.past === '1'}
+        />
+      </DashPanel>
+      <DashPanel title="Queue & history" description="Green posted, red failed, grey waiting — per network.">
+        <ScheduleBoard
+          initial={schedules}
+          postsBySlug={postsBySlug}
+          covers={Object.fromEntries(quotes.map((q) => [q.slug, q.src]))}
+        />
+      </DashPanel>
     </DashPage>
   )
 }

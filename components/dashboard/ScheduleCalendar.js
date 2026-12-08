@@ -11,8 +11,8 @@ const PAST_DAYS = 3
 const rowLook = 'border-t border-border pt-2 text-xs'
 
 /** The day's quote part: opens the quote's editor in the side panel, or links to New quote / Week review. */
-function Day({ quote, editor, href, children }) {
-  const look = 'flex gap-3 rounded-md text-left transition-opacity hover:opacity-80'
+function Day({ quote, editor, href, stacked, children }) {
+  const look = cn('flex gap-3 rounded-md text-left transition-opacity hover:opacity-80', stacked && 'flex-col gap-2')
   return quote && editor ? (
     <OpenInPanel title={`Edit #${quote.n}`} summary={children} className={look}>
       {editor(quote)}
@@ -40,7 +40,7 @@ export default function ScheduleCalendar({
   schedules = [],
   quotes = [],
   postsBySlug,
-  lanes = {},
+  lanes,
   editor = {},
   hidden = [],
   past = false,
@@ -59,10 +59,12 @@ export default function ScheduleCalendar({
   const toggle = (id) => href({ hide: hidden.includes(id) ? hidden.filter((h) => h !== id) : [...hidden, id] })
   const pill = 'rounded-full border border-border px-3 py-1 text-xs'
   const start = past ? now - PAST_DAYS * 864e5 : now
+  /** Without `lanes` (Today page): just the quote cards, 7 to a row. */
+  const quoteOnly = !lanes
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
+      <div className={cn('flex flex-wrap gap-2', quoteOnly && 'hidden')}>
         <Link href={href({ past: !past })} className={cn(pill, past ? 'text-foreground' : 'text-muted-foreground')}>
           ◀ Last {PAST_DAYS} days
         </Link>
@@ -81,7 +83,12 @@ export default function ScheduleCalendar({
           </Link>
         ))}
       </div>
-      <ol className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <ol
+        className={cn(
+          'grid gap-3',
+          quoteOnly ? 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-7' : 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3'
+        )}
+      >
         {adminDays(days + (past ? PAST_DAYS : 0), start).map(({ key, label }) => {
           const rows = byDay[key] || []
           const [first] = rows
@@ -104,11 +111,12 @@ export default function ScheduleCalendar({
               <Day
                 quote={quote}
                 editor={editor.quote}
+                stacked={quoteOnly}
                 href={manageQuotesHref(
                   first ? { quote: first.slug, section: 'cards' } : review ? { section: 'week' } : { section: 'new', date: key }
                 )}
               >
-                <span className="aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-md bg-muted">
+                <span className={cn('aspect-[4/5] shrink-0 overflow-hidden rounded-md bg-muted', quoteOnly ? 'w-full' : 'w-20')}>
                   {quote?.src ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={quote.src} alt={`#${quote.n}`} loading="lazy" className="size-full object-cover" />
@@ -124,7 +132,7 @@ export default function ScheduleCalendar({
                   <Badge variant={variant}>{text}</Badge>
                 </span>
               </Day>
-              {LANES.filter(([lane]) => !hidden.includes(lane)).map(([lane]) => {
+              {LANES.filter(([lane]) => !quoteOnly && !hidden.includes(lane)).map(([lane]) => {
                 const chips = (lanes[key] || []).filter((c) => c.lane === lane)
                 return chips.length ? (
                   chips.map((c) => {
