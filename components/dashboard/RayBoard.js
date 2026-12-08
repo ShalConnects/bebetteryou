@@ -7,8 +7,7 @@ import { toast } from '@/components/dashboard/toast'
 import { ray } from '@/config/ray'
 
 const field = 'w-full border border-line bg-ink px-3 py-2 text-sm text-paper outline-none focus:border-paper/40'
-const tone = { draft: 'muted', approved: 'default', generating: 'warn', ready: 'default', posted: 'default', failed: 'danger' }
-const label = { draft: 'Needs approval', approved: 'Approved', generating: 'Generating', ready: 'Ready', posted: 'Posted', failed: 'Failed' }
+import { rayBadges } from '@/libs/dashboard-ops'
 const day = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
 const words = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0)
 
@@ -45,7 +44,7 @@ function RayItem({ item }) {
         <p className="text-sm text-paper">
           {day(row.postAt)} · #{row.n} <span className="text-muted-foreground">{row.text}</span>
         </p>
-        <Badge variant={tone[row.status]}>{label[row.status]}</Badge>
+        <Badge variant={rayBadges[row.status][0]}>{rayBadges[row.status][1]}</Badge>
       </div>
       <input
         value={row.hook}

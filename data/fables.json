@@ -1,4 +1,5 @@
 {
+  "pattern": "Long fables Tue 9 pm, Thu 2 am, Sun 9 pm BD (Tue 10 am, Wed 3 pm, Sun 10 am ET) · Shorts Wed, Fri, Mon 5 am BD (Tue, Thu, Sun 6 pm ET)",
   "site": "https://bebetteryou.online",
   "shortsFrom": "2026-12-08T00:00:00Z",
   "shortsDir": "fables/Shorts",
@@ -12,7 +13,7 @@
       "comment": "Be honest 👇 Where in your life are you the hare right now — taking a nap because you think you've got time? 🐢🐇"
     },
     {
-      "n": 2, "emoji": "🐦", "name": "The Crow and the Pitcher", "liveAt": "2026-12-09T20:00:00Z",
+      "n": 2, "emoji": "🐦", "name": "The Crow and the Pitcher", "liveAt": "2026-12-08T15:00:00Z",
       "title": "She Didn't Quit (And That's Why She Lived) 🐦 | The Crow and the Pitcher – Fable for Adults",
       "body": "Most people don't quit at the start. They quit in the middle — when they've done the work and nothing seems to change.\n\nIn this motivational retelling of Aesop's fable The Crow and the Pitcher, a thirsty crow finds water she can't reach. Instead of giving up, she drops in pebbles, one at a time, even when it looks like nothing is happening. A lesson about patience, consistency and small daily habits — for your health, your savings, your business and any new skill.",
       "chapters": ["0:00 The crow had more patience", "0:12 The hottest summer", "0:34 The pitcher", "1:22 The pebbles", "2:05 The water rises", "2:25 The part that matters for you", "3:06 3 lessons from the crow", "3:42 Drop one pebble today"],
@@ -20,7 +21,7 @@
       "comment": "What's your pebble this week? One small thing you'll repeat every day 👇"
     },
     {
-      "n": 3, "emoji": "🐜", "name": "The Ant and the Grasshopper", "liveAt": "2026-12-13T15:00:00Z",
+      "n": 3, "emoji": "🐜", "name": "The Ant and the Grasshopper", "liveAt": "2026-12-09T20:00:00Z",
       "title": "The Ant Opened the Door… But Said This 🐜 | The Ant and the Grasshopper – Fable for Adults",
       "body": "The grasshopper had the best summer of his life — and the worst winter.\n\nIn this motivational retelling of Aesop's fable The Ant and the Grasshopper, a hard-working ant saves food all summer while a grasshopper sings and laughs at her. When winter comes, the story ends differently from the one you remember. A lesson about preparing when life is easy — for your money, your health, your career and your future.",
       "chapters": ["0:00 Best summer, worst winter", "0:12 A long golden summer", "0:41 The grasshopper laughs", "1:19 Winter comes", "1:38 The ant's door", "1:57 A different ending", "2:20 The part that matters for you", "3:02 3 lessons from the ant", "3:22 Your seed", "3:40 You'll be ready"],
@@ -28,7 +29,7 @@
       "comment": "What's one seed you'll start carrying this week? 💰🏃📚 👇"
     },
     {
-      "n": 4, "emoji": "🪿", "name": "The Golden Goose", "liveAt": "2026-12-16T20:00:00Z",
+      "n": 4, "emoji": "🪿", "name": "The Golden Goose", "liveAt": "2026-12-13T15:00:00Z",
       "title": "He Killed His Golden Goose Because He Couldn't Wait 🪿 | The Golden Goose – Fable for Adults",
       "body": "He had a golden goose — and he killed it, because he couldn't wait.\n\nIn this motivational retelling of Aesop's fable The Goose That Laid the Golden Eggs, a poor farmer gets one golden egg every day, until one a day starts to feel too slow. A lesson about patience, shortcuts and protecting the things that make you rich: your health, your skills, your business and your relationships.",
       "chapters": ["0:00 He couldn't wait", "0:12 The poor farmer", "0:17 A golden egg", "0:46 One a day felt too slow", "0:59 So he did", "1:18 The part that matters for you", "1:50 3 lessons from the goose", "2:09 Feed your goose"],
@@ -36,7 +37,7 @@
       "comment": "What's YOUR golden goose — and are you feeding it or squeezing it? 🪿👇"
     },
     {
-      "n": 5, "emoji": "🦁", "name": "The Lion and the Mouse", "liveAt": "2026-12-20T15:00:00Z",
+      "n": 5, "emoji": "🦁", "name": "The Lion and the Mouse", "liveAt": "2026-12-15T15:00:00Z",
       "title": "The Lion Laughed at the Mouse… Then She Saved His Life 🦁🐭 | Fable for Adults",
       "body": "The strongest animal in the jungle was saved by the smallest one.\n\nIn this motivational retelling of Aesop's fable The Lion and the Mouse, a mighty lion laughs at a tiny mouse — until he's trapped in a hunter's net and only she can set him free. A lesson about small habits, small clients, small kindnesses and the people we overlook.",
       "chapters": ["0:00 Saved by the smallest", "0:10 The sleeping lion", "0:28 \"One day, I might help you\"", "0:47 The net", "1:03 A small voice", "1:22 The part that matters for you", "1:59 3 lessons from the mouse", "2:16 Respect the small"],
@@ -44,7 +45,7 @@
       "comment": "Who's a \"mouse\" that helped you when you least expected it? 🐭🦁👇"
     },
     {
-      "n": 6, "emoji": "🦊", "name": "The Fox and the Grapes", "liveAt": "2026-12-23T20:00:00Z",
+      "n": 6, "emoji": "🦊", "name": "The Fox and the Grapes", "liveAt": "2026-12-16T20:00:00Z",
       "title": "He Couldn't Reach the Grapes… So He Told Himself a Lie 🦊🍇 | Fable for Adults",
       "body": "The fox couldn't reach the grapes — so he told himself they were sour. A short motivational retelling of Aesop's fable about the excuses we make when we fail, and how to stop.",
       "chapters": ["0:00 The lie", "0:11 A hungry fox", "0:29 The jumps", "0:54 \"They're probably sour\"", "1:11 The part that matters for you", "1:24 The excuses we all make", "1:42 3 lessons from the fox", "2:07 The grapes are still waiting"],
@@ -52,7 +53,7 @@
       "comment": "What's a \"sour grapes\" excuse you've caught yourself saying? 🦊🍇👇"
     },
     {
-      "n": 7, "emoji": "🐺", "name": "The Boy Who Cried Wolf", "liveAt": "2026-12-27T15:00:00Z",
+      "n": 7, "emoji": "🐺", "name": "The Boy Who Cried Wolf", "liveAt": "2026-12-20T15:00:00Z",
       "title": "He Told the Truth… and Nobody Came 🐺 | The Boy Who Cried Wolf – Fable for Adults",
       "body": "He told the truth — and nobody came. A motivational retelling of Aesop's fable about trust: how small lies drain it, and how to become someone whose word means something.",
       "chapters": ["0:00 Nobody came", "0:10 The bored shepherd", "0:21 \"Wolf! Wolf!\"", "0:47 He did it again", "0:59 A real wolf", "1:14 Nobody believed him", "1:30 The part that matters for you", "1:43 Small lies", "2:02 3 lessons about trust", "2:20 Make your word mean something"],
@@ -60,7 +61,7 @@
       "comment": "What's one small promise you'll keep this week? 🐺👇"
     },
     {
-      "n": 8, "emoji": "☀️", "name": "The North Wind and the Sun", "liveAt": "2026-12-30T20:00:00Z",
+      "n": 8, "emoji": "☀️", "name": "The North Wind and the Sun", "liveAt": "2026-12-22T15:00:00Z",
       "title": "The Strongest One Lost to the Gentlest ☀️🌬️ | The North Wind and the Sun – Fable for Adults",
       "body": "The Wind used force. The Sun used warmth. Only one got the coat off. A motivational retelling of Aesop's fable about persuasion, leadership and why kindness beats pressure.",
       "chapters": ["0:00 Strongest vs gentlest", "0:10 The argument", "0:24 The traveller", "0:36 The Wind blows", "1:04 The Sun's turn", "1:34 The part that matters for you", "2:09 3 lessons from the Sun", "2:30 Be the Sun"],
@@ -68,7 +69,7 @@
       "comment": "Who's someone who changed your mind with kindness, not force? ☀️👇"
     },
     {
-      "n": 9, "emoji": "⛏️", "name": "The Farmer and His Sons", "liveAt": "2027-01-03T15:00:00Z",
+      "n": 9, "emoji": "⛏️", "name": "The Farmer and His Sons", "liveAt": "2026-12-23T20:00:00Z",
       "title": "They Dug for Treasure… and Found Something Better ⛏️🍇 | The Farmer and His Sons – Fable for Adults",
       "body": "An old farmer told his lazy sons there was treasure in the vineyard. They dug for weeks — and found something better than gold. A motivational retelling of Aesop's fable about hard work, discipline and results that come in seasons.",
       "chapters": ["0:00 The real treasure", "0:10 The old farmer", "0:24 The secret", "0:46 They dig", "1:11 Nothing", "1:23 Autumn", "1:49 The part that matters for you", "2:15 3 lessons from the farmer"],

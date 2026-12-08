@@ -4,15 +4,10 @@ import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/dashboard/toast'
-import { fableDescription, isLive } from '@/libs/fables/plan'
+import { FABLE_TASKS, fableDescription, fableStatus, isLive } from '@/libs/fables/plan'
 
 const field = 'w-full border border-line bg-ink px-3 py-2 text-sm text-paper outline-none focus:border-paper/40'
-const TASKS = [
-  ['comment', 'Pin comment'],
-  ['description', 'Update description'],
-  ['srt', 'Upload .srt'],
-  ['playlist', 'Add to playlist'],
-]
+const LABELS = { comment: 'Pin comment', description: 'Update description', srt: 'Upload .srt', playlist: 'Add to playlist' }
 const when = (iso, timeZone) =>
   new Date(iso).toLocaleString('en-US', { timeZone, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 const both = (iso) => `${when(iso, 'America/New_York')} ET · ${when(iso, 'Asia/Dhaka')} BD`
@@ -34,19 +29,19 @@ function FableRow({ fable, data, tasks, setTask }) {
   const task = tasks[key] || { link: '', done: {} }
   const [link, setLink] = useState(task.link)
   const live = isLive(fable.liveAt)
-  const left = TASKS.filter(([id]) => !task.done[id]).length
+  const [variant, label] = fableStatus(fable, task)
   const links = Object.fromEntries(data.fables.map((f) => [f.n, tasks[`fable-${f.n}`]?.link]))
 
   const update = (patch, msg) =>
     save(key, patch).then((t) => (setTask(key, t), msg && toast(msg)), (e) => toast(e.message))
 
   return (
-    <li className="space-y-3 border border-line p-4">
+    <li id={key} className="scroll-mt-4 space-y-3 border border-line p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-paper">
           #{fable.n} {fable.emoji} {fable.name} <span className="text-muted-foreground">· {both(fable.liveAt)}</span>
         </p>
-        <Badge variant={!live ? 'muted' : left ? 'warn' : 'default'}>{!live ? 'Scheduled' : left ? `Live · ${left} to do` : 'Done'}</Badge>
+        <Badge variant={variant}>{label}</Badge>
       </div>
       <div className="flex gap-2">
         <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="YouTube link (paste once)" className={field} />
@@ -60,10 +55,10 @@ function FableRow({ fable, data, tasks, setTask }) {
         <Button size="sm" variant="outline" onClick={() => copy(fable.comment, 'Comment')}>Copy comment</Button>
       </div>
       <div className="flex flex-wrap gap-4">
-        {TASKS.map(([id, label]) => (
+        {FABLE_TASKS.map((id) => (
           <label key={id} className={`flex items-center gap-2 text-sm ${live ? 'text-paper' : 'text-muted-foreground'}`}>
             <input type="checkbox" checked={Boolean(task.done[id])} onChange={(e) => update({ done: { [id]: e.target.checked } })} />
-            {label}
+            {LABELS[id]}
           </label>
         ))}
       </div>
@@ -76,7 +71,7 @@ export default function FableBoard({ data, shorts, tasks: initial }) {
   const [tasks, setTasks] = useState(initial)
   const setTask = (key, t) => setTasks((all) => ({ ...all, [key]: t }))
   const name = Object.fromEntries(data.fables.map((f) => [f.n, f.name]))
-  const due = data.fables.filter((f) => isLive(f.liveAt) && TASKS.some(([id]) => !tasks[`fable-${f.n}`]?.done?.[id]))
+  const due = data.fables.filter((f) => fableStatus(f, tasks[`fable-${f.n}`])[0] === 'warn')
 
   return (
     <div className="space-y-6">

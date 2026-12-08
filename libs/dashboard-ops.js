@@ -73,6 +73,23 @@ export function adminDays(count, now = Date.now()) {
   })
 }
 
+/** Badge [variant, label] per Ray video / trend card status — shared by their boards and the calendar. */
+export const rayBadges = {
+  draft: ['muted', 'Needs approval'],
+  approved: ['default', 'Approved'],
+  generating: ['warn', 'Generating'],
+  ready: ['default', 'Ready'],
+  posted: ['default', 'Posted'],
+  failed: ['danger', 'Failed'],
+}
+export const trendBadges = {
+  draft: ['warn', 'Needs approval'],
+  approved: ['default', 'Approved — posts 11 pm'],
+  posted: ['default', 'Posted'],
+  skipped: ['muted', 'Skipped'],
+  expired: ['muted', 'Expired'],
+}
+
 /** Badge [variant, label] per slot status — shared by the calendar and the queue. */
 export const slotBadges = {
   scheduled: ['default', 'Scheduled'],
@@ -137,8 +154,9 @@ export function formatScheduleWhen(iso) {
 }
 
 /** Deep-link into Manage quotes (cards + optional retry networks). */
-export function manageQuotesHref({ quote, retry, section, date, tag } = {}) {
+export function manageQuotesHref({ quote, retry, section, date, tag, hide } = {}) {
   const q = new URLSearchParams()
+  if (hide?.length) q.set('hide', hide.join(','))
   if (date) q.set('date', date)
   if (tag) q.set('tag', tag)
   if (quote) q.set('quote', quote)

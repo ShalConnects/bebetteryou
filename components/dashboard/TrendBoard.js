@@ -7,8 +7,7 @@ import { toast } from '@/components/dashboard/toast'
 import SocialFix from './SocialFix'
 
 const field = 'w-full border border-line bg-ink px-3 py-2 text-sm text-paper outline-none focus:border-paper/40'
-const tone = { draft: 'warn', approved: 'default', posted: 'default', skipped: 'muted', expired: 'muted' }
-const label = { draft: 'Needs approval', approved: 'Approved — posts 11 pm', posted: 'Posted', skipped: 'Skipped', expired: 'Expired' }
+import { trendBadges } from '@/libs/dashboard-ops'
 const day = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
 
 /** POST a trend action; returns the API's `trend` result or toasts the error. */
@@ -67,7 +66,7 @@ function TrendItem({ item, today }) {
           <p className="text-sm text-paper">
             {day(row.date)} · trending on {row.source}: <span className="text-muted-foreground">{row.topic}</span> · #{row.hashtag}
           </p>
-          <Badge variant={tone[status]}>{label[status]}</Badge>
+          <Badge variant={trendBadges[status][0]}>{trendBadges[status][1]}</Badge>
         </div>
         <textarea rows={3} value={row.text} disabled={!open} onChange={(e) => {
             setRow({ ...row, text: e.target.value })

@@ -11,8 +11,9 @@ import { readFableTasks } from '@/libs/fables/store'
 import BulkAdd from '@/components/dashboard/BulkAdd'
 import WeekReview from '@/components/dashboard/WeekReview'
 import QuoteForm from '@/components/site/QuoteForm'
-import { DashPage, DashPanel } from '@/components/dashboard/ui'
-import { contentTabs, pickTab } from '@/config/dashboard'
+import { DashPage, DashPanel, PageTabs } from '@/components/dashboard/ui'
+import { contentParents, contentTabs, quoteTabs } from '@/config/dashboard'
+import { laneChips } from '@/libs/content-calendar'
 import { requireAdminPage } from '@/libs/dashboard-auth'
 import { scriptureThemeOptions } from '@/libs/manage-scripture'
 import { readPostsBySlugs } from '@/libs/social/post-store'
@@ -39,17 +40,29 @@ async function laneProps(quotes) {
 }
 
 const tabs = {
-  async schedules(quotes) {
-    const schedules = await listAllSchedules({ limit: 100 })
+  async schedules(quotes, params) {
+    const [schedules, { items: rays }, trends, tasks] = await Promise.all([
+      listAllSchedules({ limit: 100 }),
+      rayBoard(),
+      readTrends(),
+      readFableTasks(),
+    ])
     const postsBySlug = await readPostsBySlugs(schedules.map((s) => s.slug))
+    const lanes = laneChips({ rays, trends, fables, shorts: shortSlots(fables), tasks })
     return (
       <>
         <DashPanel
-          title="Next 14 days"
-          description={`Cards go out ${postDaysLabel} at 8 pm Bangladesh time (14:00 UTC cron).`}
+          title="Next 3 weeks"
+          description={`Cards go out ${postDaysLabel} at 8 pm Bangladesh time (14:00 UTC cron). ${fables.pattern}.`}
           action={<FillSchedule />}
         >
-          <ScheduleCalendar schedules={schedules} quotes={quotes} postsBySlug={postsBySlug} />
+          <ScheduleCalendar
+            schedules={schedules}
+            quotes={quotes}
+            postsBySlug={postsBySlug}
+            lanes={lanes}
+            hidden={String(params.hide || '').split(',').filter(Boolean)}
+          />
         </DashPanel>
         <DashPanel title="Queue & history" description="Green posted, red failed, grey waiting — per network.">
           <ScheduleBoard
@@ -121,7 +134,9 @@ const tabs = {
   },
   async fables() {
     return (
-      <DashPanel description="Long fables are scheduled in YouTube Studio. When one goes live: pin its comment, paste the description, upload the .srt and add it to the playlist. Save each video's link once — the copied description only links fables that are already live, and fable Shorts use it.">
+      <DashPanel
+        description={`${fables.pattern}. Long fables are scheduled in YouTube Studio. When one goes live: pin its comment, paste the description, upload the .srt and add it to the playlist. Save each video's link once — the copied description only links fables that are already live, and fable Shorts use it.`}
+      >
         <FableBoard data={fables} shorts={shortSlots(fables)} tasks={await readFableTasks()} />
       </DashPanel>
     )
@@ -131,11 +146,18 @@ const tabs = {
 export default async function AdminQuotesPage({ searchParams }) {
   await requireAdminPage()
   const params = (await searchParams) || {}
-  const active = pickTab(contentTabs, params.section, params.quote ? 'cards' : 'schedules')
-  const body = await tabs[active](await readQuotes(), params)
+  const section = Object.hasOwn(tabs, params.section) ? params.section : params.quote ? 'cards' : 'schedules'
+  const active = contentParents[section] || section
+  const body = await tabs[section](await readQuotes(), params)
 
   return (
-    <DashPage title="Content" description="Cards, the posting calendar and the weekly recap." tabs={contentTabs} active={active}>
+    <DashPage
+      title="Content"
+      description="One calendar for everything that posts, plus quotes, Ray, trends and fables."
+      tabs={contentTabs}
+      active={active}
+    >
+      {active === 'cards' ? <PageTabs tabs={quoteTabs} active={section} /> : null}
       {body}
     </DashPage>
   )

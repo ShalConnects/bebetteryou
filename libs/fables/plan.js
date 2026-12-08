@@ -10,6 +10,13 @@ const SHORT_GAP_MS = 12 * 3_600_000
 
 export const isLive = (iso, now = new Date()) => new Date(iso) <= now
 
+/** Go-live checklist ids, and a fable's badge [variant, label] from them. */
+export const FABLE_TASKS = ['comment', 'description', 'srt', 'playlist']
+export function fableStatus(fable, task, now = new Date()) {
+  const left = FABLE_TASKS.filter((k) => !task?.done?.[k]).length
+  return !isLive(fable.liveAt, now) ? ['muted', 'Scheduled'] : left ? ['warn', `Live · ${left} to do`] : ['default', 'Done']
+}
+
 /** Each Short gets the first free slot after its parent fable is live. */
 export function shortSlots(data) {
   const parentAt = Object.fromEntries(data.fables.map((f) => [f.n, new Date(f.liveAt).getTime()]))
@@ -54,7 +61,7 @@ export function fableAlerts(data, tasks, now = new Date()) {
   const soon = todo.some((s) => new Date(s.publishAt) - now < 2 * 864e5)
   return [
     ...data.fables
-      .filter((f) => isLive(f.liveAt, now) && ['comment', 'description', 'srt', 'playlist'].some((k) => !tasks[`fable-${f.n}`]?.done?.[k]))
+      .filter((f) => fableStatus(f, tasks[`fable-${f.n}`], now)[0] === 'warn')
       .map((f) => ({ variant: 'warn', label: 'Fables', text: `#${f.n} ${f.name} is live: pin comment, description, .srt, playlist`, href })),
     ...(todo.length
       ? [{ variant: soon ? 'danger' : 'warn', label: 'Shorts', text: `${todo.length} fable Shorts still to upload: run npm run fable-shorts -- --apply (4 a day)`, href }]
