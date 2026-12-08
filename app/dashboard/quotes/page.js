@@ -54,7 +54,7 @@ const tabs = {
     const editor = {
       ray: (item) => <RayItem item={item} />,
       trend: (item) => <TrendItem item={item} today={trendDay} />,
-      fables: (fable) => <FableRow fable={fable} data={fables} tasks={tasks} />,
+      video: (fable) => <FableRow fable={fable} data={fables} tasks={tasks} />,
     }
     const toUpload = shortsToUpload(fables, tasks).length
     return (

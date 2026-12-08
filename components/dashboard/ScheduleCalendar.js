@@ -1,17 +1,23 @@
 import Link from 'next/link'
+import { Clapperboard, Quote, Smartphone, TrendingUp, Video } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { adminDay, adminDays, manageQuotesHref, slotBadges, slotDay, slotStatus } from '@/libs/dashboard-ops'
 import { cn } from '@/libs/cn'
-import { LANES } from '@/libs/content-calendar'
+import { LANES, emptyText } from '@/libs/content-calendar'
 import { weekReviewWeekday } from '@/config/social'
 
 const PAST_DAYS = 3
+const ICONS = { quote: Quote, video: Clapperboard, ray: Video, short: Smartphone, trend: TrendingUp }
+const icon = (lane) => {
+  const Icon = ICONS[lane]
+  return <Icon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+}
 
 /**
  * One post slot per day (20:00 Bangladesh). Overdue rows sit on the next run day, since that's
  * when they'll actually go out; an empty day links to New quote with that date picked, and an
- * empty Friday is the automatic week review. Under each card: that day's Ray, trend and fable chips
- * (`lanes`, from laneChips), each opening its `editor[lane]` in place. Lane toggles and the past-days
+ * empty Friday is the automatic week review. Under each card, always in the same order: Video, Ray,
+ * Short and Trend rows (`lanes`, from laneChips), each opening its `editor[lane]` in place; an empty row says why. Lane toggles and the past-days
  * switch are links, so the page stays server-rendered.
  */
 export default function ScheduleCalendar({ schedules = [], quotes = [], postsBySlug, lanes = {}, editor = {}, hidden = [], past = false, days = 12 }) {
@@ -36,7 +42,12 @@ export default function ScheduleCalendar({ schedules = [], quotes = [], postsByS
           ◀ Last {PAST_DAYS} days
         </Link>
         {LANES.map(([id, label]) => (
-          <Link key={id} href={toggle(id)} className={cn(pill, hidden.includes(id) ? 'text-muted-foreground line-through' : 'text-foreground')}>
+          <Link
+            key={id}
+            href={toggle(id)}
+            className={cn(pill, 'inline-flex items-center gap-1', hidden.includes(id) ? 'text-muted-foreground line-through' : 'text-foreground')}
+          >
+            {icon(id)}
             {label}
           </Link>
         ))}
@@ -74,7 +85,8 @@ export default function ScheduleCalendar({ schedules = [], quotes = [], postsByS
                   ) : null}
                 </span>
                 <span className="flex min-w-0 flex-col items-start gap-1">
-                  <span className="text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                    {icon('quote')}
                     {label}
                     {rows.length > 1 ? ` · +${rows.length - 1}` : ''}
                   </span>
@@ -82,17 +94,26 @@ export default function ScheduleCalendar({ schedules = [], quotes = [], postsByS
                   <Badge variant={variant}>{text}</Badge>
                 </span>
               </Link>
-              {(lanes[key] || [])
-                .filter((c) => !hidden.includes(c.lane))
-                .map((c) => (
-                  <details key={c.text} open={c.open} className="group border-t border-border pt-2 text-xs">
-                    <summary className={cn('flex flex-wrap items-center gap-2', c.item ? 'cursor-pointer' : 'list-none')}>
-                      <span className="min-w-0 truncate text-foreground">{c.text}</span>
-                      {c.badge ? <Badge variant={c.badge[0]}>{c.badge[1]}</Badge> : null}
-                    </summary>
-                    {c.item && editor[c.lane] ? <ul className="mt-2">{editor[c.lane](c.item)}</ul> : null}
-                  </details>
-                ))}
+              {LANES.filter(([lane]) => !hidden.includes(lane)).map(([lane]) => {
+                const chips = (lanes[key] || []).filter((c) => c.lane === lane)
+                return chips.length ? (
+                  chips.map((c) => (
+                    <details key={c.text} open={c.open} className="border-t border-border pt-2 text-xs">
+                      <summary className={cn('flex flex-wrap items-center gap-2', c.item ? 'cursor-pointer' : 'list-none')}>
+                        {icon(lane)}
+                        <span className="min-w-0 truncate text-foreground">{c.text}</span>
+                        {c.badge ? <Badge variant={c.badge[0]}>{c.badge[1]}</Badge> : null}
+                      </summary>
+                      {c.item && editor[c.lane] ? <ul className="mt-2">{editor[c.lane](c.item)}</ul> : null}
+                    </details>
+                  ))
+                ) : (
+                  <p key={lane} className="flex items-center gap-2 border-t border-border pt-2 text-xs text-muted-foreground opacity-60">
+                    {icon(lane)}
+                    {emptyText(lane, key, today)}
+                  </p>
+                )
+              })}
             </li>
           )
         })}
