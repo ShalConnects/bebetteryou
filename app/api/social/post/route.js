@@ -146,7 +146,7 @@ export async function POST(req) {
   if (body?.tiktok === true) {
     try {
       if (body.action !== 'post') return NextResponse.json({ tiktok: await tiktokScreen() })
-      return NextResponse.json({ results: await postQuote(body.slug, ['tiktok'], { caption: body.caption, options: body.options }) })
+      return NextResponse.json({ results: await postQuote(body.slug, ['tiktok'], { manual: true, caption: body.caption, options: body.options }) })
     } catch (err) {
       return NextResponse.json({ error: err.message || 'TikTok failed' }, { status: 400 })
     }

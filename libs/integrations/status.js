@@ -217,9 +217,14 @@ export async function listIntegrationStatus() {
     } else if (net.id === 'tiktok') {
       const stored = await getIntegration('tiktok')
       row.connectable = Boolean(process.env.TIKTOK_CLIENT_KEY && process.env.TIKTOK_CLIENT_SECRET)
-      row.ready = row.connectable && Boolean(stored?.refreshToken)
-      row.reconnect = row.ready
-      row.detail = row.ready ? `Posting as ${stored.extras?.name || 'your TikTok account'}` : row.connectable ? 'Use Connect TikTok while signed in to the account that should post' : 'Not configured'
+      const name = stored?.extras?.name || 'your TikTok account'
+      row.reconnect = row.connectable && Boolean(stored?.refreshToken)
+      /** Until TikTok approves the app, only manual test posts: automatic posting waits for TIKTOK_LIVE=1. */
+      row.pending = row.reconnect && !envTruthy('TIKTOK_LIVE')
+      row.ready = row.reconnect && !row.pending
+      row.detail = row.pending
+        ? `Connected as ${name} for testing. Automatic posts start once TikTok approves the app and TIKTOK_LIVE=1 is set.`
+        : row.ready ? `Posting as ${name}` : row.connectable ? 'Use Connect TikTok while signed in to the account that should post' : 'Not configured'
       row.connectHref = row.connectable ? '/api/social/tiktok/callback' : null
     } else if (net.id === 'bluesky') {
       const stored = await getIntegration('bluesky')

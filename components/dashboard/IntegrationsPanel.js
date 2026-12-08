@@ -41,7 +41,7 @@ function ServiceCard({ row, values, onChange, onSave, onClear, busy }) {
         </p>
       ) : null}
 
-      {row.id === 'tiktok' && row.ready ? <TiktokPost /> : null}
+      {row.id === 'tiktok' && row.reconnect ? <TiktokPost /> : null}
 
       {row.fields?.length ? (
         <form

@@ -138,7 +138,7 @@ export async function postQuote(slug, networkIds, extra) {
 }
 
 /** Post any card-shaped `{ slug, text, author, tags, src }` (a quote or a trend card); logs under its slug. */
-/** `extra` (manual posts): a `caption` override and per-network `options`, passed to the provider. */
+/** `extra` (manual posts): `manual` (allowed on a network still pending approval), a `caption` override and per-network `options`. */
 export async function postCard(quote, networkIds, extra = {}) {
   const { slug } = quote
 
@@ -147,15 +147,16 @@ export async function postCard(quote, networkIds, extra = {}) {
   const imageUrl = absoluteImageUrl(quote.src)
   const imageBuffer = await resolveQuoteImageBuffer(quote.src)
 
-  const targets = networkIds?.length
-    ? networkIds
-    : statusList.filter((n) => n.ready).map((n) => n.id)
+  /** A network waiting on approval (pending) is skipped quietly unless posted to by hand. */
+  const targets = (networkIds?.length ? networkIds : statusList.filter((n) => n.ready).map((n) => n.id)).filter(
+    (id) => extra.manual || !status[id]?.pending
+  )
 
   return Promise.all(
     targets.map(async (id) => {
       const meta = status[id]
       if (!meta) return { id, ok: false, error: 'Unknown network' }
-      if (!meta.ready) return { id, label: meta.label, ok: false, error: 'Not configured' }
+      if (!meta.ready && !extra.manual) return { id, label: meta.label, ok: false, error: 'Not configured' }
       const post = providers[id]
       if (!post) return { id, label: meta.label, ok: false, error: 'Not implemented' }
       try {

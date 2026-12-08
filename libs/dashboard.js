@@ -93,8 +93,10 @@ async function trendAttention(now = new Date()) {
   const since = new Date(now - 6 * 864e5).toISOString().slice(0, 10)
   const rows = (await readTrends()).filter((r) => r.date >= since && r.date <= today)
   const draft = rows.find((r) => r.date === today && r.status === 'draft' && now.getUTCHours() < trendConfig.postHourUtc)
+  /** Networks still waiting on approval (e.g. TikTok) aren't misses. */
+  const pending = new Set((await cachedReadyNetworks()).filter((n) => n.pending).map((n) => n.id))
   return {
     trendDraft: draft ? draft.topic : null,
-    trendMisses: rows.filter((r) => r.status === 'posted').flatMap((r) => (r.results || []).filter((x) => !x.ok).map((x) => `${r.topic}: ${x.id}`)),
+    trendMisses: rows.filter((r) => r.status === 'posted').flatMap((r) => (r.results || []).filter((x) => !x.ok && !pending.has(x.id)).map((x) => `${r.topic}: ${x.id}`)),
   }
 }
