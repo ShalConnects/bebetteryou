@@ -2,6 +2,7 @@ import FillSchedule from '@/components/dashboard/FillSchedule'
 import ScheduleBoard from '@/components/dashboard/ScheduleBoard'
 import ScheduleCalendar from '@/components/dashboard/ScheduleCalendar'
 import QuoteManager from '@/components/dashboard/QuoteManager'
+import QuoteEditor from '@/components/dashboard/QuoteEditor'
 import { RayItem } from '@/components/dashboard/RayBoard'
 import TrendBoard, { TrendItem } from '@/components/dashboard/TrendBoard'
 import { FableRow } from '@/components/dashboard/FableBoard'
@@ -41,17 +42,20 @@ async function laneProps(quotes) {
 
 const tabs = {
   async schedules(quotes, params) {
-    const [schedules, ray, trends, tasks, { alertChats }] = await Promise.all([
+    const [schedules, ray, trends, tasks, { alertChats }, tags, themeOptions] = await Promise.all([
       listAllSchedules({ limit: 100 }),
       rayBoard(),
       readTrends(),
       readFableTasks(),
       resolveTelegramKeys(),
+      readTags(),
+      scriptureThemeOptions(),
     ])
     const postsBySlug = await readPostsBySlugs(schedules.map((s) => s.slug))
     const lanes = laneChips({ rays: ray.items, trends, fables, shorts: shortSlots(fables), tasks })
     const trendDay = new Date().toISOString().slice(0, 10)
     const editor = {
+      quote: (quote) => <QuoteEditor quote={quote} tagOptions={tagNames(tags)} themeOptions={themeOptions} />,
       ray: (item) => <RayItem item={item} />,
       trend: (item) => <TrendItem item={item} today={trendDay} />,
       video: (fable) => <FableRow fable={fable} data={fables} tasks={tasks} />,
@@ -61,7 +65,7 @@ const tabs = {
       <>
         <DashPanel
           title="Calendar"
-          description={`Cards ${postDaysLabel} at 8 pm BD. Ray talks through Mon/Wed/Sat cards (approve up to 2 days ahead). Trend card drafted 8 pm, approve by 11 pm (not Fridays). ${fables.pattern}. Anything that needs you opens by itself.`}
+          description={`Cards ${postDaysLabel} at 8 pm BD. Ray talks through Mon/Wed/Sat cards (approve up to 2 days ahead). Trend card drafted 8 pm, approve by 11 pm (not Fridays). ${fables.pattern}. Click anything to open it.`}
           action={<FillSchedule />}
         >
           <div className="mb-4 space-y-2 text-sm text-muted-foreground">

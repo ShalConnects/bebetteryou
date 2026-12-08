@@ -3,10 +3,26 @@ import { Clapperboard, Quote, Smartphone, TrendingUp, Video } from 'lucide-react
 import { Badge } from '@/components/ui/badge'
 import { adminDay, adminDays, manageQuotesHref, slotBadges, slotDay, slotStatus } from '@/libs/dashboard-ops'
 import { cn } from '@/libs/cn'
+import OpenInPanel from '@/components/dashboard/OpenInPanel'
 import { LANES, emptyText } from '@/libs/content-calendar'
 import { weekReviewWeekday } from '@/config/social'
 
 const PAST_DAYS = 3
+const rowLook = 'border-t border-border pt-2 text-xs'
+
+/** The day's quote part: opens the quote's editor in the side panel, or links to New quote / Week review. */
+function Day({ quote, editor, href, children }) {
+  const look = 'flex gap-3 rounded-md text-left transition-opacity hover:opacity-80'
+  return quote && editor ? (
+    <OpenInPanel title={`Edit #${quote.n}`} summary={children} className={look}>
+      {editor(quote)}
+    </OpenInPanel>
+  ) : (
+    <Link href={href} className={look}>
+      {children}
+    </Link>
+  )
+}
 const ICONS = { quote: Quote, video: Clapperboard, ray: Video, short: Smartphone, trend: TrendingUp }
 const icon = (lane) => {
   const Icon = ICONS[lane]
@@ -17,10 +33,19 @@ const icon = (lane) => {
  * One post slot per day (20:00 Bangladesh). Overdue rows sit on the next run day, since that's
  * when they'll actually go out; an empty day links to New quote with that date picked, and an
  * empty Friday is the automatic week review. Under each card, always in the same order: Video, Ray,
- * Short and Trend rows (`lanes`, from laneChips), each opening its `editor[lane]` in place; an empty row says why. Lane toggles and the past-days
- * switch are links, so the page stays server-rendered.
+ * Short and Trend rows (`lanes`, from laneChips). The quote and each row open their `editor[lane]` in the
+ * side panel; an empty row says why. Lane toggles and the past-days switch are links.
  */
-export default function ScheduleCalendar({ schedules = [], quotes = [], postsBySlug, lanes = {}, editor = {}, hidden = [], past = false, days = 12 }) {
+export default function ScheduleCalendar({
+  schedules = [],
+  quotes = [],
+  postsBySlug,
+  lanes = {},
+  editor = {},
+  hidden = [],
+  past = false,
+  days = 12,
+}) {
   const now = Date.now()
   const today = adminDay(now)
   const cover = Object.fromEntries(quotes.map((q) => [q.slug, q]))
@@ -45,7 +70,11 @@ export default function ScheduleCalendar({ schedules = [], quotes = [], postsByS
           <Link
             key={id}
             href={toggle(id)}
-            className={cn(pill, 'inline-flex items-center gap-1', hidden.includes(id) ? 'text-muted-foreground line-through' : 'text-foreground')}
+            className={cn(
+              pill,
+              'inline-flex items-center gap-1',
+              hidden.includes(id) ? 'text-muted-foreground line-through' : 'text-foreground'
+            )}
           >
             {icon(id)}
             {label}
@@ -72,11 +101,12 @@ export default function ScheduleCalendar({ schedules = [], quotes = [], postsByS
                 key < today && 'opacity-70'
               )}
             >
-              <Link
+              <Day
+                quote={quote}
+                editor={editor.quote}
                 href={manageQuotesHref(
                   first ? { quote: first.slug, section: 'cards' } : review ? { section: 'week' } : { section: 'new', date: key }
                 )}
-                className="flex gap-3 rounded-md transition-opacity hover:opacity-80"
               >
                 <span className="aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-md bg-muted">
                   {quote?.src ? (
@@ -93,22 +123,33 @@ export default function ScheduleCalendar({ schedules = [], quotes = [], postsByS
                   {first ? <span className="max-w-full truncate text-xs text-foreground">{first.slug}</span> : null}
                   <Badge variant={variant}>{text}</Badge>
                 </span>
-              </Link>
+              </Day>
               {LANES.filter(([lane]) => !hidden.includes(lane)).map(([lane]) => {
                 const chips = (lanes[key] || []).filter((c) => c.lane === lane)
                 return chips.length ? (
-                  chips.map((c) => (
-                    <details key={c.text} open={c.open} className="border-t border-border pt-2 text-xs">
-                      <summary className={cn('flex flex-wrap items-center gap-2', c.item ? 'cursor-pointer' : 'list-none')}>
+                  chips.map((c) => {
+                    const row = (
+                      <span className="flex flex-wrap items-center gap-2">
                         {icon(lane)}
                         <span className="min-w-0 truncate text-foreground">{c.text}</span>
                         {c.badge ? <Badge variant={c.badge[0]}>{c.badge[1]}</Badge> : null}
-                      </summary>
-                      {c.item && editor[c.lane] ? <ul className="mt-2">{editor[c.lane](c.item)}</ul> : null}
-                    </details>
-                  ))
+                      </span>
+                    )
+                    return c.item && editor[lane] ? (
+                      <OpenInPanel key={c.text} title={c.text} summary={row} className={cn(rowLook, 'hover:opacity-80')}>
+                        <ul>{editor[lane](c.item)}</ul>
+                      </OpenInPanel>
+                    ) : (
+                      <div key={c.text} className={rowLook}>
+                        {row}
+                      </div>
+                    )
+                  })
                 ) : (
-                  <p key={lane} className="flex items-center gap-2 border-t border-border pt-2 text-xs text-muted-foreground opacity-60">
+                  <p
+                    key={lane}
+                    className="flex items-center gap-2 border-t border-border pt-2 text-xs text-muted-foreground opacity-60"
+                  >
                     {icon(lane)}
                     {emptyText(lane, key, today)}
                   </p>

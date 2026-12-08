@@ -21,12 +21,9 @@ export function emptyText(lane, day, today) {
 }
 
 /**
- * Bangladesh day → chips [{ lane, text, badge?, item?, open }]. `item` is what that lane's editor
- * needs; `open` starts it expanded when it needs you now (Ray to approve within 2 days, today's
- * trend draft, a live fable with checklist left).
+ * Bangladesh day → chips [{ lane, text, badge?, item? }]. `item` is what that lane's editor needs.
  */
 export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], tasks = {} }, now = new Date()) {
-  const today = adminDay(now)
   const fable = Object.fromEntries(fables.fables.map((f) => [f.n, f]))
   const chips = [
     ...rays.map((r) => ({
@@ -35,7 +32,6 @@ export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], t
       text: `Ray · ${r.n ? `#${r.n}` : r.slug}`,
       badge: rayBadges[r.status],
       item: r,
-      open: r.status === 'draft' && new Date(r.postAt) - now < 2 * 864e5,
     })),
     ...rows.map((t) => ({
       lane: 'trend',
@@ -43,12 +39,14 @@ export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], t
       text: t.topic,
       badge: trendBadges[t.status],
       item: t,
-      open: t.status === 'draft' && t.date >= today,
     })),
-    ...fables.fables.map((f) => {
-      const badge = fableStatus(f, tasks[`fable-${f.n}`], now)
-      return { lane: 'video', at: f.liveAt, text: `#${f.n} ${f.name}`, badge, item: f, open: badge[0] === 'warn' }
-    }),
+    ...fables.fables.map((f) => ({
+      lane: 'video',
+      at: f.liveAt,
+      text: `#${f.n} ${f.name}`,
+      badge: fableStatus(f, tasks[`fable-${f.n}`], now),
+      item: f,
+    })),
     ...shorts.map((s) => ({
       lane: 'short',
       at: s.publishAt,
