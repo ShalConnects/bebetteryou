@@ -1,7 +1,7 @@
 /** Rows the content calendar shows under each day's quote card (pure, shared by page and calendar). */
 import { ray } from '@/config/ray'
 import { trends } from '@/config/trends'
-import { adminDay, rayBadges, trendBadges } from '@/libs/dashboard-ops'
+import { adminDay, rayBadges, trendBadges, trendStatus } from '@/libs/dashboard-ops'
 import { fableStatus } from '@/libs/fables/plan'
 
 /** Fixed row order under the quote, each with its toggle label. */
@@ -37,7 +37,7 @@ export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], t
       lane: 'trend',
       day: t.date,
       text: t.topic,
-      badge: trendBadges[t.status],
+      badge: trendBadges[trendStatus(t, adminDay(now))],
       item: t,
     })),
     ...fables.fables.map((f) => ({

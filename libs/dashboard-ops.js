@@ -82,6 +82,10 @@ export const rayBadges = {
   posted: ['default', 'Posted'],
   failed: ['danger', 'Failed'],
 }
+/** A trend card's status, with a day that ended before it went out shown as expired. */
+export const trendStatus = (row, today) =>
+  row.date < today && ['draft', 'approved'].includes(row.status) ? 'expired' : row.status
+
 export const trendBadges = {
   draft: ['warn', 'Needs approval'],
   approved: ['default', 'Approved — posts 11 pm'],

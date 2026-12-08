@@ -8,7 +8,7 @@ import { toast } from '@/components/dashboard/toast'
 import SocialFix from './SocialFix'
 
 const field = 'w-full border border-line bg-ink px-3 py-2 text-sm text-paper outline-none focus:border-paper/40'
-import { trendBadges } from '@/libs/dashboard-ops'
+import { trendBadges, trendStatus } from '@/libs/dashboard-ops'
 const day = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
 
 /** POST a trend action; returns the API's `trend` result or toasts the error. */
@@ -29,8 +29,7 @@ export function TrendItem({ item, today }) {
   /** Only send text you typed, so a stale page never overwrites a newer draft. */
   const [edited, setEdited] = useState(false)
   const open = row.date === today && !['posted'].includes(row.status)
-  /** A day that ended without the card going out. */
-  const status = row.date < today && ['draft', 'approved'].includes(row.status) ? 'expired' : row.status
+  const status = trendStatus(row, today)
   const failed = (row.results || []).filter((r) => !r.ok)
 
   async function act(action) {
