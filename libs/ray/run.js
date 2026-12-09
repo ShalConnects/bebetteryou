@@ -1,4 +1,5 @@
 import { revalidatePath } from 'next/cache'
+import { askJson } from '@/libs/ai'
 import { ray, rayPrompt } from '@/config/ray'
 import { saveAsset } from '@/libs/asset-store'
 import { generationStatus, submitGeneration } from '@/libs/higgsfield'
@@ -16,12 +17,12 @@ import { postTiktok } from '@/libs/social/providers/tiktok'
 import { postYouTube } from '@/libs/social/providers/youtube'
 import { retryOnce } from '@/libs/social/retry'
 import { listAllSchedules } from '@/libs/social/schedule-store'
-import { HOUR, SENT, rayKey, raySetting, videoCost, weekSpend } from './plan'
+import { HOUR, SENT, rayBoard, rayKey, raySetting, videoCost, weekSpend } from './plan'
 import { readRays, saveRay } from './store'
 import { renderRayVideo } from './render'
 
-/** Save a script; `approve` queues it (and sends it now if its slot is close). */
-export async function saveRayScript({ slug, hook, script, approve }, now = new Date()) {
+/** Save a script; `approve` queues it (and sends it now if its slot is close), `skip` keeps this card a plain post. */
+export async function saveRayScript({ slug, hook, script, approve, skip }, now = new Date()) {
   const row = (await readRays({ slug }))[slug]
   if (SENT.includes(row?.status)) throw new Error('Already sent to Higgsfield — it can no longer be edited')
   const schedule = (await listAllSchedules()).find((s) => s.slug === slug && s.status === 'pending')
@@ -31,7 +32,7 @@ export async function saveRayScript({ slug, hook, script, approve }, now = new D
     hook: String(hook || '').trim(),
     script: String(script || '').trim(),
     postAt: new Date(schedule.runAt),
-    status: approve ? 'approved' : 'draft',
+    status: skip ? 'skipped' : approve ? 'approved' : 'draft',
     error: '',
   })
   return approve ? { ...saved, ...(await submitDue(now))[slug] } : saved
@@ -142,8 +143,36 @@ export async function repostRay(slug, now = new Date()) {
 }
 
 /** Cron: collect finished videos, post the ones due, then send the next approved scripts. */
+/** Hook and script in Ray's voice for one quote, from AI. */
+async function writeRayScript(text) {
+  const out = await askJson({
+    models: ray.models,
+    system:
+      'You write what Ray says in an 8-second talking video for a motivational quote brand. Ray is a calm, warm older man talking to a friend. Reply with JSON only.',
+    prompt: `Quote: "${text}"
+Write what Ray says about this quote: about ${ray.words} words, short plain sentences, one concrete everyday image, no clichés, don't read the quote out.
+Example: {"hook": "WHO DECIDES YOUR DAY?", "script": "Nobody hands you a good day. You build it. How you talk. How you treat people. How you show up. That's all you."}
+Reply {"hook": "3-5 word on-screen question or hook, in capitals", "script": "what Ray says"}`,
+  })
+  return out?.script ? { hook: String(out.hook || '').trim(), script: String(out.script).trim() } : null
+}
+
+/** Ray days coming up: AI drafts any empty script a day before it's due, and an untouched draft is approved once it's due. */
+async function autoRay(now) {
+  const { items } = await rayBoard(now)
+  for (const it of items.filter((i) => i.status === 'draft')) {
+    const left = new Date(it.postAt) - now
+    if (left > (ray.leadHours + ray.draftHours) * HOUR) continue
+    const draft = it.script ? it : await writeRayScript(it.text)
+    if (!draft) continue
+    const status = left < ray.leadHours * HOUR ? 'approved' : 'draft'
+    await saveRay(it.slug, { hook: draft.hook, script: draft.script, postAt: new Date(it.postAt), status })
+  }
+}
+
 export async function runRay(now = new Date()) {
   if (!process.env.HF_CREDENTIALS) return { skipped: true, reason: 'HF_CREDENTIALS missing' }
+  await autoRay(now)
   const [rows, quotes] = await Promise.all([readRays(), readQuotes()])
   await collect(rows, quotes)
   await postDue(rows, quotes, now)

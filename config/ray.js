@@ -1,3 +1,5 @@
+import { aiModels } from './ai'
+
 /** Ray Morrow — AI talking-avatar videos made with Higgsfield (Seedance 2.5 reference-to-video). */
 export const ray = {
   model: 'bytedance/seedance-2.5/reference-to-video',
@@ -17,6 +19,9 @@ export const ray = {
   weeklyCapUsd: 5,
   /** Send to Higgsfield this many hours before the post slot (one cron run ahead). */
   leadHours: 48,
+  /** AI drafts the hook and script this many hours before sending, so there's a day to edit or skip; an untouched draft is approved when it's due. */
+  draftHours: 24,
+  models: aiModels,
   voice: 'a warm, calm, slightly gravelly male voice, unhurried, with brief natural pauses',
   /** Rotated by quote so the backdrop changes from video to video. */
   settings: [

@@ -122,7 +122,7 @@ export default async function AdminQuotesPage({ searchParams }) {
     >
       <DashPanel
         title="Calendar"
-        description={`Cards ${postDaysLabel} at 8 pm BD. Ray talks through Mon/Wed/Sat cards (approve up to 2 days ahead). Trend card drafted 8 pm, approve by 11 pm (not Fridays). ${fables.pattern}. Click anything to open it.`}
+        description={`Cards ${postDaysLabel} at 8 pm BD. Ray talks through Mon/Wed/Sat cards: AI drafts his script 3 days ahead, and a draft you don't edit or skip is approved 2 days ahead. Trend card drafted 8 pm, approve by 11 pm (not Fridays). ${fables.pattern}. Click anything to open it.`}
         action={<FillSchedule />}
       >
         <div className="mb-4 space-y-2 text-sm text-muted-foreground">

@@ -81,6 +81,7 @@ export const rayBadges = {
   ready: ['default', 'Ready'],
   posted: ['default', 'Posted'],
   failed: ['danger', 'Failed'],
+  skipped: ['muted', 'Skipped'],
 }
 /** A trend card's status, with a day that ended before it went out shown as expired. */
 export const trendStatus = (row, today) =>

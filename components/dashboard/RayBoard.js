@@ -19,18 +19,18 @@ export function RayItem({ item }) {
 
   const missing = row.status === 'posted' && ray.networks.some((n) => !row.results?.some((r) => r.id === n && r.ok))
 
-  async function save(approve, repost = false) {
+  async function save(approve, repost = false, skip = false) {
     setBusy(true)
     try {
       const res = await fetch('/api/social/post', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ray: true, slug: row.slug, hook: row.hook, script: row.script, approve, repost }),
+        body: JSON.stringify({ ray: true, slug: row.slug, hook: row.hook, script: row.script, approve, repost, skip }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Save failed')
       setRow({ ...row, ...data.ray })
-      toast(repost ? 'Posted to the rest' : approve ? (data.ray.status === 'generating' ? 'Approved and sent to Higgsfield' : 'Approved') : 'Saved')
+      toast(skip ? 'Skipped — the card posts as usual' : repost ? 'Posted to the rest' : approve ? (data.ray.status === 'generating' ? 'Approved and sent to Higgsfield' : 'Approved') : 'Saved')
     } catch (err) {
       toast(err.message)
     } finally {
@@ -73,6 +73,11 @@ export function RayItem({ item }) {
             <Button size="sm" disabled={busy || !row.script.trim()} onClick={() => save(true)}>
               {busy ? 'Saving…' : 'Approve'}
             </Button>
+            {row.status !== 'skipped' ? (
+              <Button size="sm" variant="outline" disabled={busy} onClick={() => save(false, false, true)}>
+                Skip Ray
+              </Button>
+            ) : null}
           </>
         ) : null}
         {missing ? (
