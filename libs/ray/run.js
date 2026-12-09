@@ -162,7 +162,7 @@ async function autoRay(now) {
   const { items } = await rayBoard(now)
   for (const it of items.filter((i) => i.status === 'draft')) {
     const left = new Date(it.postAt) - now
-    if (left > (ray.leadHours + ray.draftHours) * HOUR) continue
+    if (left > (ray.leadHours + ray.draftHours) * HOUR || left < ray.draftHours * HOUR) continue // too late to make in time: posts as a card
     const draft = it.script ? it : await writeRayScript(it.text)
     if (!draft) continue
     const status = left < ray.leadHours * HOUR ? 'approved' : 'draft'
