@@ -5,7 +5,7 @@ import { DashError, DashPanel } from '@/components/dashboard/ui'
 import { toast } from '@/components/dashboard/toast'
 import PostCalendar from '@/components/dashboard/shal/PostCalendar'
 import { adapt, SEP } from '@/libs/shal-social/adapt'
-import { FIELDS, NETWORKS, postWhen } from '@/libs/shal-social/networks'
+import { FIELDS, NETWORKS, postWhen, runAtFor } from '@/libs/shal-social/networks'
 
 const NETS = Object.keys(NETWORKS)
 const CONNECT_URL = { linkedin: '/api/social/linkedin/callback', x: '/api/social/x/callback?for=shal', facebook: '/api/social/facebook/callback' }
@@ -118,7 +118,7 @@ export default function ShalPostBoard() {
   const submit = () =>
     run(
       'post',
-      { action: 'post', draftId, text, image, posts: Object.fromEntries(chosen.map((n) => [n, view(n)])), runAt: later ? `${date}T14:00:00Z` : null },
+      { action: 'post', draftId, text, image, posts: Object.fromEntries(chosen.map((n) => [n, view(n)])), runAt: later ? runAtFor(date) : null },
       ({ post }) => {
         toast(later ? `Scheduled for ${date}, 14:00 UTC.` : outcome(post?.results))
         reset()

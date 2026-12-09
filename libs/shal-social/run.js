@@ -4,10 +4,10 @@ import { getIntegration, markIntegrationOk, saveIntegration } from '@/libs/integ
 import { postFacebook } from '@/libs/social/providers/facebook'
 import { postLinkedIn } from '@/libs/social/providers/linkedin'
 import { postX } from '@/libs/social/providers/x'
-import { SEP } from './adapt'
+import { adapt, SEP } from './adapt'
 import { resolveXKeys } from '@/libs/integrations/credentials'
 import { hasXKeys } from '@/libs/social/oauth'
-import { FIELDS, NETWORKS } from './networks'
+import { FIELDS, NETWORKS, runAtFor } from './networks'
 
 /** Personal accounts are saved under this prefix, apart from BeBetterYou's. */
 const NS = 'shal-'
@@ -158,6 +158,21 @@ export async function createPost({ text, posts, image, runAt, draftId }) {
   })
   if (draftId) await ShalSocialPost.deleteOne({ _id: draftId, status: EDITABLE })
   return runAt ? publicPost(doc) : runPost(doc._id)
+}
+
+/**
+ * One call for scripts and Claude: the same versions the board would build (adapt), scheduled for
+ * `date` (YYYY-MM-DD) or posted now. `imageUrl` is fetched server-side (JPEG only).
+ */
+export async function quickPost({ text, date, networks = Object.keys(NETWORKS), linkInPost = false, imageUrl }) {
+  const versions = adapt(text, { linkInPost })
+  let image
+  if (imageUrl) {
+    const res = await fetch(imageUrl)
+    if (!res.ok) throw bad(`Image could not be loaded (${res.status}).`)
+    image = `data:image/jpeg;base64,${Buffer.from(await res.arrayBuffer()).toString('base64')}`
+  }
+  return createPost({ text, image, posts: Object.fromEntries(networks.map((n) => [n, versions[n]])), runAt: date ? runAtFor(date) : null })
 }
 
 const checkImage = (image) => {

@@ -32,7 +32,7 @@ jest.mock('@/models/ShalSocialPost', () => ({
   },
 }))
 
-import { createPost, retryPost } from '@/libs/shal-social/run'
+import { createPost, quickPost, retryPost } from '@/libs/shal-social/run'
 
 const posts = { linkedin: { text: 'hello', comment: 'c' }, x: { text: 'one\n---\ntwo' } }
 describe('personal posts', () => {
@@ -67,5 +67,15 @@ describe('personal posts', () => {
   it('refuses an empty post and a past date', async () => {
     await expect(createPost({ text: '  ', posts })).rejects.toThrow(/Write something/)
     await expect(createPost({ text: 'hi', posts, runAt: '2020-01-01T14:00:00Z' })).rejects.toThrow(/future/)
+  })
+
+  it('quick-post builds every network version and schedules for the 8 pm run', async () => {
+    const out = await quickPost({ text: 'New update https://example.com #ScreenTime', date: '2099-01-02' })
+    const doc = mockDocs.p1
+    expect(out.status).toBe('pending')
+    expect(new Date(doc.runAt).toISOString()).toBe('2099-01-02T14:00:00.000Z')
+    expect(Object.keys(doc.posts)).toEqual(['linkedin', 'x', 'facebook'])
+    expect(doc.posts.linkedin.comment).toBe('https://example.com')
+    expect(mockPost.linkedin).not.toHaveBeenCalled()
   })
 })
