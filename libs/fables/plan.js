@@ -3,8 +3,8 @@
  * Long fables are already scheduled in YouTube Studio; this only works out status, copy text and Short slots.
  */
 
-/** Fable Shorts go out Tue/Thu/Sun at 23:00 UTC (6 pm US Eastern), never before their long video is live. */
-const SHORT_DAYS = [0, 2, 4]
+/** Fable Shorts go out daily at 23:00 UTC (6 pm US Eastern), never before their long video is live. */
+const SHORT_DAYS = [0, 1, 2, 3, 4, 5, 6]
 const SHORT_HOUR_UTC = 23
 const SHORT_GAP_MS = 12 * 3_600_000
 

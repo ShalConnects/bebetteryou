@@ -1,8 +1,9 @@
 /**
- * Upload fable Shorts to YouTube, already scheduled (Tue/Thu/Sun 6 pm ET, after their long fable is live).
+ * Upload fable Shorts to YouTube, already scheduled (daily 6 pm ET, after their long fable is live).
  *   npm run fable-shorts              → dry run: what would upload
  *   npm run fable-shorts -- --apply   → upload up to 4 (YouTube allows ~6 uploads a day; the daily Short uses one)
  * A Short waits until its long fable's link is saved on Dashboard → Content → Fables. Run again the next day for the rest.
+ *   npm run fable-shorts -- --reschedule → move already-uploaded, not-yet-live Shorts to their current slot
  */
 import fs from 'fs'
 import path from 'path'
@@ -13,6 +14,7 @@ import FableTask from '../models/FableTask.js'
 import SocialAuth from '../models/SocialAuth.js'
 
 const apply = process.argv.includes('--apply')
+const reschedule = process.argv.includes('--reschedule')
 const max = Number(process.argv[process.argv.indexOf('--max') + 1]) || 4
 const data = JSON.parse(fs.readFileSync('data/fables.json', 'utf8'))
 
@@ -52,6 +54,20 @@ await mongoose.connect(uri)
 const tasks = Object.fromEntries((await FableTask.find().lean()).map((t) => [t.key, t]))
 const fable = Object.fromEntries(data.fables.map((f) => [f.n, f]))
 const todo = shortSlots(data).filter((s) => !tasks[`short-${s.n}`]?.link && new Date(s.publishAt) > new Date())
+
+if (reschedule) {
+  const token = await accessToken()
+  const api = (q, init) => fetch(`https://www.googleapis.com/youtube/v3/videos?${q}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } }).then((r) => r.json())
+  for (const s of shortSlots(data).filter((s) => tasks[`short-${s.n}`]?.link && new Date(s.publishAt) > new Date())) {
+    const id = tasks[`short-${s.n}`].link.split('/').pop()
+    const status = (await api(`part=status&id=${id}`)).items?.[0]?.status
+    if (!status?.publishAt || Date.parse(status.publishAt) === Date.parse(s.publishAt)) { console.log(`keep  #${s.n} ${status?.publishAt || status?.privacyStatus || 'not found'}`); continue }
+    const res = await api('part=status', { method: 'PUT', body: JSON.stringify({ id, status: { privacyStatus: 'private', publishAt: s.publishAt, selfDeclaredMadeForKids: false } }) })
+    console.log(res.id ? `moved #${s.n} ${status.publishAt} → ${s.publishAt}` : `fail  #${s.n} ${JSON.stringify(res.error?.message || res)}`)
+  }
+  await mongoose.disconnect()
+  process.exit(0)
+}
 
 let left = max
 const token = apply && todo.length ? await accessToken() : ''
