@@ -129,6 +129,13 @@ async function pinComment(token, videoId, text) {
   return { ok: true }
 }
 
+/** Comment on one of the channel's videos (fable Shorts link their full story this way). */
+export async function commentOnYouTube(videoId, text) {
+  const keys = await youtubeKeys()
+  if (!hasYoutubeKeys(keys)) return { ok: false, error: 'YouTube not connected' }
+  return pinComment(await accessToken(keys), videoId, text)
+}
+
 async function findOrCreatePlaylist(token, title) {
   const envId = String(process.env.YOUTUBE_PLAYLIST_ID || '').trim()
   if (envId) return envId

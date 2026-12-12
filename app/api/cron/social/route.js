@@ -20,6 +20,7 @@ import { fillMeanings } from '@/libs/quote-meaning'
 import { weekReviewWeekday } from '@/config/social'
 import { publishWeekReview } from '@/libs/week-review-publish'
 import { runRay } from '@/libs/ray/run'
+import { commentLiveShorts } from '@/libs/fables/comments'
 import { runDuePosts } from '@/libs/shal-social/run'
 import { draftTrend, postTrend } from '@/libs/trends/run'
 import { sendTodayBrief } from '@/libs/shal-brief'
@@ -79,6 +80,10 @@ async function handleGet(req) {
       return NextResponse.json({ ok: true, ray: await step('Ray videos', runRay) })
     }
 
+    if (url.searchParams.get('fableComments') === '1') {
+      return NextResponse.json({ ok: true, fableComments: await step('Fable Short comments', commentLiveShorts) })
+    }
+
     if (url.searchParams.get('emailOnly') === '1') {
       const result = await runNewsletterCronPipeline()
       return NextResponse.json({ ok: true, ...result })
@@ -128,6 +133,7 @@ async function handleGet(req) {
     const weekReviewQueued = new Date().getUTCDay() === weekReviewWeekday
     if (weekReviewQueued) await kickCron('weekReview=1')
     await kickCron('ray=1')
+    await kickCron('fableComments=1')
     await kickCron('meanings=1')
     // Own run: personal posts due today (scheduled from the ShalConnects dashboard).
     await kickCron('personalPosts=1')

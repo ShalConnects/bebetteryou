@@ -51,6 +51,9 @@ export function fableDescription(fable, data, links = {}, now = new Date()) {
 }
 
 /** Description for a fable Short: hook line and a link to the full story. */
+/** First comment on a live fable Short: the full story it comes from. */
+export const shortComment = (fable, link, site) => `▶ Watch the full story: ${fable.name}\n${link}\n\n👉 ${site}`
+
 export const shortDescription = (short, fable, link, site) =>
   `${short.title}\n\n▶ Full story: ${fable.name} — ${link}\n\n👉 ${site}\n#shorts #motivation #aesopsfables`
 
