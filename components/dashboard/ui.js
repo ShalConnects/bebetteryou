@@ -8,12 +8,12 @@ import LinkPending from './LinkPending'
 export function DashPage({ title, description, actions, tabs, active, children }) {
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
+      <header className="flex flex-wrap items-end justify-between gap-4 md:flex-nowrap">
+        <div className="min-w-0 md:flex-1">
           <h1 className="font-display text-2xl tracking-wide text-foreground md:text-3xl">{title}</h1>
           {description ? <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p> : null}
         </div>
-        {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+        {actions ? <div className="flex flex-wrap justify-end gap-2 md:max-w-[60%]">{actions}</div> : null}
       </header>
       {tabs ? <PageTabs tabs={tabs} active={active} /> : null}
       {children}
