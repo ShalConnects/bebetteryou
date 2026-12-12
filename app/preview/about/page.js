@@ -23,7 +23,7 @@ const linkCompany = (text, { name, href }) =>
 
 /** About: who's behind it, why, what we make, live numbers, and the latest of Shal's Thoughts. */
 export default async function AboutPage() {
-  const [cards, readers, latest, networks] = await Promise.all([listQuotes(), readerCount(), thoughts(), cachedReadyNetworks().catch(() => [])])
+  const [cards, readers, latest, networks] = await Promise.all([listQuotes(), readerCount(), listThoughts(), cachedReadyNetworks().catch(() => [])])
   const stats = [
     [cards.length.toLocaleString('en-US'), 'cards so far'],
     [readersLabel(readers), 'readers by email'],
