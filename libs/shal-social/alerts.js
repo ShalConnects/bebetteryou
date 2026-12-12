@@ -4,10 +4,11 @@ import { sendHealth } from '@/libs/shal-outreach/store'
 import ShalSocialPost from '@/models/ShalSocialPost'
 import { readLearn } from '@/libs/shal-learn'
 import { bdDate } from '@/libs/shal-today'
+import { runAtFor } from '@/libs/shal-social/networks'
 
 const POST = '/dashboard/shal/post'
 
-/** Things on the ShalConnects side that need a person: sign-ins running out, failed posts, paused outreach, a Learn streak about to end. */
+/** Things on the ShalConnects side that need a person: sign-ins running out, failed posts, nothing scheduled for tomorrow, paused outreach, a Learn streak about to end. */
 export async function shalAlerts(now = Date.now()) {
   const out = []
 
@@ -20,6 +21,13 @@ export async function shalAlerts(now = Date.now()) {
   await connectDB()
   const failed = await ShalSocialPost.countDocuments({ status: 'failed', createdAt: { $gte: new Date(now - 7 * 864e5) } })
   if (failed) out.push({ variant: 'danger', label: 'Post', text: `${failed} personal post${failed === 1 ? '' : 's'} failed. Retry from the Post page`, href: POST })
+
+  // A post every day: 24 hours ahead, flag tomorrow's 8 pm run if nothing is scheduled for it.
+  const tomorrow = runAtFor(bdDate(new Date(now + 864e5)))
+  if (!(await ShalSocialPost.countDocuments({ status: 'pending', runAt: new Date(tomorrow) }))) {
+    const day = new Date(tomorrow).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Dhaka' })
+    out.push({ variant: 'warn', label: 'Post', text: `No post scheduled for tomorrow (${day}). Schedule one`, href: POST })
+  }
 
   const health = await sendHealth()
   if (health?.paused) out.push({ variant: 'danger', label: 'Outreach', text: `Daily sending is paused: ${health.bad} of the last ${health.window} emails bounced`, href: '/dashboard/outreach' })

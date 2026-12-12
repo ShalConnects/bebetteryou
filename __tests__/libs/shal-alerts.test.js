@@ -1,13 +1,13 @@
 /**
  * @jest-environment node
  */
-const mockState = { linkedin: null, failed: 0, health: { paused: false } }
+const mockState = { linkedin: null, failed: 0, scheduled: 1, health: { paused: false } }
 jest.mock('@/libs/mongo', () => ({ connectDB: async () => {} }))
 jest.mock('@/libs/shal-learn', () => ({ readLearn: async () => mockState.learn }))
-jest.mock('@/libs/shal-today', () => ({ bdDate: () => '2026-12-05' }))
+jest.mock('@/libs/shal-today', () => ({ bdDate: (d) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }) }))
 jest.mock('@/libs/integrations/store', () => ({ getIntegration: async () => mockState.linkedin }))
 jest.mock('@/libs/shal-outreach/store', () => ({ sendHealth: async () => mockState.health }))
-jest.mock('@/models/ShalSocialPost', () => ({ __esModule: true, default: { countDocuments: async () => mockState.failed } }))
+jest.mock('@/models/ShalSocialPost', () => ({ __esModule: true, default: { countDocuments: async (q) => (q.status === 'pending' ? mockState.scheduled : mockState.failed) } }))
 
 import { shalAlerts } from '@/libs/shal-social/alerts'
 
@@ -35,4 +35,11 @@ test('warns in the evening when a streak would end tonight', async () => {
   expect(await shalAlerts(Date.parse('2026-12-05T06:00:00Z'))).toEqual([]) // noon: too early
   mockState.learn = { streak: 5, today: [{ learned: true }] }
   expect(await shalAlerts(evening)).toEqual([])
+})
+
+test('flags tomorrow when nothing is scheduled for its 8 pm run', async () => {
+  Object.assign(mockState, { linkedin: null, failed: 0, health: { paused: false }, learn: null, scheduled: 0 })
+  expect((await shalAlerts(Date.parse('2026-12-12T06:00:00Z'))).map((a) => a.text)).toEqual(['No post scheduled for tomorrow (Sun 13 Dec). Schedule one'])
+  mockState.scheduled = 1
+  expect(await shalAlerts(Date.parse('2026-12-12T06:00:00Z'))).toEqual([])
 })
