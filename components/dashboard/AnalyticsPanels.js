@@ -9,7 +9,7 @@ export function RangeTabs({ active }) {
       {analyticsRanges.map(({ id, label }) => (
         <Link
           key={id}
-          href={`/dashboard/analytics?range=${id}`}
+          href={`/dashboard/subscribers?range=${id}`}
           className={id === active ? 'tag-active' : 'tag'}
           aria-current={id === active ? 'page' : undefined}
         >

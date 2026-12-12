@@ -5,7 +5,7 @@ import { appConfig } from '@/config/app'
 import { changeLabel, rangeStart, summarize } from '@/libs/analytics'
 import { analyticsReady, listEvents } from '@/libs/analytics-store'
 
-/** Analytics body for the overview collapsible (and former /dashboard/analytics page). */
+/** Analytics body: the main view of Audience (formerly its own Insights page). */
 export default async function AnalyticsBoard({ range }) {
   const { id, days: span, label } = resolveRange(range)
   const all = id === 'all'

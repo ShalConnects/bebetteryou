@@ -44,8 +44,8 @@ export default async function Dashboard({ searchParams }) {
   }
 
   if (isAdmin) {
-    /** Analytics moved to its own page — keep old `?range=` links working. */
-    if (params.range) redirect(`/dashboard/analytics?range=${encodeURIComponent(params.range)}`)
+    /** Analytics now lives on Audience — keep old `?range=` links working. */
+    if (params.range) redirect(`/dashboard/subscribers?range=${encodeURIComponent(params.range)}`)
     const quotes = await readQuotes()
     const { stats, social, schedules, attention, networkActivity } = await adminOverview(quotes)
     const ready = social.filter((n) => n.ready).length

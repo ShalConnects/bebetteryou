@@ -4,9 +4,8 @@ const under = (...roots) => (p) => roots.some((r) => p === r || p.startsWith(`${
 export const adminNav = [
   { href: '/dashboard', label: 'Today', icon: 'today', match: (p) => p === '/dashboard' },
   { href: '/dashboard/quotes', label: 'Content', icon: 'content', match: under('/dashboard/quotes', '/dashboard/schedules') },
-  { href: '/dashboard/subscribers', label: 'Audience', icon: 'audience', match: under('/dashboard/subscribers') },
+  { href: '/dashboard/subscribers', label: 'Audience', icon: 'audience', match: under('/dashboard/subscribers', '/dashboard/analytics') },
   { href: '/dashboard/print-orders', label: 'Shop', icon: 'shop', match: under('/dashboard/print-orders') },
-  { href: '/dashboard/analytics', label: 'Insights', icon: 'insights', match: under('/dashboard/analytics') },
   {
     href: '/dashboard/integrations',
     label: 'Settings',
@@ -31,8 +30,8 @@ export function navForPath(pathname) {
 /** Content is one calendar page; these old ?section= links open the matching side panel instead. */
 export const contentPanels = { cards: 'all', new: 'new', bulk: 'bulk', week: 'week' }
 
-/** Audience is one page; these old ?section= links open the matching side panel. */
-export const audiencePanels = { sends: 'sends', tools: 'notify' }
+/** Audience (with Insights) is one page; these old ?section= links open the matching side panel. */
+export const audiencePanels = { list: 'list', sends: 'sends', tools: 'notify' }
 
 /** Cards filter: anything not draft/scheduled is live on the site. */
 export const quoteStatuses = [

@@ -1,3 +1,4 @@
+import AnalyticsBoard from '@/components/dashboard/AnalyticsBoard'
 import CleanupSuppressions from '@/components/dashboard/CleanupSuppressions'
 import DigestNotify from '@/components/dashboard/DigestNotify'
 import ImportSubscribers from '@/components/dashboard/ImportSubscribers'
@@ -72,8 +73,8 @@ const deliveryRow = (row) => ({
 const pick = (list, label) => list.map((x) => ({ slug: x.slug, label: label(x) }))
 
 /**
- * One page: the subscriber table, with Sends & bounces, Import CSV, Test email and Notify in the side
- * panel. Old ?section=sends|tools links open the matching panel.
+ * One page: Insights (traffic, top pages, shares), with Subscribers, Sends & bounces, Import CSV, Test email
+ * and Notify in the side panel. Old ?section= links, and the table's own ?page=/?status=, open the matching panel.
  */
 async function audience(params) {
   const posts = pick(
@@ -96,7 +97,7 @@ async function audience(params) {
     allQuotes.filter((q) => q?.slug && q?.src).sort((a, b) => (b.n || 0) - (a.n || 0)),
     (q) => (q.author ? `#${q.n} — ${q.author}` : `#${q.n}`)
   )
-  const opened = audiencePanels[params.section]
+  const opened = params.page || params.status ? 'list' : audiencePanels[params.section]
   const notify = [
     ['Quote digest', <DigestNotify key="d" />],
     ['One quote', <NotifySubscribers key="q" type="quote" options={quotes} />],
@@ -105,6 +106,9 @@ async function audience(params) {
   ]
   return {
     actions: [
+      <PanelButton key="list" id="list" label="Subscribers" opened={opened} wide>
+        <SubscriberTable subscribers={rows.map(subscriberRow)} {...meta} />
+      </PanelButton>,
       <PanelButton key="sends" id="sends" label={`Sends & bounces (${failures.length + events.length})`} opened={opened} wide>
         <DashPanel
           title={`Failed batch sends (${failures.length})`}
@@ -134,11 +138,7 @@ async function audience(params) {
         ))}
       </PanelButton>,
     ],
-    body: (
-      <DashPanel>
-        <SubscriberTable subscribers={rows.map(subscriberRow)} {...meta} />
-      </DashPanel>
-    ),
+    body: <AnalyticsBoard range={params.range} />,
   }
 }
 
@@ -163,7 +163,7 @@ export default async function AdminSubscribersPage({ searchParams }) {
   return (
     <DashPage
       title="Audience"
-      description="Quote sends go to 100 random subscribers who haven’t had quote mail in 30 days, and only on days a social post succeeds."
+      description="Who visits and what they do, plus your subscribers. Quote sends go to 100 random subscribers who haven’t had quote mail in 30 days, and only on days a social post succeeds."
       actions={page.actions}
     >
       {page.body}
