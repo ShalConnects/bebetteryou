@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import QuoteImage from '@/components/site/QuoteImage'
 import { quoteAlt } from '@/libs/quote-text'
+import { cardNumber } from '@/libs/thought'
 
 /** A card lying on the table: tilt + shadow. Link when `href`, plain otherwise. */
 export default function TableCard({ quote, href, tilt, variant = 'grid', priority, number, className = '' }) {
@@ -11,7 +12,7 @@ export default function TableCard({ quote, href, tilt, variant = 'grid', priorit
   return (
     <div className={className}>
       {href ? (
-        <Link href={href} className="tilt-cover block" style={style} aria-label={`Quote #${quote.n}`}>
+        <Link href={href} className="tilt-cover block" style={style} aria-label={`Quote ${cardNumber(quote)}`}>
           {img}
         </Link>
       ) : (
@@ -19,7 +20,7 @@ export default function TableCard({ quote, href, tilt, variant = 'grid', priorit
           {img}
         </div>
       )}
-      {number ? <p className="mt-3 font-display text-sm text-quiet">#{quote.n}</p> : null}
+      {number ? <p className="mt-3 font-display text-sm text-quiet">{cardNumber(quote)}</p> : null}
     </div>
   )
 }

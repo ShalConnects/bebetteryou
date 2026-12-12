@@ -17,6 +17,7 @@ import { postThreads } from './providers/threads'
 import { postBluesky } from './providers/bluesky'
 import { postTelegram } from './providers/telegram'
 import { postTiktok } from './providers/tiktok'
+import { isThought } from '@/libs/thought'
 import { encodeQuoteShort } from '@/libs/social/quote-short'
 import { recordPost } from './post-store'
 
@@ -141,6 +142,8 @@ export async function postQuote(slug, networkIds, extra) {
 /** `extra` (manual posts): `manual` (allowed on a network still pending approval), a `caption` override and per-network `options`. */
 export async function postCard(quote, networkIds, extra = {}) {
   const { slug } = quote
+  /** Shal's Thoughts stay on the site: only a hand-made post can share one. */
+  if (isThought(quote) && !extra.manual) return []
 
   const statusList = await readyNetworks()
   const status = Object.fromEntries(statusList.map((n) => [n.id, n]))

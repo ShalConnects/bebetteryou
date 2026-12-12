@@ -5,6 +5,7 @@ import { filterQuotes, quoteStatuses } from '@/config/dashboard'
 import { Badge } from '@/components/ui/badge'
 import { Sheet } from '@/components/ui/sheet'
 import QuoteEditor from '@/components/dashboard/QuoteEditor'
+import { cardNumber } from '@/libs/thought'
 
 /** One filter row: "All" plus `[value, label]` options. */
 function Chips({ value, onChange, options }) {
@@ -92,7 +93,7 @@ export default function QuoteManager({
                     <img src={quote.src} alt="" loading="lazy" className="size-12 shrink-0 rounded object-cover" />
                   ) : null}
                   <div className="min-w-0 flex-1">
-                    <span className="text-paper">#{quote.n}</span>
+                    <span className="text-paper">{cardNumber(quote)}</span>
                     {quote.status === 'draft' || quote.status === 'scheduled' ? (
                       <Badge variant={quote.status === 'draft' ? 'muted' : 'default'} className="ml-2">
                         {quote.status}

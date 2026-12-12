@@ -49,6 +49,29 @@ export const heroVideo = { src: '/hero/loop.mp4', poster: '/hero/loop.jpg' }
 
 const mark = '/brand/fav.png'
 
+/** The person behind the site: About page, and the author name that makes a card one of "Shal's Thoughts". */
+export const founder = {
+  name: 'Shal',
+  fullName: 'Shalauddin Kader',
+  /** "ShalConnects" in the About text links here. */
+  company: { name: 'ShalConnects', href: 'https://shalconnects.com' },
+  thoughtsTitle: 'Shal’s Thoughts',
+  thoughtsLink: 'I also write my own: Shal’s Thoughts →',
+  thoughtsIntro: 'Notes I write for myself first: what helps on the days motivation doesn’t show up. Each one becomes a card.',
+  aboutTitle: 'Hi, I’m Shal.',
+  about: [
+    'I started BeBetterYou because the days motivation doesn’t show up are the days you need a reason most. One honest card a day felt like a small, useful thing to put into the world.',
+    'I’ve run ShalConnects since 2017, building websites and online stores, and spent years in customer support for SaaS and eCommerce teams. Most of that work was listening to people who were stuck and helping them take the next small step. BeBetterYou is the same idea, for the rest of life.',
+  ],
+  makes: [
+    ['A card a day', 'One quote every evening, on the site and everywhere you follow us.', '/quotes'],
+    ['Ray', 'A few seconds of someone talking a card through, three times a week.', '/ray'],
+    ['Trending', 'When the world is talking about something, a card for it.', '/trends'],
+    ['Read deeper', 'Longer notes and the books behind the cards.', '/blog'],
+    ['The shop', 'Any card on a tee or mug, printed when you order.', '/shop'],
+  ],
+}
+
 export const brand = {
   mark,
   favicon: mark,

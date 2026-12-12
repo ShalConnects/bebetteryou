@@ -6,6 +6,7 @@ import { moodIntents, readTags, tagNames } from '@/libs/tags-store'
 import { sortQuotes } from '@/libs/quotes-url'
 import { paginate } from '@/libs/paging'
 import { isPrintableQuote } from '@/libs/quote-text'
+import { isThought } from '@/libs/thought'
 
 export { heroQuoteCount, homeQuoteCount }
 export { quotesHref } from '@/libs/quotes-url'
@@ -34,8 +35,12 @@ const publicQuotes = cache(async function publicQuotes() {
   )
 })
 
+/** Shal's Thoughts on the site, newest first. */
+export const listThoughts = async () => (await publicQuotes()).filter(isThought).sort((a, b) => b.n - a.n)
+
+/** The main deck: public cards, without Shal's Thoughts. */
 export async function listQuotes(tag) {
-  const quotes = await publicQuotes()
+  const quotes = (await publicQuotes()).filter((q) => !isThought(q))
   const t = param(tag)
   return t ? quotes.filter((q) => q.tags?.includes(t)) : quotes
 }

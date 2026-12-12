@@ -4,6 +4,7 @@ import BookTile from '@/components/site/BookTile'
 import PostTile from '@/components/site/PostTile'
 import QuoteCard from '@/components/site/QuoteCard'
 import { pageRange, pageWindow } from '@/libs/paging'
+import { cardNumber } from '@/libs/thought'
 
 export function PageIntro({ title, children, center, aside, srTitle = 'Page' }) {
   return (
@@ -122,7 +123,7 @@ export function QuoteGrid({ items, priorityCount = 0, view }) {
               priority={i < priorityCount}
               className={`tilt-cover ${view === 'straight' ? 'rotate-0' : i % 2 ? 'rotate-2' : ''}`}
             />
-            <p className="mt-3 font-display text-sm text-quiet">#{quote.n}</p>
+            <p className="mt-3 font-display text-sm text-quiet">{cardNumber(quote)}</p>
           </div>
         ) : (
           <QuoteCard key={quote.slug} quote={quote} priority={i < priorityCount} />

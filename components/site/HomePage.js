@@ -12,7 +12,7 @@ import { practiceCopy, practiceDiscoverable } from '@/config/practice'
 import { copy, heroVideo, shop } from '@/config/site'
 import { homeQuoteCount } from '@/libs/content'
 import { readingMinutes } from '@/libs/blog'
-import { homeData } from '@/libs/home-data'
+import { homeData, readersLabel } from '@/libs/home-data'
 import { siteJsonLd } from '@/libs/seo'
 import { trendDay, trendPath } from '@/libs/trends/url'
 import { tiltAt } from '@/components/site/TableCard'
@@ -105,7 +105,7 @@ export default async function HomePage() {
             <div className="shell-inner mx-auto max-w-xl text-center">
               <h2 className="heading-sm">{copy.newsletterTitle}</h2>
               <p className="lede mx-auto">
-                {readers >= 100 ? `Join ${(Math.floor(readers / 100) * 100).toLocaleString('en-US')}+ readers. ` : null}
+                {readersLabel(readers) ? `Join ${readersLabel(readers)} readers. ` : null}
                 {copy.newsletterSub}
               </p>
               <NewsletterForm />

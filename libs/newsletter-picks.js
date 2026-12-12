@@ -2,6 +2,7 @@ import { listPosts } from '@/libs/blog'
 import { readBooks } from '@/libs/books-store'
 import { cardRevision } from '@/config/quote-card'
 import { readQuotes } from '@/libs/quotes-store'
+import { isThought } from '@/libs/thought'
 
 function shuffle(list) {
   const rows = [...list]
@@ -13,7 +14,7 @@ function shuffle(list) {
 }
 
 function publicQuote(q) {
-  return q?.slug && q?.src && q.rev === cardRevision
+  return q?.slug && q?.src && q.rev === cardRevision && !isThought(q)
 }
 
 /**

@@ -2,6 +2,7 @@ import { getSiteUrl } from '@/libs/site-url'
 import { shuffle } from '@/libs/sample'
 import { listPostedQuoteSlugs } from '@/libs/social/post-store'
 import { relatedBooksFor } from '@/libs/related'
+import { isThought } from '@/libs/thought'
 
 /** Collage networks for week-in-review (one JPG of all cards). */
 export const WEEK_COLLAGE_NETWORKS = ['facebook', 'bluesky', 'telegram', 'pinterest']
@@ -48,7 +49,7 @@ export const WEEK_REVIEW_MIN_NETWORKS = 2
  * Empty social log → no cards (do not invent from catalog).
  */
 export async function pickWeekReviewQuotes(quotes, range = fridayWeekRange()) {
-  const list = Array.isArray(quotes) ? quotes : []
+  const list = (Array.isArray(quotes) ? quotes : []).filter((q) => !isThought(q))
   const bySlug = new Map(list.filter((q) => q?.slug && q?.src).map((q) => [q.slug, q]))
   const seed = seedFromKey(range.weekKey)
 

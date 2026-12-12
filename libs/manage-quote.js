@@ -5,6 +5,7 @@ import { deleteQuoteImage, saveQuoteImage } from './quote-assets'
 import { normalizeAuthor, normalizeQuoteText } from './quote-text'
 import { appendQuote, readQuotes, removeQuote } from './quotes-store'
 import { readTags, tagNames } from './tags-store'
+import { cardCorner, cardId, isThought } from '@/libs/thought'
 
 function cardFile(n) {
   return `bby${n}.jpg`
@@ -46,9 +47,9 @@ export async function updateQuote(slug, { text, author, tags, theme, related, me
     if (!next.text) throw new Error('text required to regenerate')
     assertQuoteFits(next.text)
     next.src = await saveQuoteImage(
-      cardFile(existing.n),
+      isThought(existing) ? cardId(existing.n, true).file : cardFile(existing.n),
       await renderQuoteCard({
-        n: existing.n,
+        n: cardCorner(existing),
         text: next.text,
         author: next.author,
         tags: next.tags,

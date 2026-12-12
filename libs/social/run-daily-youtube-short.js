@@ -4,6 +4,7 @@ import { logInfo } from '@/libs/logger'
 import { postQuote, readyNetworks } from '@/libs/social'
 import { hasOkNetworkPostInUtcDay, readPostsBySlugs } from '@/libs/social/post-store'
 import { readQuotes } from '@/libs/quotes-store'
+import { isThought } from '@/libs/thought'
 import { postVerseShort, versePairsLeft } from '@/libs/social/verse-short'
 import { rayDueToday } from '@/libs/ray/plan'
 
@@ -21,7 +22,7 @@ function isWeekReviewSlug(slug) {
 /** Public single-quote cards, oldest `n` first. */
 export function shortableQuotes(quotes) {
   return (quotes || [])
-    .filter((q) => q?.slug && isQuotePublic(q) && !isWeekReviewSlug(q.slug))
+    .filter((q) => q?.slug && isQuotePublic(q) && !isWeekReviewSlug(q.slug) && !isThought(q))
     .sort((a, b) => (Number(a.n) || 0) - (Number(b.n) || 0))
 }
 

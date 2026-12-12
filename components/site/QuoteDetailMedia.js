@@ -7,6 +7,7 @@ import { appConfig } from '@/config/app'
 import { printHref } from '@/libs/print-link'
 import { isPrintableQuote } from '@/libs/quote-text'
 import { quotesHref, formatTag } from '@/libs/quotes-url'
+import { cardNumber } from '@/libs/thought'
 
 const btn = 'inline-flex min-h-8 min-w-8 items-center justify-center text-quiet transition-colors hover:text-paper sm:min-h-10 sm:min-w-10'
 
@@ -35,7 +36,7 @@ export default function QuoteDetailMedia({ quote, share, alt, priority }) {
         ) : null}
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-line pt-4">
-        <p className="font-display text-xl text-paper">#{quote.n}</p>
+        <p className="font-display text-xl text-paper">{cardNumber(quote)}</p>
         {quote.tags?.map((t) => (
           <Link key={t} href={quotesHref({ tag: t })} className="tag">
             {formatTag(t)}

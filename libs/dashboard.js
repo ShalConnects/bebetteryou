@@ -25,6 +25,7 @@ import { fableAlerts } from '@/libs/fables/plan'
 import { readFableTasks } from '@/libs/fables/store'
 import { countOpenIdeas } from '@/libs/ideas/store'
 import { nextQuoteN } from './quotes-store'
+import { isThought } from './thought'
 
 /** One overview panel failing (Mongo down, analytics off) must not blank the page. */
 async function settle(label, run, fallback) {
@@ -52,7 +53,7 @@ async function weekVisitors() {
 
 export async function adminOverview(quotes) {
   const [stats, social, schedules, orders, subscribers, visitors] = await Promise.all([
-    { total: quotes.length, next: nextQuoteN(quotes) },
+    { total: quotes.length, next: nextQuoteN(quotes.filter((q) => !isThought(q))) },
     settle('social networks', cachedReadyNetworks, []),
     listAllSchedules({ limit: 100 }),
     settle('print orders', ordersToAct, []),

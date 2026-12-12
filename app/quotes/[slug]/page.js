@@ -13,6 +13,7 @@ import RayVideo from '@/components/site/RayVideo'
 import { postedRays } from '@/libs/ray/store'
 import { Page } from '@/components/site/ui'
 import { notFound, redirect } from 'next/navigation'
+import { cardNumber } from '@/libs/thought'
 
 export async function generateStaticParams() {
   return (await listQuotes()).map(({ slug }) => ({ slug }))
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }) {
   if (!quote) return buildMetadata({ title: 'Quote' })
   return buildMetadata({
     title: quoteTitle(quote),
-    description: quoteOneLine(quote.text) || `Quote card #${quote.n}`,
+    description: quoteOneLine(quote.text) || `Quote card ${cardNumber(quote)}`,
     image: quote.src,
     url: getUrl(`/quotes/${quote.slug}`),
   })
