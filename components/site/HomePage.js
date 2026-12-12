@@ -43,7 +43,7 @@ export default async function HomePage() {
       rays.length >= 5 ? (
         <DeckStrip key="ray" title="Ray" allHref="/ray" allLabel="All of Ray" items={rays.slice(0, 6)} hrefFor={(r) => `/ray/${r.slug}`} render={rayTile} />
       ) : rays.length ? (
-        <RayFeature key="ray" rays={rays.slice(0, 3)} />
+        <RayFeature key="ray" rays={rays.slice(0, 4)} />
       ) : null,
     shop: printLive && printable ? <WearIt key="shop" quote={printable} /> : null,
     read: <ReadDeeper key="read" posts={posts} minutes={posts.map(readingMinutes)} book={book} />,

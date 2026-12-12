@@ -29,14 +29,11 @@ export function RayFeature({ rays }) {
               All of Ray →
             </Link>
           </SectionHead>
-          <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-5 md:grid-cols-[16rem_minmax(0,1fr)_9rem] md:gap-10">
-            <RayVideo ray={first} featured bare />
-            <ul className="grid gap-6 md:col-start-3 md:row-start-1">
-              {rest.map((r, i) => (
-                <li key={r.slug}>{rayTile(r, i + 1, `/ray/${r.slug}`)}</li>
-              ))}
-            </ul>
-            <div className="col-span-2 space-y-4 md:col-span-1 md:col-start-2 md:row-start-1 md:self-center">
+          <div className="grid items-start gap-8 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-12">
+            <div className="mx-auto w-full max-w-xs md:max-w-none">
+              <RayVideo ray={first} featured bare />
+            </div>
+            <div className="space-y-5">
               <Link href={`/ray/${first.slug}`} className="font-display text-xs uppercase tracking-[0.15em] text-quiet hover:underline">
                 {rayDay(first.postAt)}
               </Link>
@@ -51,6 +48,13 @@ export function RayFeature({ rays }) {
                   </Link>
                 ) : null}
               </p>
+              {rest.length ? (
+                <ul className="grid max-w-md grid-cols-3 gap-4 pt-4">
+                  {rest.map((r, i) => (
+                    <li key={r.slug}>{rayTile(r, i + 1, `/ray/${r.slug}`)}</li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
           </div>
         </div>
