@@ -15,7 +15,6 @@ export const previewNav = [
   { href: '/books', label: 'Books' },
   { href: '/printables', label: 'Printables' },
   { href: '/themes/courage', label: 'Theme page' },
-  { href: '/ray', label: 'Ray' },
 ]
 
 export const previewCopy = {

@@ -37,6 +37,9 @@ export async function POST(req) {
     revalidatePath('/quotes')
     revalidatePath(`/quotes/${quote.slug}`)
     revalidatePath('/')
+    /** A Shal's Thought shows on these at once. */
+    revalidatePath('/thoughts')
+    revalidatePath('/about')
 
     return NextResponse.json(quote, { status: 201 })
   } catch (err) {

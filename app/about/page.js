@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import CardGrid from '@/components/site/CardGrid'
 import SectionHead from '@/components/site/SectionHead'
+import StatRow from '@/components/site/StatRow'
 import { Page, PageIntro } from '@/components/site/ui'
 import { copy, founder, socials } from '@/config/site'
 import { listQuotes, listThoughts } from '@/libs/content'
@@ -30,7 +31,7 @@ export default async function AboutPage() {
     [cards.length.toLocaleString('en-US'), 'cards so far'],
     [readersLabel(readers), 'readers by email'],
     [networks.filter((n) => n.ready).length || '', 'places we post every day'],
-  ].filter(([n]) => n)
+  ]
 
   return (
     <Page>
@@ -46,14 +47,7 @@ export default async function AboutPage() {
         </p>
       </div>
 
-      <dl className="mt-12 flex flex-wrap gap-x-12 gap-y-6">
-        {stats.map(([n, label]) => (
-          <div key={label}>
-            <dt className="font-display text-3xl text-paper">{n}</dt>
-            <dd className="text-sm text-quiet">{label}</dd>
-          </div>
-        ))}
-      </dl>
+      <StatRow stats={stats} />
 
       <section className="mt-16">
         <SectionHead title="What we make" />

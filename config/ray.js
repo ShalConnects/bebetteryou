@@ -34,6 +34,11 @@ export const ray = {
   /** Burned-in captions. `highlight` (lit word + hook) is ASS &HBBGGRR& — brand green #34D399. */
   captions: { font: 'BBY Caption', highlight: '&H99D334&', mark: 'bebetteryou.online', hookSeconds: 2 },
   aiNote: 'Ray is an AI character.',
+  /** Ray page story, like the About page's. */
+  about: [
+    'Some lines land better when someone says them to you. Ray takes one of our cards and talks it through, the way a friend across the table would: a few seconds, no music, no lecture.',
+    'He’s made with AI: his face and voice are generated, and he only ever says what’s on our cards. New videos go out three times a week, on the site and everywhere you follow us.',
+  ],
   /** Public schedule line on /ray (posts go out at 14:00 UTC). */
   scheduleNote: 'New videos Mon, Wed & Sat at 8 pm Bangladesh time (9 am New York).',
   /** Ray page: "Next video: tomorrow at …". */
