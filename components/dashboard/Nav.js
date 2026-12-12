@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ChartColumn, Layers, LayoutDashboard, Send, Settings, ShoppingBag, Users } from 'lucide-react'
+import { ChartColumn, Layers, LayoutDashboard, Lightbulb, Send, Settings, ShoppingBag, Users } from 'lucide-react'
 import { navForPath } from '@/config/dashboard'
 import LinkPending from './LinkPending'
 import { cn } from '@/libs/cn'
@@ -15,6 +15,7 @@ const icons = {
   insights: ChartColumn,
   settings: Settings,
   post: Send,
+  ideas: Lightbulb,
 }
 
 /** `side` = desktop sidebar; `bar` = phone bottom bar. Same items, same active rule. */

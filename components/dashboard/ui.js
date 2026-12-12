@@ -72,3 +72,6 @@ export function Stat({ label, value, hint }) {
     </Card>
   )
 }
+
+/** Text input / select style used by dashboard forms. */
+export const fieldClass = 'border border-line bg-ink px-3 py-2 text-sm text-paper outline-none focus:border-paper/40'

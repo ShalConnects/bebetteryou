@@ -1,0 +1,24 @@
+import fs from 'fs'
+import os from 'os'
+import path from 'path'
+
+jest.mock('@/libs/mongo-uri', () => ({ mongoUri: () => '' }))
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ideas-'))
+fs.mkdirSync(path.join(dir, 'data'))
+jest.spyOn(process, 'cwd').mockReturnValue(dir)
+const { readIdeas, saveIdea } = require('@/libs/ideas/store')
+
+test('add, tick and delete ideas; open ones stay on top', async () => {
+  const a = await saveIdea({ text: 'Theme page for gratitude', tag: 'Site' })
+  await new Promise((r) => setTimeout(r, 5))
+  const b = await saveIdea({ text: 'Pinterest boards per theme' })
+  expect((await readIdeas()).map((i) => i.text)).toEqual(['Pinterest boards per theme', 'Theme page for gratitude'])
+  await saveIdea({ id: b.id, done: true })
+  expect((await readIdeas()).map((i) => [i.text, i.done])).toEqual([
+    ['Theme page for gratitude', false],
+    ['Pinterest boards per theme', true],
+  ])
+  await saveIdea({ id: a.id, delete: true })
+  expect((await readIdeas()).map((i) => i.id)).toEqual([b.id])
+})

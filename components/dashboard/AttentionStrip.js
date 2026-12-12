@@ -20,6 +20,7 @@ export default function AttentionStrip({
   shortsBacklog = null,
   trendDraft = null,
   trendMisses = [],
+  openIdeas = 0,
 }) {
   const trendTab = manageQuotesHref({ section: 'schedules' })
   const overdue = upcoming.filter((row) => slotStatus(row) === 'overdue')
@@ -59,6 +60,7 @@ export default function AttentionStrip({
       `${o.orderNumber} — ${formatStatus(o.status)} · ${o.customerName || o.customerEmail}`,
       o.href,
     ]),
+    openIdeas && ['muted', 'Ideas', `💡 ${plural(openIdeas, 'open idea')}`, '/dashboard/ideas'],
   ].filter(Boolean)
 
   if (!items.length) {

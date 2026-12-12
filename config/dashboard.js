@@ -6,6 +6,7 @@ export const adminNav = [
   { href: '/dashboard/quotes', label: 'Content', icon: 'content', match: under('/dashboard/quotes', '/dashboard/schedules') },
   { href: '/dashboard/subscribers', label: 'Audience', icon: 'audience', match: under('/dashboard/subscribers', '/dashboard/analytics') },
   { href: '/dashboard/print-orders', label: 'Shop', icon: 'shop', match: under('/dashboard/print-orders') },
+  { href: '/dashboard/ideas', label: 'Ideas', icon: 'ideas', match: under('/dashboard/ideas') },
   {
     href: '/dashboard/integrations',
     label: 'Settings',
