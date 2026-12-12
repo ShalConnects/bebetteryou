@@ -36,6 +36,8 @@ export const ray = {
   aiNote: 'Ray is an AI character.',
   /** Public schedule line on /ray (posts go out at 14:00 UTC). */
   scheduleNote: 'New videos Mon, Wed & Sat at 8 pm Bangladesh time (9 am New York).',
+  /** Ray page: "Next video: tomorrow at …". */
+  nextTime: '8 pm Bangladesh time (9 am New York)',
 }
 
 /** The words Ray says plus the on-screen hook, as Higgsfield's prompt. */

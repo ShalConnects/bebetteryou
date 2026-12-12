@@ -22,3 +22,10 @@ export const rayVideoJsonLd = (r) => ({
   uploadDate: new Date(r.postAt).toISOString(),
   embedUrl: getUrl(rayPath(r.slug)),
 })
+
+/** "today", "tomorrow" or the weekday of a coming Ray video, in UTC like its schedule. */
+export function rayWhen(at, now = new Date()) {
+  const day = (d) => Math.floor(new Date(d).getTime() / 86_400_000)
+  const gap = day(at) - day(now)
+  return gap === 0 ? 'today' : gap === 1 ? 'tomorrow' : new Date(at).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })
+}

@@ -1,7 +1,6 @@
 import crypto from 'crypto'
 import fs from 'fs'
 import path from 'path'
-import mongoose from 'mongoose'
 import { mongoUri } from '@/libs/mongo-uri'
 
 const dataFile = path.join(process.cwd(), 'data/ideas.json')
@@ -40,7 +39,7 @@ export async function saveIdea({ id, remove, ...patch }) {
   if (mongoUri()) {
     const Idea = await model()
     if (!id) return pick(await Idea.create(patch))
-    if (!mongoose.isValidObjectId(id)) return null
+    if (!/^[a-f\d]{24}$/i.test(id)) return null
     if (remove) return (await Idea.deleteOne({ _id: id })).deletedCount ? { id } : null
     const row = await Idea.findByIdAndUpdate(id, patch, { new: true }).lean()
     return row && pick(row)

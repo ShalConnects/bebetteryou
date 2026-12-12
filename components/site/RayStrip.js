@@ -17,9 +17,45 @@ export const rayTile = (r, i, href) => (
   </Link>
 )
 
-/** Home (few videos yet): the newest playing, the rest as small tiles beside it. */
-export function RayFeature({ rays }) {
+/** Newest video playing, its line and links beside it, the rest as small tiles underneath. `more` adds "Watch all of Ray". */
+export function RayShowcase({ rays, more = false }) {
   const [first, ...rest] = rays
+  return (
+    <div className="grid items-start gap-8 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-12">
+      <div className="mx-auto w-full max-w-xs md:max-w-none">
+        <RayVideo ray={first} featured bare />
+      </div>
+      <div className="space-y-5">
+        <Link href={`/ray/${first.slug}`} className="font-display text-xs uppercase tracking-[0.15em] text-quiet hover:underline">
+          {rayDay(first.postAt)}
+        </Link>
+        {first.script ? <p className="font-display text-2xl leading-snug text-paper md:text-3xl">“{first.script}”</p> : null}
+        <p className="flex flex-wrap items-center gap-6">
+          {more ? (
+            <Link href="/ray" className="btn">
+              Watch all of Ray
+            </Link>
+          ) : null}
+          {first.quote ? (
+            <Link href={`/quotes/${first.quote.slug}`} className="nav-link text-accent">
+              Card #{first.quote.n} →
+            </Link>
+          ) : null}
+        </p>
+        {rest.length ? (
+          <ul className="grid max-w-xl grid-cols-3 gap-4 pt-4 sm:grid-cols-4">
+            {rest.map((r, i) => (
+              <li key={r.slug}>{rayTile(r, i + 1, `/ray/${r.slug}`)}</li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+/** Home (few videos yet): the Ray showcase under the shared section heading. */
+export function RayFeature({ rays }) {
   return (
     <section className="border-t border-line">
       <div className="section">
@@ -29,34 +65,7 @@ export function RayFeature({ rays }) {
               All of Ray →
             </Link>
           </SectionHead>
-          <div className="grid items-start gap-8 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-12">
-            <div className="mx-auto w-full max-w-xs md:max-w-none">
-              <RayVideo ray={first} featured bare />
-            </div>
-            <div className="space-y-5">
-              <Link href={`/ray/${first.slug}`} className="font-display text-xs uppercase tracking-[0.15em] text-quiet hover:underline">
-                {rayDay(first.postAt)}
-              </Link>
-              {first.script ? <p className="font-display text-2xl leading-snug text-paper md:text-3xl">“{first.script}”</p> : null}
-              <p className="flex flex-wrap items-center gap-6">
-                <Link href="/ray" className="btn">
-                  Watch all of Ray
-                </Link>
-                {first.quote ? (
-                  <Link href={`/quotes/${first.quote.slug}`} className="nav-link text-accent">
-                    Card #{first.quote.n} →
-                  </Link>
-                ) : null}
-              </p>
-              {rest.length ? (
-                <ul className="grid max-w-md grid-cols-3 gap-4 pt-4">
-                  {rest.map((r, i) => (
-                    <li key={r.slug}>{rayTile(r, i + 1, `/ray/${r.slug}`)}</li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-          </div>
+          <RayShowcase rays={rays} more />
         </div>
       </div>
     </section>
