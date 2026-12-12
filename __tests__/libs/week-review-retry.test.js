@@ -28,7 +28,7 @@ jest.mock('@/libs/social/providers/facebook', () => ({ postFacebook: (...a) => m
 jest.mock('@/libs/social/providers/bluesky', () => ({ postBluesky: (...a) => mockOk('bluesky')(...a), clipBlueskyText: (t) => t }))
 jest.mock('@/libs/social/providers/telegram', () => ({ postTelegram: (...a) => mockOk('telegram')(...a) }))
 jest.mock('@/libs/social/providers/pinterest', () => ({ postPinterest: (...a) => mockOk('pinterest')(...a) }))
-jest.mock('@/libs/social/providers/youtube', () => ({ postYouTube: (...a) => mockOk('youtube')(...a) }))
+jest.mock('@/libs/social/providers/youtube', () => ({ postYouTube: (...a) => mockOk('youtube')(...a), weekCommentText: () => 'comment' }))
 jest.mock('@/libs/social/providers/threads', () => ({ postThreadsThread: (...a) => mockOk('threads')(...a) }))
 
 import { publishWeekReview } from '@/libs/week-review-publish'

@@ -10,7 +10,7 @@ import { postBluesky, clipBlueskyText } from '@/libs/social/providers/bluesky'
 import { postTelegram } from '@/libs/social/providers/telegram'
 import { postPinterest } from '@/libs/social/providers/pinterest'
 import { postThreadsThread } from '@/libs/social/providers/threads'
-import { postYouTube } from '@/libs/social/providers/youtube'
+import { postYouTube, weekCommentText } from '@/libs/social/providers/youtube'
 import { encodeWeekShort } from '@/libs/social/quote-short'
 import { readPostsBySlugs, recordPost } from '@/libs/social/post-store'
 import { renderWeekCollage } from '@/libs/week-collage.mjs'
@@ -243,6 +243,7 @@ export async function publishWeekReview(now = new Date()) {
       poster,
       title: `Week in review · ${range.weekKey}`,
       weekReview: true,
+      comment: weekCommentText(quotes),
     })
     return {
       url: posted?.url || null,

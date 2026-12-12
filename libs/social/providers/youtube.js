@@ -103,12 +103,19 @@ async function setThumbnail(token, videoId, jpeg) {
   return { ok: true }
 }
 
+const commentUrl = (slug) =>
+  `${getSiteUrl()}${slug ? `/quotes/${slug}` : ''}?utm_source=youtube&utm_medium=social&utm_content=pin`
+
 function pinCommentText(quote, caption) {
   const body = quoteOneLine(quote?.text) || String(caption || '').split('\n')[0] || ''
-  const url = quote?.slug
-    ? `${getSiteUrl()}/quotes/${quote.slug}?utm_source=youtube&utm_medium=social&utm_content=pin`
-    : `${getSiteUrl()}?utm_source=youtube&utm_medium=social&utm_content=pin`
-  return [body, url].filter(Boolean).join('\n\n')
+  return [body, commentUrl(quote?.slug)].filter(Boolean).join('\n\n')
+}
+
+/** Week review comment: each card of the week, a few words and its page. */
+export function weekCommentText(quotes) {
+  const short = (text) => (text.length > 45 ? `${text.slice(0, 45).trimEnd()}…` : text)
+  const lines = quotes.map((q, i) => `${i + 1}. ${short(quoteOneLine(q.text))} → ${commentUrl(q.slug)}`)
+  return [`This week's cards 👇`, ...lines, `👉 ${commentUrl()}`].join('\n')
 }
 
 /** Soft-fail pinned top-level comment (needs youtube.force-ssl). */
@@ -195,7 +202,17 @@ async function addToPlaylist(token, videoId) {
  * Upload a quote as a YouTube Short (official videos.insert). Pass `video`+`poster` to skip encode;
  * `synthetic` declares realistic AI-made content (Ray videos).
  */
-export async function postYouTube({ caption, imageBuffer, quote, video, poster, title, weekReview = false, synthetic = false }) {
+export async function postYouTube({
+  caption,
+  imageBuffer,
+  quote,
+  video,
+  poster,
+  title,
+  weekReview = false,
+  synthetic = false,
+  comment: commentText,
+}) {
   const keys = await youtubeKeys()
   if (!hasYoutubeKeys(keys)) throw new Error('YouTube not configured')
 
@@ -245,9 +262,8 @@ export async function postYouTube({ caption, imageBuffer, quote, video, poster, 
     throw new Error(posted.error?.message || `YouTube upload failed (${put.status})`)
   }
   const thumb = await setThumbnail(token, posted.id, encoded.poster)
-  const comment = weekReview
-    ? { ok: true }
-    : await pinComment(token, posted.id, pinCommentText(quote, caption))
+  const comment =
+    weekReview && !commentText ? { ok: true } : await pinComment(token, posted.id, commentText || pinCommentText(quote, caption))
   const playlist = weekReview ? { ok: true } : await addToPlaylist(token, posted.id)
 
   const watch = `https://www.youtube.com/watch?v=${posted.id}`
