@@ -70,6 +70,7 @@ export default async function AdminQuotesPage({ searchParams }) {
     video: (fable) => <FableRow fable={fable} data={fables} tasks={tasks} />,
   }
   const toUpload = shortsToUpload(fables, tasks).length
+  const noVideo = shortSlots(fables).filter((s) => !tasks[`short-${s.n}`]?.videoUrl).length
   const opened = params.quote ? 'all' : contentPanels[params.section]
   const panel = (id, label, children) => (
     <PanelButton key={id} id={id} label={label} opened={opened}>
@@ -121,6 +122,7 @@ export default async function AdminQuotesPage({ searchParams }) {
           <p>
             Ray, last 7 days: ${ray.spend.toFixed(2)} of ${ray.cap} · about ${ray.cost.toFixed(2)} a video
             {toUpload ? ` · ${toUpload} fable Shorts to upload: npm run fable-shorts -- --apply` : ''}
+            {noVideo ? ` · ${noVideo} fable Shorts without a video file: npm run fable-assets -- --apply` : ''}
           </p>
           <TrendBoard latest={trends[0]} today={trendDay} alerts={alertChats} />
         </div>

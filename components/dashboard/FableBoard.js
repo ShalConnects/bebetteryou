@@ -31,6 +31,7 @@ export function FableRow({ fable, data, tasks }) {
   const [link, setLink] = useState(task.link)
   const live = isLive(fable.liveAt)
   const [variant, label] = fableStatus(fable, task)
+  const crossPosts = fable.liveAt >= data.crossPostFrom
   const links = Object.fromEntries(data.fables.map((f) => [f.n, f.n === fable.n ? task.link : tasks[`fable-${f.n}`]?.link]))
 
   const update = (patch, msg) =>
@@ -42,7 +43,10 @@ export function FableRow({ fable, data, tasks }) {
         <p className="text-sm text-paper">
           #{fable.n} {fable.emoji} {fable.name} <span className="text-muted-foreground">· {both(fable.liveAt)}</span>
         </p>
-        <Badge variant={variant}>{label}</Badge>
+        <span className="flex gap-2">
+          {crossPosts && <Badge variant={task.videoUrl ? 'default' : 'warn'}>{task.videoUrl ? 'Video uploaded' : 'Not uploaded'}</Badge>}
+          <Badge variant={variant}>{label}</Badge>
+        </span>
       </div>
       <div className="flex gap-2">
         <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="YouTube link (paste once)" className={field} />
