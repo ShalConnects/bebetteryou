@@ -6,8 +6,9 @@ import { parseBulkQuotes } from '@/libs/quote-text'
 import { suggestQuoteLane } from '@/libs/quote-suggest'
 import { detectQuotesRequest } from '@/libs/quote-detect-client'
 import { themeLabel } from '@/config/themes'
+import { fieldClass } from './ui'
 
-const field = 'w-full border border-line bg-ink px-3 py-2 text-sm text-paper outline-none focus:border-paper/40'
+const field = `w-full ${fieldClass}`
 
 /** Suggested tag (or the closest one when unsure) and its theme. */
 function laneFor(text, lanes, training) {

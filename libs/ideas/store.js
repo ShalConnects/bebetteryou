@@ -1,6 +1,7 @@
 import crypto from 'crypto'
 import fs from 'fs'
 import path from 'path'
+import mongoose from 'mongoose'
 import { mongoUri } from '@/libs/mongo-uri'
 
 const dataFile = path.join(process.cwd(), 'data/ideas.json')
@@ -28,19 +29,30 @@ export async function readIdeas() {
   return rows.map(pick).sort((a, b) => a.done - b.done || new Date(b.createdAt) - new Date(a.createdAt))
 }
 
-/** `{ text, tag }` adds; `{ id, done?, delete? }` ticks or removes. */
-export async function saveIdea({ id, text, tag = '', done, delete: remove }) {
+/** For Today: how many ideas are still open. */
+export async function countOpenIdeas() {
+  if (mongoUri()) return (await model()).countDocuments({ done: false })
+  return process.env.VERCEL ? 0 : readLocal().filter((r) => !r.done).length
+}
+
+/** No `id`: add `{ text, tag }`. With `id`: apply `patch` (`text`, `tag`, `done`) or `remove`. Returns null if the idea is gone. */
+export async function saveIdea({ id, remove, ...patch }) {
   if (mongoUri()) {
     const Idea = await model()
-    if (!id) return pick(await Idea.create({ text, tag }))
-    if (remove) return Idea.deleteOne({ _id: id })
-    return pick(await Idea.findByIdAndUpdate(id, { done: Boolean(done) }, { new: true }).lean())
+    if (!id) return pick(await Idea.create(patch))
+    if (!mongoose.isValidObjectId(id)) return null
+    if (remove) return (await Idea.deleteOne({ _id: id })).deletedCount ? { id } : null
+    const row = await Idea.findByIdAndUpdate(id, patch, { new: true }).lean()
+    return row && pick(row)
   }
   const rows = readLocal()
   if (!id) {
-    const row = { id: crypto.randomUUID(), text, tag, done: false, createdAt: new Date().toISOString() }
+    const row = { id: crypto.randomUUID(), tag: '', done: false, createdAt: new Date().toISOString(), ...patch }
     writeLocal([...rows, row])
     return row
   }
-  writeLocal(remove ? rows.filter((r) => r.id !== id) : rows.map((r) => (r.id === id ? { ...r, done: Boolean(done) } : r)))
+  const row = rows.find((r) => r.id === id)
+  if (!row) return null
+  writeLocal(remove ? rows.filter((r) => r !== row) : rows.map((r) => (r === row ? Object.assign(r, patch) : r)))
+  return remove ? { id } : pick(row)
 }

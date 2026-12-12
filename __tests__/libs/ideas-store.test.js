@@ -7,7 +7,7 @@ jest.mock('@/libs/mongo-uri', () => ({ mongoUri: () => '' }))
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ideas-'))
 fs.mkdirSync(path.join(dir, 'data'))
 jest.spyOn(process, 'cwd').mockReturnValue(dir)
-const { readIdeas, saveIdea } = require('@/libs/ideas/store')
+const { countOpenIdeas, readIdeas, saveIdea } = require('@/libs/ideas/store')
 
 test('add, tick and delete ideas; open ones stay on top', async () => {
   const a = await saveIdea({ text: 'Theme page for gratitude', tag: 'Site' })
@@ -19,6 +19,9 @@ test('add, tick and delete ideas; open ones stay on top', async () => {
     ['Theme page for gratitude', false],
     ['Pinterest boards per theme', true],
   ])
-  await saveIdea({ id: a.id, delete: true })
+  await saveIdea({ id: a.id, remove: true })
   expect((await readIdeas()).map((i) => i.id)).toEqual([b.id])
+  expect(await saveIdea({ id: a.id, done: true })).toBeNull()
+  expect((await saveIdea({ id: b.id, text: 'Boards per theme', tag: 'Social' })).text).toBe('Boards per theme')
+  expect(await countOpenIdeas()).toBe(0)
 })

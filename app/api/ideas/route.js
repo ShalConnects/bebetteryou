@@ -5,15 +5,21 @@ import { withApiLogging } from '@/libs/api-middleware'
 import { logError } from '@/libs/logger'
 import { saveIdea } from '@/libs/ideas/store'
 
-/** Ideas board: `{ text, tag? }` adds; `{ id, done? , delete? }` ticks or removes. */
+/** Ideas board: `{ text, tag? }` adds; `{ id, text?, tag?, done?, delete? }` edits, ticks or removes. */
 async function handlePost(request) {
   try {
     const auth = await requireAdmin()
     if (auth instanceof NextResponse) return auth
     const { id, text, tag, done, delete: remove } = (await request.json().catch(() => null)) || {}
-    const note = String(text || '').trim().slice(0, 500)
-    if (!id && !note) return NextResponse.json({ error: 'Write the idea first' }, { status: 400 })
-    return NextResponse.json({ idea: await saveIdea({ id, text: note, tag: ideaTags.includes(tag) ? tag : '', done, delete: remove }) })
+    const patch = {
+      ...(text !== undefined && { text: String(text).trim().slice(0, 500) }),
+      ...(tag !== undefined && { tag: ideaTags.includes(tag) ? tag : '' }),
+      ...(done !== undefined && { done: Boolean(done) }),
+    }
+    if (!id ? !patch.text : patch.text === '') return NextResponse.json({ error: 'Write the idea first' }, { status: 400 })
+    const idea = await saveIdea({ id, remove: Boolean(remove), ...patch })
+    if (!idea) return NextResponse.json({ error: 'Idea not found. Refresh the page.' }, { status: 404 })
+    return NextResponse.json({ idea })
   } catch (error) {
     logError('Idea save failed', error)
     return NextResponse.json({ error: error.message || 'Request failed' }, { status: 500 })

@@ -23,7 +23,7 @@ import { shalAlerts } from '@/libs/shal-social/alerts'
 import fables from '@/data/fables.json'
 import { fableAlerts } from '@/libs/fables/plan'
 import { readFableTasks } from '@/libs/fables/store'
-import { readIdeas } from '@/libs/ideas/store'
+import { countOpenIdeas } from '@/libs/ideas/store'
 import { nextQuoteN } from './quotes-store'
 
 /** One overview panel failing (Mongo down, analytics off) must not blank the page. */
@@ -80,7 +80,7 @@ export async function adminOverview(quotes) {
       brokenSocial: social.filter((n) => n.lastError),
       shalAlerts: await settle('ShalConnects alerts', shalAlerts, []),
       fableAlerts: await settle('Fable alerts', async () => fableAlerts(fables, await readFableTasks()), []),
-      openIdeas: await settle('Ideas', async () => (await readIdeas()).filter((i) => !i.done).length, 0),
+      openIdeas: await settle('Ideas', countOpenIdeas, 0),
       weekReviewMisses: weekMisses.map(([id]) => social.find((n) => n.id === id)?.label || id),
       emptyDays: emptyPostDays(schedules, 3),
       shortsBacklog: countYoutubeShortsBacklog(quotes, postsBySlug),
