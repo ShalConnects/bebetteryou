@@ -22,12 +22,9 @@ export function resolveFrom() {
   return `ShalConnects <${FROM_ADDRESS}>`
 }
 
-const PITCH = {
-  shopify: 'I help Shopify store owners get more sales from the traffic they already have: faster pages, a clearer path to checkout, and small design fixes that build trust.',
-  woocommerce: 'I help WooCommerce store owners get more sales from the traffic they already have: faster pages, a clearer path to checkout, and small design fixes that build trust.',
-  site: 'I build and refresh websites for small businesses: fast, mobile-friendly sites that turn visitors into enquiries and sales.',
-}
-const WHAT_I_DO = { shopify: 'fix and build Shopify stores', woocommerce: 'fix and build WooCommerce stores', site: 'build and fix websites for small businesses' }
+/** Who Sal is, in every version: real clients and experience, one paragraph. */
+const CREDENTIALS =
+  "I've run ShalConnects since 2017: eBay listing templates for Tiger Cues, Halex Dental and SDH Collections, custom Shopify OS 2.0 theme built to a strict UI spec, and WordPress/WooCommerce stores like FutureMobilez. I also spent 3 years at AutoDS supporting eBay and dropshipping sellers, worked as a Customer Support Manager, and publish my own apps on Google Play."
 const escapeHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 /**
@@ -37,12 +34,13 @@ const escapeHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace
  */
 export function outreachLetter({ name = '', email = 'you@yourstore.com', platform = 'site', track, personal = null } = {}) {
   const domain = email.split('@')[1]
-  const kind = PITCH[platform] ? platform : 'site'
+  const store = ['shopify', 'woocommerce'].includes(platform)
   const hi = `Hi${name.trim() ? ` ${name.trim()}` : ''},`
   const body = track === 'agency'
     ? [
         personal?.opener || `I came across ${domain}.`,
-        "I'm a Shopify and WooCommerce developer (ShalConnects, since 2017) and I take on overflow work for agencies, white-label: theme builds and fixes, speed work and store migrations. You keep the client; I deliver under your name, on your deadlines.",
+        CREDENTIALS,
+        'I take on overflow work for agencies, white-label: theme builds and fixes, speed work and store migrations. You keep the client; I deliver under your name, on your deadlines.',
         `Some recent work: ${WORK_URL}`,
         'If you ever have more projects than hands, would a quick chat be useful? Just reply "yes".',
       ]
@@ -50,11 +48,12 @@ export function outreachLetter({ name = '', email = 'you@yourstore.com', platfor
     ? [
         personal.opener,
         [personal.finding, personal.tip].filter(Boolean).join(' '),
-        `I ${WHAT_I_DO[kind]} (recent work: ${WORK_URL}). ${personal.finding ? `Want me to send the other things I'd change on ${domain}` : `Want me to send 3 quick improvements I'd make to ${domain}`}? Just reply "yes".`,
+        `${CREDENTIALS} Recent work: ${WORK_URL}`,
+        `${personal.finding ? `Want me to send the other things I'd change on ${domain}` : `Want me to send 3 quick improvements I'd make to ${domain}`}? Just reply "yes".`,
       ]
     : [
-        `I came across ${domain} and had a quick look at the ${kind === 'site' ? 'site' : 'store'}.`,
-        `${PITCH[kind]} Some recent work: ${WORK_URL}`,
+        `I came across ${domain} and had a quick look at the ${store ? 'store' : 'site'}.`,
+        `${CREDENTIALS} Recent work: ${WORK_URL}`,
         `Want me to send 3 quick improvements I'd make to ${domain}? Just reply "yes". No cost and no call needed.`,
       ]
   const subject = personal?.subject || (track === 'agency' ? `Overflow Shopify help for ${domain}` : `Quick idea for ${domain}`)

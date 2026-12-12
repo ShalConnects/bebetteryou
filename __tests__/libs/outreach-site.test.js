@@ -28,11 +28,12 @@ test('tells live stores, plain sites, parked and dead domains apart', async () =
 test('the email names their site and fits the platform', () => {
   const store = outreachLetter({ email: 'jo@magicalelves.com', platform: 'shopify' })
   expect(store.subject).toBe('Quick idea for magicalelves.com')
-  expect(store.text).toContain('Shopify store owners')
+  expect(store.text).toContain('look at the store.')
+  expect(store.text).toContain('custom Shopify OS 2.0 theme built to a strict UI spec')
   expect(store.text).toMatch(/^Hi,/)
   const site = outreachLetter({ name: 'Bob', email: 'bob@bobsmithtoyota.com', platform: 'wordpress' })
   expect(site.text).toMatch(/^Hi Bob,/)
-  expect(site.text).toContain('websites for small businesses')
+  expect(site.text).toContain('look at the site.')
   expect(site.html).not.toContain('<img')
 })
 
@@ -41,7 +42,7 @@ test('a personal email opens with the business and its finding, and falls back w
   const mail = outreachLetter({ email: 'jo@magicalelves.com', platform: 'shopify', personal })
   expect(mail.subject).toBe('magical elves and speed')
   expect(mail.text).toContain('You make custom elf costumes.\n\nThe homepage took 6.2s to load. Compress the hero image.')
-  expect(mail.text).toContain('fix and build Shopify stores')
+  expect(mail.text).toContain("I've run ShalConnects since 2017")
   expect(mail.text).toContain('the other things')
   expect(outreachLetter({ email: 'jo@magicalelves.com', personal: null }).subject).toBe('Quick idea for magicalelves.com')
 })
