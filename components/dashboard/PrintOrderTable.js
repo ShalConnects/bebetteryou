@@ -2,7 +2,9 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import OpenInPanel from '@/components/dashboard/OpenInPanel'
 import PrintOrderActions from '@/components/dashboard/PrintOrderActions'
+import PrintOrderDetail from '@/components/dashboard/PrintOrderDetail'
 import { formatPrintOrderDate, formatStatus, printOrderFlags } from '@/libs/print-format'
 
 export default function PrintOrderTable({ orders }) {
@@ -45,13 +47,9 @@ export default function PrintOrderTable({ orders }) {
           {rows.map((order) => (
             <tr key={order.orderNumber}>
               <td className="py-3 pr-4">
-                {order.href ? (
-                  <Link href={order.href} className="text-paper underline">
-                    {order.orderNumber}
-                  </Link>
-                ) : (
-                  <p className="text-paper">{order.orderNumber}</p>
-                )}
+                <OpenInPanel title={order.orderNumber} summary={order.orderNumber} className="text-paper underline">
+                  <PrintOrderDetail order={order} />
+                </OpenInPanel>
                 {order.quoteHref ? (
                   <Link href={order.quoteHref} className="block text-quiet underline">
                     {order.quoteSlug}

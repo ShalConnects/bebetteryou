@@ -53,7 +53,7 @@ function passageStats(book, theme) {
 }
 
 export function revalidateTags() {
-  for (const path of ['/', '/quotes', '/blog', '/books', '/dashboard/quotes', '/dashboard/tags']) {
+  for (const path of ['/', '/quotes', '/blog', '/books', '/dashboard/quotes', '/dashboard/integrations']) {
     revalidatePath(path, 'layout')
   }
 }

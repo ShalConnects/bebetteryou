@@ -13,9 +13,7 @@ import BulkAdd from '@/components/dashboard/BulkAdd'
 import WeekReview from '@/components/dashboard/WeekReview'
 import QuoteForm from '@/components/site/QuoteForm'
 import { DashPage, DashPanel } from '@/components/dashboard/ui'
-import OpenInPanel from '@/components/dashboard/OpenInPanel'
-import { buttonVariants } from '@/components/ui/button'
-import { cn } from '@/libs/cn'
+import PanelButton from '@/components/dashboard/PanelButton'
 import { contentPanels } from '@/config/dashboard'
 import { laneChips } from '@/libs/content-calendar'
 import { requireAdminPage } from '@/libs/dashboard-auth'
@@ -74,15 +72,9 @@ export default async function AdminQuotesPage({ searchParams }) {
   const toUpload = shortsToUpload(fables, tasks).length
   const opened = params.quote ? 'all' : contentPanels[params.section]
   const panel = (id, label, children) => (
-    <OpenInPanel
-      key={id}
-      title={label}
-      summary={label}
-      defaultOpen={opened === id}
-      className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'w-auto')}
-    >
+    <PanelButton key={id} id={id} label={label} opened={opened}>
       {children}
-    </OpenInPanel>
+    </PanelButton>
   )
 
   return (

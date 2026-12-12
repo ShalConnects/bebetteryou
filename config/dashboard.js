@@ -1,5 +1,3 @@
-import appConfig from '@/config/app'
-
 const under = (...roots) => (p) => roots.some((r) => p === r || p.startsWith(`${r}/`))
 
 /** Sidebar / bottom-bar sections — `icon` is a key into the Nav icon map. */
@@ -30,27 +28,11 @@ export function navForPath(pathname) {
   return isShalPath(String(pathname || '')) ? shalConnectsNav : adminNav
 }
 
-/** In-page tabs. Same-page tabs share one `?section=` param, so old deep links keep working. */
-const sections = (path, items) => items.map(([id, label]) => ({ id, label, href: `${path}?section=${id}` }))
-
 /** Content is one calendar page; these old ?section= links open the matching side panel instead. */
 export const contentPanels = { cards: 'all', new: 'new', bulk: 'bulk', week: 'week' }
 
-export const audienceTabs = sections('/dashboard/subscribers', [
-  ['list', 'Subscribers'],
-  ['sends', 'Sends'],
-  ['tools', 'Tools'],
-])
-
-export const settingsTabs = [
-  { id: 'integrations', label: 'Integrations', href: '/dashboard/integrations' },
-  { id: 'tags', label: 'Tags', href: '/dashboard/tags' },
-  { id: 'scripture', label: 'Scripture', href: '/dashboard/tags?section=scripture' },
-  ...(appConfig.features.enablePractice ? [{ id: 'practice', label: 'Practice', href: '/dashboard/practice' }] : []),
-]
-
-/** Requested tab, else the fallback — unknown ids never blank a page. */
-export const pickTab = (tabs, id, fallback = tabs[0].id) => (tabs.some((t) => t.id === id) ? id : fallback)
+/** Audience is one page; these old ?section= links open the matching side panel. */
+export const audiencePanels = { sends: 'sends', tools: 'notify' }
 
 /** Cards filter: anything not draft/scheduled is live on the site. */
 export const quoteStatuses = [

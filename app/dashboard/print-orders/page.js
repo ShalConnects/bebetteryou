@@ -12,7 +12,7 @@ export default async function AdminPrintOrdersPage() {
   const orders = printOrdersReady() ? (await listOrders()).map(presentPrintOrder) : []
 
   return (
-    <DashPage title="Shop" description="Every print order and where it sits with Printful. Open one for the full address.">
+    <DashPage title="Shop" description="Every print order and where it sits with Printful. Click an order for the full address and Printful actions.">
       <DashPanel>
         <PrintOrderTable orders={orders} />
       </DashPanel>

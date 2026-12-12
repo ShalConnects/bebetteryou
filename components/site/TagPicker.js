@@ -1,6 +1,6 @@
 'use client'
 
-/** Checkbox picker for catalog tags. Manage tags at /dashboard/tags. */
+/** Checkbox picker for catalog tags. Manage tags in Settings → Tags. */
 export default function TagPicker({ options, value, onChange }) {
   function toggle(tag) {
     onChange(value.includes(tag) ? value.filter((t) => t !== tag) : [...value, tag])

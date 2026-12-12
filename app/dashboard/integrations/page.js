@@ -1,10 +1,17 @@
 import IntegrationsPanel from '@/components/dashboard/IntegrationsPanel'
+import PanelButton from '@/components/dashboard/PanelButton'
+import PracticeCatalog from '@/components/dashboard/PracticeCatalog'
+import ScriptureManager from '@/components/dashboard/ScriptureManager'
+import TagManager from '@/components/dashboard/TagManager'
 import { DashPage } from '@/components/dashboard/ui'
-import { settingsTabs } from '@/config/dashboard'
+import { appConfig } from '@/config/app'
 import { requireAdminPage } from '@/libs/dashboard-auth'
 import { listIntegrationStatus } from '@/libs/integrations/status'
+import { listTagsWithUsage } from '@/libs/manage-tag'
+import { listScriptureEntries, scriptureThemeOptions } from '@/libs/manage-scripture'
+import { asList, readQuotes } from '@/libs/quotes-store'
 
-export const metadata = { title: 'Integrations' }
+export const metadata = { title: 'Settings' }
 export const dynamic = 'force-dynamic'
 
 const pinNotes = {
@@ -24,7 +31,13 @@ const ytNotes = {
 export default async function IntegrationsPage({ searchParams }) {
   await requireAdminPage()
   const params = (await searchParams) || {}
-  const { social, email } = await listIntegrationStatus()
+  const [{ social, email }, tags, entries, quotes, themeOptions] = await Promise.all([
+    listIntegrationStatus(),
+    listTagsWithUsage(),
+    listScriptureEntries(),
+    readQuotes().then((q) => asList(q).map(({ n, slug, tags, theme }) => ({ n, slug, tags, theme }))),
+    scriptureThemeOptions(),
+  ])
 
   let flash = ''
   if (params.pinterest && pinNotes[params.pinterest]) flash = pinNotes[params.pinterest]
@@ -37,8 +50,23 @@ export default async function IntegrationsPage({ searchParams }) {
     <DashPage
       title="Settings"
       description="Connect social accounts and check email providers. Tokens saved here override env when present."
-      tabs={settingsTabs}
-      active="integrations"
+      actions={[
+        <PanelButton key="tags" id="tags" label="Tags" opened={params.panel} wide>
+          <p className="text-sm text-muted-foreground">Mood labels and content lanes for Surprise, quotes, blog, and social.</p>
+          <TagManager tags={tags} />
+        </PanelButton>,
+        <PanelButton key="scripture" id="scripture" label="Scripture" opened={params.panel} wide>
+          <p className="text-sm text-muted-foreground">
+            Passages shown under a card, by the reader&apos;s tradition and the card&apos;s tag theme.
+          </p>
+          <ScriptureManager entries={entries} quotes={quotes} themeOptions={themeOptions} />
+        </PanelButton>,
+        appConfig.features.enablePractice ? (
+          <PanelButton key="practice" id="practice" label="Practice" opened={params.panel} wide>
+            <PracticeCatalog />
+          </PanelButton>
+        ) : null,
+      ]}
     >
       <IntegrationsPanel initialSocial={social} initialEmail={email} flash={flash} />
     </DashPage>

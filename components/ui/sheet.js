@@ -4,8 +4,8 @@ import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 import { Button } from './button'
 
-/** Right-hand panel over the page (full screen on phones). Esc or the backdrop closes it. */
-export function Sheet({ title, onClose, children }) {
+/** Right-hand panel over the page (full screen on phones). Esc or the backdrop closes it; `wide` for tables. */
+export function Sheet({ title, onClose, wide = false, children }) {
   const panel = useRef(null)
   const close = useRef(onClose)
   close.current = onClose
@@ -26,7 +26,7 @@ export function Sheet({ title, onClose, children }) {
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-xl flex-col border-l border-border bg-background outline-none"
+        className={`flex h-full w-full flex-col border-l border-border bg-background outline-none ${wide ? 'max-w-4xl' : 'max-w-xl'}`}
       >
         <header className="flex items-center justify-between gap-4 border-b border-border px-5 py-3">
           <h2 className="text-base font-semibold text-foreground">{title}</h2>

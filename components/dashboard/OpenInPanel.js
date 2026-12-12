@@ -6,7 +6,7 @@ import { Sheet } from '@/components/ui/sheet'
 import { cn } from '@/libs/cn'
 
 /** A row or button that opens `children` (any editor) in the side panel; closing refreshes the page's data. */
-export default function OpenInPanel({ title, summary, className, defaultOpen = false, children }) {
+export default function OpenInPanel({ title, summary, className, defaultOpen = false, wide = false, children }) {
   const [open, setOpen] = useState(defaultOpen)
   const router = useRouter()
   return (
@@ -15,7 +15,7 @@ export default function OpenInPanel({ title, summary, className, defaultOpen = f
         {summary}
       </button>
       {open ? (
-        <Sheet title={title} onClose={() => (setOpen(false), router.refresh())}>
+        <Sheet title={title} wide={wide} onClose={() => (setOpen(false), router.refresh())}>
           {children}
         </Sheet>
       ) : null}
