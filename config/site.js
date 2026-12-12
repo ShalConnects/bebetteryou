@@ -86,7 +86,6 @@ export const copy = {
   heroSub,
   aboutTeaser:
     'Quote cards every day on the site and where you follow us. Built for people who want to be better than yesterday.',
-  aboutLead: 'Hey you — yeah, you.',
   newsletterTitle: 'Stay in the loop.',
   signupTile: 'Get one card in your inbox every day.',
   newsletterSub: 'Quote card roundups when we send them — plus blog and book notes if you want them.',

@@ -1,7 +1,7 @@
 import { appConfig } from '@/config/app'
 import { practiceDiscoverable } from '@/config/practice'
 import { sitePitch } from '@/config/pitch'
-import { listQuotes, quoteTags } from '@/libs/content'
+import { listQuotes, listThoughts, quoteTags } from '@/libs/content'
 import { quotesHref } from '@/libs/quotes-url'
 import { quoteOneLine } from '@/libs/quote-text'
 import { listPosts } from '@/libs/blog'
@@ -69,6 +69,7 @@ export async function getSitemapEntries() {
     ...(blog ? ['/blog'] : []),
     ...(books ? ['/books'] : []),
     '/about',
+    '/thoughts',
     ...(appConfig.features.enablePrintShop ? ['/shop'] : []),
     '/privacy-policy',
     '/tos',
@@ -89,7 +90,7 @@ export async function getSitemapEntries() {
     changeFrequency: 'weekly',
     priority: 0.7,
   }))
-  const quoteEntries = quotes.map(({ slug, publishAt, createdAt }) => ({
+  const quoteEntries = [...quotes, ...(await listThoughts())].map(({ slug, publishAt, createdAt }) => ({
     url: `${base}/quotes/${slug}`,
     ...(publishAt || createdAt ? { lastModified: new Date(publishAt || createdAt) } : {}),
     changeFrequency: 'monthly',
