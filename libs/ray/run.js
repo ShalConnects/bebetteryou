@@ -8,13 +8,7 @@ import { getSiteUrl } from '@/libs/site-url'
 import { readQuotes } from '@/libs/quotes-store'
 import { quoteCaption, readyNetworks } from '@/libs/social'
 import { recordPost } from '@/libs/social/post-store'
-import { postFacebook } from '@/libs/social/providers/facebook'
-import { postInstagramReel } from '@/libs/social/providers/instagram'
-import { postLinkedIn } from '@/libs/social/providers/linkedin'
-import { postPinterest } from '@/libs/social/providers/pinterest'
-import { postThreads } from '@/libs/social/providers/threads'
-import { postTiktok } from '@/libs/social/providers/tiktok'
-import { postYouTube } from '@/libs/social/providers/youtube'
+import { VIDEO_POSTERS } from '@/libs/social/video-posters'
 import { retryOnce } from '@/libs/social/retry'
 import { listAllSchedules } from '@/libs/social/schedule-store'
 import { HOUR, SENT, rayBoard, rayKey, raySetting, videoCost, weekSpend } from './plan'
@@ -85,21 +79,6 @@ async function collect(rows, quotes) {
   }
 }
 
-const fetchBuffer = async (url) => Buffer.from(await (await fetch(url)).arrayBuffer())
-
-/** One poster per network; each gets the public MP4, its poster JPEG and the caption. */
-const POSTERS = {
-  youtube: async ({ quote, caption, videoUrl, posterUrl }) =>
-    postYouTube({ quote, caption, video: await fetchBuffer(videoUrl), poster: await fetchBuffer(posterUrl), synthetic: true }),
-  instagram: ({ caption, videoUrl }) => postInstagramReel({ videoUrl, caption }),
-  facebook: ({ caption, videoUrl }) => postFacebook({ videoUrl, caption }),
-  threads: ({ caption, videoUrl }) => postThreads({ videoUrl, caption }),
-  linkedin: async ({ caption, videoUrl }) => postLinkedIn({ caption, video: await fetchBuffer(videoUrl) }),
-  tiktok: async ({ caption, videoUrl }) => postTiktok({ caption, video: await fetchBuffer(videoUrl), aigc: true }),
-  pinterest: async ({ quote, caption, videoUrl, posterUrl }) =>
-    postPinterest({ quote, caption, video: await fetchBuffer(videoUrl), coverUrl: posterUrl }),
-}
-
 /** Post ready videos whose slot has come to every connected network in `ray.networks` (each once). */
 async function postDue(rows, quotes, now) {
   const ready = new Set((await readyNetworks()).filter((n) => n.ready).map((n) => n.id))
@@ -112,7 +91,7 @@ async function postDue(rows, quotes, now) {
         const result = { id, ok: false }
         try {
           const caption = `${await quoteCaption(quote, id)}\n\n${ray.aiNote}`
-          const posted = await retryOnce(() => POSTERS[id]({ quote, caption, videoUrl: r.videoUrl, posterUrl: r.videoUrl.replace(/\.mp4$/, '.jpg') }))
+          const posted = await retryOnce(() => VIDEO_POSTERS[id]({ quote, caption, videoUrl: r.videoUrl, posterUrl: r.videoUrl.replace(/\.mp4$/, '.jpg') }))
           Object.assign(result, { ok: true, url: posted?.url || posted?.permalink || '' })
         } catch (err) {
           result.error = err.message || 'Failed'

@@ -21,6 +21,7 @@ import { weekReviewWeekday } from '@/config/social'
 import { publishWeekReview } from '@/libs/week-review-publish'
 import { runRay } from '@/libs/ray/run'
 import { commentLiveShorts } from '@/libs/fables/comments'
+import { crossPostFables } from '@/libs/fables/crosspost'
 import { runDuePosts } from '@/libs/shal-social/run'
 import { draftTrend, postTrend } from '@/libs/trends/run'
 import { sendTodayBrief } from '@/libs/shal-brief'
@@ -33,6 +34,7 @@ import { sendTodayBrief } from '@/libs/shal-brief'
  * 4) Fridays: week in review, as its own run (Threads thread + Short need the time)
  * 4b) Ray videos, as their own run: collect from Higgsfield, post the day's, send the next
  * 4c) today's trend card is drafted in its own run (`?trend=draft`); the second cron (17:00 UTC, `?trend=1`) posts it once approved
+ *     and kicks the fable cross-posts (`?fablePosts=1`: fables and fable Shorts already live on YouTube, to the other networks)
  * 5) optional ShalConnects outreach (SHALCONNECTS_OUTREACH_CRON=1) via kicked follow-up.
  * 6) due personal posts (ShalConnects dashboard → Post), as their own run via `?personalPosts=1`.
  * 7) ShalConnects Today headlines, refreshed in this run.
@@ -69,6 +71,7 @@ async function handleGet(req) {
 
     const trendRun = { 1: ['Trend post', postTrend], draft: ['Trend draft', draftTrend] }[url.searchParams.get('trend')]
     if (trendRun) {
+      if (url.searchParams.get('trend') === '1') await kickCron('fablePosts=1')
       return NextResponse.json({ ok: true, trend: await step(...trendRun) })
     }
 
@@ -78,6 +81,10 @@ async function handleGet(req) {
 
     if (url.searchParams.get('ray') === '1') {
       return NextResponse.json({ ok: true, ray: await step('Ray videos', runRay) })
+    }
+
+    if (url.searchParams.get('fablePosts') === '1') {
+      return NextResponse.json({ ok: true, fablePosts: await step('Fable cross-posts', crossPostFables) })
     }
 
     if (url.searchParams.get('fableComments') === '1') {

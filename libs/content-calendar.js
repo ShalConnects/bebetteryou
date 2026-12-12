@@ -5,6 +5,12 @@ import { adminDay, rayBadges, trendBadges, trendStatus } from '@/libs/dashboard-
 import { fableStatus } from '@/libs/fables/plan'
 
 /** Fixed row order under the quote, each with its toggle label. */
+/** " · also on facebook, linkedin" once a fable video has been cross-posted. */
+const shared = (task) => {
+  const on = (task?.results || []).filter((r) => r.ok).map((r) => r.id)
+  return on.length ? ` · also on ${on.join(', ')}` : ''
+}
+
 export const LANES = [
   ['video', 'Video'],
   ['ray', 'Ray'],
@@ -43,14 +49,14 @@ export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], t
     ...fables.fables.map((f) => ({
       lane: 'video',
       at: f.liveAt,
-      text: `#${f.n} ${f.name}`,
+      text: `#${f.n} ${f.name}${shared(tasks[`fable-${f.n}`])}`,
       badge: fableStatus(f, tasks[`fable-${f.n}`], now),
       item: f,
     })),
     ...shorts.map((s) => ({
       lane: 'short',
       at: s.publishAt,
-      text: `Short ${s.n} · from #${s.parent} ${fable[s.parent].name}${tasks[`short-${s.n}`]?.link ? ' ✓' : ''}`,
+      text: `Short ${s.n} · from #${s.parent} ${fable[s.parent].name}${tasks[`short-${s.n}`]?.link ? ' ✓' : ''}${shared(tasks[`short-${s.n}`])}`,
     })),
   ]
   return chips.reduce((m, { at, day, ...chip }) => ((m[day || adminDay(at)] ||= []).push(chip), m), {})

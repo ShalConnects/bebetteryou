@@ -17,7 +17,8 @@
     "pinterest:boards": "node scripts/pinterest-boards.mjs",
     "threads:me": "node scripts/threads-me.mjs",
     "pinterest:auth": "node scripts/pinterest-auth.mjs",
-    "fable-shorts": "node --env-file=.env.local scripts/upload-fable-shorts.mjs"
+    "fable-shorts": "node --env-file=.env.local scripts/upload-fable-shorts.mjs",
+    "fable-assets": "node --env-file=.env.local scripts/upload-fable-assets.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-sesv2": "^3.1160.0",

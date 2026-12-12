@@ -20,6 +20,41 @@ async function uploadMedia(buffer, keys) {
   return json.data.id
 }
 
+const CHUNK = 4 * 1024 * 1024
+
+/** v2 chunked video upload: initialize, append 4 MB parts, finalize, then wait until X has processed it. */
+async function uploadVideo(buffer, keys) {
+  const base = 'https://api.x.com/2/media/upload'
+  const call = async (url, init = {}, params = {}) => {
+    const q = new URLSearchParams(params).toString()
+    const res = await fetch(q ? `${url}?${q}` : url, {
+      ...init,
+      headers: { ...init.headers, Authorization: oauth1Header(init.method || 'GET', url, params, keys) },
+    })
+    const json = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(json.detail || json.title || json.errors?.[0]?.message || 'X video upload failed')
+    return json.data || {}
+  }
+  const json = (body) => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  const { id } = await call(
+    `${base}/initialize`,
+    json({ media_type: 'video/mp4', total_bytes: buffer.length, media_category: 'tweet_video' })
+  )
+  for (let i = 0; i * CHUNK < buffer.length; i++) {
+    const form = new FormData()
+    form.append('segment_index', String(i))
+    form.append('media', new Blob([buffer.subarray(i * CHUNK, (i + 1) * CHUNK)]))
+    await call(`${base}/${id}/append`, { method: 'POST', body: form })
+  }
+  let info = (await call(`${base}/${id}/finalize`, { method: 'POST' })).processing_info
+  while (info && !['succeeded', 'failed'].includes(info.state)) {
+    await new Promise((r) => setTimeout(r, (info.check_after_secs || 3) * 1000))
+    info = (await call(base, {}, { command: 'STATUS', media_id: id })).processing_info
+  }
+  if (info?.state === 'failed') throw new Error(info.error?.message || 'X could not process the video')
+  return id
+}
+
 async function createTweet(text, mediaId, keys, replyTo) {
   const url = 'https://api.x.com/2/tweets'
   const res = await fetch(url, {
@@ -40,14 +75,18 @@ async function createTweet(text, mediaId, keys, replyTo) {
 }
 
 /**
- * X/Twitter: upload JPEG + tweet (OAuth 1.0a user context). With `ns` (personal accounts) the image is
- * optional, and `replyTo` chains tweets into a thread.
+ * X/Twitter: upload a JPEG (or an MP4 `video`) + tweet (OAuth 1.0a user context). With `ns` (personal
+ * accounts) the media is optional, and `replyTo` chains tweets into a thread.
  */
-export async function postX({ caption, imageBuffer, ns, replyTo }) {
-  if (!imageBuffer?.length && !ns) throw new Error('Image file missing')
+export async function postX({ caption, imageBuffer, video, ns, replyTo }) {
+  if (!imageBuffer?.length && !video?.length && !ns) throw new Error('Image file missing')
   const keys = await resolveXKeys(ns)
   if (!hasXKeys(keys)) throw new Error('X API keys not configured')
 
-  const mediaId = imageBuffer?.length ? await uploadMedia(imageBuffer, keys) : null
+  const mediaId = video?.length
+    ? await uploadVideo(video, keys)
+    : imageBuffer?.length
+      ? await uploadMedia(imageBuffer, keys)
+      : null
   return createTweet(trimCaption(caption), mediaId, keys, replyTo)
 }

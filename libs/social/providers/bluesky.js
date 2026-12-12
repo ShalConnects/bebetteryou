@@ -79,10 +79,10 @@ async function createSession({ handle, password, pds }) {
   return data
 }
 
-/** Bluesky: upload JPEG blob, then create a feed post. Works on localhost. */
-export async function postBluesky({ imageBuffer, quote, caption, aspectRatio }) {
-  if (!imageBuffer?.length) throw new Error('Image file missing')
-  if (imageBuffer.length > BLOB_MAX) throw new Error('Bluesky images must be under 1 MB')
+/** Bluesky: upload a JPEG (or an MP4 `video`) blob, then create a feed post. Works on localhost. */
+export async function postBluesky({ imageBuffer, video, quote, caption, aspectRatio }) {
+  if (!imageBuffer?.length && !video?.length) throw new Error('Image file missing')
+  if (!video && imageBuffer.length > BLOB_MAX) throw new Error('Bluesky images must be under 1 MB')
   const keys = await resolveBlueskyKeys()
   if (!hasBlueskyKeys(keys)) throw new Error('Bluesky not configured')
 
@@ -91,31 +91,25 @@ export async function postBluesky({ imageBuffer, quote, caption, aspectRatio }) 
 
   const blobRes = await fetch(`${keys.pds}/xrpc/com.atproto.repo.uploadBlob`, {
     method: 'POST',
-    headers: { ...auth, 'Content-Type': 'image/jpeg' },
-    body: imageBuffer,
+    headers: { ...auth, 'Content-Type': video ? 'video/mp4' : 'image/jpeg' },
+    body: video || imageBuffer,
   })
   const blobData = await blobRes.json().catch(() => ({}))
   if (!blobRes.ok || !blobData.blob) {
-    throw new Error(blobData.message || blobData.error || 'Bluesky image upload failed')
+    throw new Error(blobData.message || blobData.error || 'Bluesky upload failed')
   }
 
   const text = caption != null ? clipBlueskyText(String(caption)) : blueskyCaption(quote)
   const facets = linkFacets(text)
   const ratio = aspectRatio || { width: quoteCard.width, height: quoteCard.height }
+  const alt = clipBlueskyText(caption || quoteAlt(quote || {}), ALT_MAX)
   const record = {
     $type: 'app.bsky.feed.post',
     text,
     createdAt: new Date().toISOString(),
-    embed: {
-      $type: 'app.bsky.embed.images',
-      images: [
-        {
-          alt: clipBlueskyText(caption || quoteAlt(quote || {}), ALT_MAX),
-          image: blobData.blob,
-          aspectRatio: ratio,
-        },
-      ],
-    },
+    embed: video
+      ? { $type: 'app.bsky.embed.video', video: blobData.blob, alt, aspectRatio: ratio }
+      : { $type: 'app.bsky.embed.images', images: [{ alt, image: blobData.blob, aspectRatio: ratio }] },
   }
   if (facets.length) record.facets = facets
 

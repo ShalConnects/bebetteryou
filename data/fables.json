@@ -1,5 +1,6 @@
 {
   "pattern": "Long fables Tue 9 pm, Thu 2 am, Sun 9 pm BD (Tue 10 am, Wed 3 pm, Sun 10 am ET) · Fable Shorts daily 5 am BD (6 pm ET)",
+  "crossPostFrom": "2026-12-13T00:00:00Z",
   "site": "https://bebetteryou.online",
   "shortsFrom": "2026-12-08T00:00:00Z",
   "shortsDir": "fables/Shorts",
