@@ -247,10 +247,10 @@ export async function retryPost(id) {
   return out
 }
 
-/** Only a post still waiting for its date can be cancelled. */
+/** A post still waiting for its date can be cancelled; a failed one can be removed from the list. */
 export async function cancelPost(id) {
   await connectDB()
-  const { deletedCount } = await ShalSocialPost.deleteOne({ _id: id, status: 'pending' })
+  const { deletedCount } = await ShalSocialPost.deleteOne({ _id: id, status: { $in: ['pending', 'failed'] } })
   if (!deletedCount) throw bad('That post already went out.')
 }
 

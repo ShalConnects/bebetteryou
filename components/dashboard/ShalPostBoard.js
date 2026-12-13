@@ -353,9 +353,9 @@ export default function ShalPostBoard() {
                       Edit
                     </button>
                   ) : null}
-                  {p.status === 'pending' ? (
+                  {p.status === 'pending' || p.status === 'failed' ? (
                     <button type="button" className="btn btn-danger" disabled={Boolean(busy)} onClick={() => run(`cancel-${p.id}`, { action: 'cancel', id: p.id })}>
-                      Cancel
+                      {p.status === 'failed' ? 'Remove' : 'Cancel'}
                     </button>
                   ) : null}
                 </div>
