@@ -61,6 +61,7 @@ export function uploadKit(text) {
     command: `cd ~/Projects/BeBetterYou && cat > fables/chats/${name}.txt <<'END_OF_CHAT'\n${chat}\nEND_OF_CHAT\nsh fables/_pipeline/chat.sh ${name}`,
     file: `fables/chats/${name}/${name}.mp4`,
     subtitles: `${name}.srt`,
+    thumbnail: `${name} thumbnail.png`,
     fields: [
       ['Title', `${title} 😅 ${title === 'Me vs My Brain' ? '' : 'Me vs My Brain '}#shorts`],
       ['Description', `${lesson} ${ask} #motivation #selfimprovement`],

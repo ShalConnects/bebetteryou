@@ -16,9 +16,9 @@ const dayLabel = (day) =>
 function NextSteps({ kit }) {
   return (
     <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
-      <li>Paste in Terminal on your Mac and press Enter.</li>
+      <li>Paste in Terminal on your Mac and press Enter. For another thumbnail headline, first add a line like “hook: MY SOUL IS PETTY”.</li>
       <li className="break-words">
-        In YouTube Studio, upload {kit.file} and add {kit.subtitles} as subtitles.
+        In YouTube Studio, upload {kit.file}, add {kit.subtitles} as subtitles and use “{kit.thumbnail}” as the thumbnail.
       </li>
       {kit.fields.map(([label, value]) => (
         <li key={label} className="space-y-1">
