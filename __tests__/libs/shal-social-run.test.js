@@ -14,6 +14,7 @@ jest.mock('@/libs/integrations/store', () => ({
 jest.mock('@/libs/social/providers/linkedin', () => ({ postLinkedIn: (...a) => mockPost.linkedin(...a) }))
 jest.mock('@/libs/social/providers/facebook', () => ({ postFacebook: (...a) => mockPost.facebook(...a) }))
 jest.mock('@/libs/social/providers/x', () => ({ postX: (...a) => mockPost.x(...a) }))
+jest.mock('@/libs/social/video-posters', () => ({ fetchBuffer: async () => Buffer.from('mp4') }))
 jest.mock('@/models/ShalSocialPost', () => ({
   __esModule: true,
   default: {
@@ -50,6 +51,17 @@ describe('personal posts', () => {
       ['two', '100', false],
     ])
     expect(out.results.x.url).toBe('https://x.com/i/web/status/100')
+  })
+
+  it('posts a video natively: on the first tweet, to LinkedIn and by URL to Facebook', async () => {
+    mockPost.facebook.mockResolvedValue({ url: 'https://fb/1' })
+    const videoUrl = 'https://example.com/clip.mp4'
+    const out = await createPost({ text: 'hello', posts: { ...posts, facebook: { text: 'hi' } }, videoUrl })
+    expect(out.status).toBe('done')
+    expect(mockPost.x.mock.calls.map(([a]) => Boolean(a.video))).toEqual([true, false])
+    expect(mockPost.linkedin.mock.calls[0][0].video).toEqual(Buffer.from('mp4'))
+    expect(mockPost.facebook.mock.calls[0][0].videoUrl).toBe(videoUrl)
+    await expect(createPost({ text: 'hi', posts, videoUrl: 'http://x/a.mov' })).rejects.toThrow(/mp4/)
   })
 
   it('retries only the networks that failed', async () => {

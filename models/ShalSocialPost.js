@@ -12,6 +12,8 @@ const ShalSocialPostSchema = new mongoose.Schema(
     hasImage: { type: Boolean, default: false },
     /** JPEG, base64. */
     image: { type: String, default: '' },
+    /** Public MP4 posted natively instead of an image (fetched when the post runs). */
+    videoUrl: { type: String, default: '' },
     runAt: { type: Date, default: Date.now },
     status: { type: String, enum: ['draft', 'pending', 'running', 'done', 'failed'], default: 'pending' },
     /** { linkedin: { ok, url, error, warn } } */

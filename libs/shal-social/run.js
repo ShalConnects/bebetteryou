@@ -4,6 +4,7 @@ import { getIntegration, markIntegrationOk, saveIntegration } from '@/libs/integ
 import { postFacebook } from '@/libs/social/providers/facebook'
 import { postLinkedIn } from '@/libs/social/providers/linkedin'
 import { postX } from '@/libs/social/providers/x'
+import { fetchBuffer } from '@/libs/social/video-posters'
 import { adapt, SEP } from './adapt'
 import { resolveXKeys } from '@/libs/integrations/credentials'
 import { hasXKeys } from '@/libs/social/oauth'
@@ -15,13 +16,13 @@ const STALE_MS = 15 * 60 * 1000
 const bad = (message) => Object.assign(new Error(message), { status: 400 })
 
 /** A post to X is a thread when the text has several parts; the link is the last one. */
-async function postThread({ text }, image) {
+async function postThread({ text }, { image, video }) {
   let first
   let prev
   const parts = text.split(SEP).map((p) => p.trim()).filter(Boolean)
   for (const [i, part] of parts.entries()) {
     try {
-      const res = await postX({ caption: part, imageBuffer: i ? undefined : image, ns: NS, replyTo: prev })
+      const res = await postX({ caption: part, imageBuffer: i ? undefined : image, video: i ? undefined : video, ns: NS, replyTo: prev })
       prev = res.data.id
       first ||= prev
     } catch (error) {
@@ -32,8 +33,8 @@ async function postThread({ text }, image) {
 }
 
 const posters = {
-  linkedin: ({ text, comment }, image) => postLinkedIn({ caption: text, imageBuffer: image, ns: NS, comment }),
-  facebook: ({ text, comment }, image) => postFacebook({ caption: text, imageBuffer: image, ns: NS, comment }),
+  linkedin: ({ text, comment }, { image, video }) => postLinkedIn({ caption: text, imageBuffer: image, video, ns: NS, comment }),
+  facebook: ({ text, comment }, { image, videoUrl }) => postFacebook({ caption: text, imageBuffer: image, videoUrl, ns: NS, comment }),
   x: postThread,
 }
 
@@ -135,7 +136,7 @@ export async function listPosts() {
 /** Drafts and not-yet-run scheduled posts can be opened and changed. */
 const EDITABLE = { $in: ['draft', 'pending'] }
 
-export async function createPost({ text, posts, image, runAt, draftId }) {
+export async function createPost({ text, posts, image, videoUrl = '', runAt, draftId }) {
   const nets = Object.keys(posts || {})
   if (!String(text || '').trim() || !nets.length) throw bad('Write something and pick a network.')
   const accounts = await accountStatus()
@@ -145,6 +146,7 @@ export async function createPost({ text, posts, image, runAt, draftId }) {
     if (!String(posts[net]?.text || '').trim()) throw bad(`${NETWORKS[net]} text is empty.`)
   }
   checkImage(image)
+  if (videoUrl && (image || !/^https:\/\/\S+\.mp4(\?\S*)?$/i.test(videoUrl))) throw bad('Video must be a public https .mp4 link, without an image.')
   const when = runAt ? new Date(runAt) : new Date()
   if (runAt && !(when > new Date())) throw bad('Pick a future date.')
 
@@ -154,6 +156,7 @@ export async function createPost({ text, posts, image, runAt, draftId }) {
     posts: Object.fromEntries(nets.map((n) => [n, { text: posts[n].text, comment: posts[n].comment || '' }])),
     image: image ? image.split(',')[1] : '',
     hasImage: Boolean(image),
+    videoUrl,
     runAt: when,
   })
   if (draftId) await ShalSocialPost.deleteOne({ _id: draftId, status: EDITABLE })
@@ -162,9 +165,10 @@ export async function createPost({ text, posts, image, runAt, draftId }) {
 
 /**
  * One call for scripts and Claude: the same versions the board would build (adapt), scheduled for
- * `date` (YYYY-MM-DD) or posted now. `imageUrl` is fetched server-side (JPEG only).
+ * `date` (YYYY-MM-DD) or posted now. `imageUrl` is fetched server-side (JPEG only); `videoUrl` (public MP4)
+ * is posted as native video instead.
  */
-export async function quickPost({ text, date, networks = Object.keys(NETWORKS), linkInPost = false, imageUrl }) {
+export async function quickPost({ text, date, networks = Object.keys(NETWORKS), linkInPost = false, imageUrl, videoUrl }) {
   const versions = adapt(text, { linkInPost })
   let image
   if (imageUrl) {
@@ -172,7 +176,7 @@ export async function quickPost({ text, date, networks = Object.keys(NETWORKS), 
     if (!res.ok) throw bad(`Image could not be loaded (${res.status}).`)
     image = `data:image/jpeg;base64,${Buffer.from(await res.arrayBuffer()).toString('base64')}`
   }
-  return createPost({ text, image, posts: Object.fromEntries(networks.map((n) => [n, versions[n]])), runAt: date ? runAtFor(date) : null })
+  return createPost({ text, image, videoUrl, posts: Object.fromEntries(networks.map((n) => [n, versions[n]])), runAt: date ? runAtFor(date) : null })
 }
 
 const checkImage = (image) => {
@@ -215,12 +219,16 @@ export async function runPost(id) {
     { new: true }
   ).lean()
   if (!doc) return null
-  const image = doc.image ? Buffer.from(doc.image, 'base64') : undefined
+  const media = {
+    image: doc.image ? Buffer.from(doc.image, 'base64') : undefined,
+    video: doc.videoUrl ? await fetchBuffer(doc.videoUrl) : undefined,
+    videoUrl: doc.videoUrl || undefined,
+  }
   const results = { ...doc.results }
   for (const [net, content] of Object.entries(doc.posts)) {
     if (results[net]?.ok) continue
     try {
-      const res = await posters[net](content, image)
+      const res = await posters[net](content, media)
       results[net] = { ok: true, url: res.url || '', warn: res.commentError || '' }
       await markIntegrationOk(NS + net)
     } catch (error) {
