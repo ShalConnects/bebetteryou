@@ -14,7 +14,7 @@ jest.mock('@/libs/integrations/store', () => ({
 jest.mock('@/libs/social/providers/linkedin', () => ({ postLinkedIn: (...a) => mockPost.linkedin(...a) }))
 jest.mock('@/libs/social/providers/facebook', () => ({ postFacebook: (...a) => mockPost.facebook(...a) }))
 jest.mock('@/libs/social/providers/x', () => ({ postX: (...a) => mockPost.x(...a) }))
-jest.mock('@/libs/social/video-posters', () => ({ fetchBuffer: async () => Buffer.from('mp4') }))
+global.fetch = async () => ({ arrayBuffer: async () => Buffer.from('mp4') })
 jest.mock('@/models/ShalSocialPost', () => ({
   __esModule: true,
   default: {

@@ -4,7 +4,6 @@ import { getIntegration, markIntegrationOk, saveIntegration } from '@/libs/integ
 import { postFacebook } from '@/libs/social/providers/facebook'
 import { postLinkedIn } from '@/libs/social/providers/linkedin'
 import { postX } from '@/libs/social/providers/x'
-import { fetchBuffer } from '@/libs/social/video-posters'
 import { adapt, SEP } from './adapt'
 import { resolveXKeys } from '@/libs/integrations/credentials'
 import { hasXKeys } from '@/libs/social/oauth'
@@ -221,7 +220,7 @@ export async function runPost(id) {
   if (!doc) return null
   const media = {
     image: doc.image ? Buffer.from(doc.image, 'base64') : undefined,
-    video: doc.videoUrl ? await fetchBuffer(doc.videoUrl) : undefined,
+    video: doc.videoUrl ? Buffer.from(await (await fetch(doc.videoUrl)).arrayBuffer()) : undefined,
     videoUrl: doc.videoUrl || undefined,
   }
   const results = { ...doc.results }
