@@ -348,6 +348,11 @@ export default function ShalPostBoard() {
                       Retry failed
                     </button>
                   ) : null}
+                  {p.status === 'failed' ? (
+                    <button type="button" className="btn btn-outline" disabled={Boolean(busy)} onClick={() => run(`mark-${p.id}`, { action: 'mark-posted', id: p.id, url: window.prompt('Posted it by hand? Paste its link (optional).') || '' })}>
+                      Mark as posted
+                    </button>
+                  ) : null}
                   {p.status === 'pending' ? (
                     <button type="button" className="btn btn-outline" disabled={Boolean(busy)} onClick={() => openDraft(p.id)}>
                       Edit

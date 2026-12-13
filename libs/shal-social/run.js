@@ -247,6 +247,20 @@ export async function retryPost(id) {
   return out
 }
 
+/** For a failed network that was posted by hand: keeps the record, ticks it (with its link, if given) and clears the error. */
+export async function markPosted(id, url = '') {
+  await connectDB()
+  const doc = await ShalSocialPost.findOne({ _id: id, status: 'failed' }).lean()
+  if (!doc) throw bad('Only a failed post can be marked as posted.')
+  const results = { ...doc.results }
+  for (const [net, r] of Object.entries(results)) {
+    if (r.ok) continue
+    results[net] = { ok: true, url: String(url || ''), warn: '', manual: true }
+    await markIntegrationOk(NS + net)
+  }
+  return publicPost(await ShalSocialPost.findByIdAndUpdate(id, { $set: { results, status: 'done' } }, { new: true }).lean())
+}
+
 /** A post still waiting for its date can be cancelled; a failed one can be removed from the list. */
 export async function cancelPost(id) {
   await connectDB()

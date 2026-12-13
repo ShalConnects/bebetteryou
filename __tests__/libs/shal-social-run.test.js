@@ -29,11 +29,12 @@ jest.mock('@/models/ShalSocialPost', () => ({
     updateOne: async ({ _id }, { $set }) => {
       for (const [k, v] of Object.entries($set)) keep(_id).results[k.replace('results.', '')] = v
     },
+    findOne: ({ _id, status }) => ({ lean: async () => (keep(_id)?.status === status ? { ...keep(_id) } : null) }),
     findByIdAndUpdate: (id, { $set }) => ({ lean: async () => Object.assign(keep(id), $set) }),
   },
 }))
 
-import { createPost, quickPost, retryPost } from '@/libs/shal-social/run'
+import { createPost, markPosted, quickPost, retryPost } from '@/libs/shal-social/run'
 
 const posts = { linkedin: { text: 'hello', comment: 'c' }, x: { text: 'one\n---\ntwo' } }
 describe('personal posts', () => {
@@ -89,5 +90,14 @@ describe('personal posts', () => {
     expect(Object.keys(doc.posts)).toEqual(['linkedin', 'x', 'facebook'])
     expect(doc.posts.linkedin.comment).toBe('https://example.com')
     expect(mockPost.linkedin).not.toHaveBeenCalled()
+  })
+
+  it('marks a failed network as posted by hand, keeping the record and the working ones', async () => {
+    mockDocs.f1 = { _id: 'f1', text: 't', posts: {}, status: 'failed', results: { linkedin: { ok: true, url: 'https://li/1' }, x: { ok: false, error: 'too long' } } }
+    const out = await markPosted('f1', 'https://x.com/i/web/status/9')
+    expect(out.status).toBe('done')
+    expect(out.results.linkedin.url).toBe('https://li/1')
+    expect(out.results.x).toMatchObject({ ok: true, url: 'https://x.com/i/web/status/9', manual: true })
+    await expect(markPosted('f1')).rejects.toThrow('Only a failed post')
   })
 })
