@@ -83,7 +83,7 @@ export const chatDue = (day, now = new Date()) => new Date(`${day}T23:00:00+06:0
 /** Today-page items: planned chats whose time has passed and whose comment isn't pinned yet. */
 export const chatAlerts = (ideas, now = new Date()) =>
   ideas
-    .filter((i) => i.day && !i.done && chatDue(i.day, now))
+    .filter((i) => i.day && !i.pinned && chatDue(i.day, now))
     .map((i) => ({
       variant: 'warn',
       label: 'Chat',

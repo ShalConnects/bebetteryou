@@ -74,7 +74,7 @@ export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], w
       editor: 'chat',
       day: i.day,
       text: `YT chat · ${uploadKit(i.text).title} · ${ytTrends.time}`,
-      badge: i.done ? ['default', 'Posted'] : chatDue(i.day, now) ? ['warn', 'Pin comment due'] : ['muted', 'Planned'],
+      badge: i.pinned ? ['default', 'Posted'] : chatDue(i.day, now) ? ['warn', 'Pin comment due'] : ['muted', 'Planned'],
       item: i,
     })),
   ]

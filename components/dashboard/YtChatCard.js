@@ -31,7 +31,7 @@ function NextSteps({ kit }) {
   )
 }
 
-/** One YT idea. "Copy chat" also puts it on the calendar, on the first day not in `taken`. */
+/** One YT idea. "Copy chat" also ticks it on the Ideas page and puts it on the first calendar day not in `taken`. */
 export default function YtChatCard({ idea, taken = [] }) {
   const router = useRouter()
   const [open, setOpen] = useState(Boolean(idea.day)) // a planned chat shows its steps
@@ -56,7 +56,7 @@ export default function YtChatCard({ idea, taken = [] }) {
     if (!kit) return
     setOpen(true)
     // An hour ahead, so after 11 pm the next free day starts tomorrow.
-    if (!idea.day) save({ day: nextFreeDay(taken, adminDay(Date.now() + 3_600_000)) })
+    if (!idea.day || !idea.done) save({ day: idea.day || nextFreeDay(taken, adminDay(Date.now() + 3_600_000)), done: true })
   }
 
   return (
@@ -64,15 +64,15 @@ export default function YtChatCard({ idea, taken = [] }) {
       <p className="whitespace-pre-line break-words text-sm text-muted-foreground">{idea.text}</p>
       {idea.day ? (
         <p className="text-sm text-paper">
-          {idea.done ? 'Posted' : 'Planned'}: {dayLabel(idea.day)}, {ytTrends.time}
+          {idea.pinned ? 'Posted' : 'Planned'}: {dayLabel(idea.day)}, {ytTrends.time}
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={onCopy}>{kit ? 'Copy chat' : 'Copy topic'}</Button>
-        {idea.day && !idea.done ? (
+        {idea.day && !idea.pinned ? (
           <>
-            <Button size="sm" onClick={() => save({ done: true })}>Comment pinned</Button>
-            <Button size="sm" variant="ghost" onClick={() => save({ day: '' })}>Remove</Button>
+            <Button size="sm" onClick={() => save({ pinned: true })}>Comment pinned</Button>
+            <Button size="sm" variant="ghost" onClick={() => save({ day: '', done: false })}>Remove</Button>
           </>
         ) : null}
       </div>

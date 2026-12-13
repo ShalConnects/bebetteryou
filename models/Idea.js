@@ -7,6 +7,7 @@ const IdeaSchema = new mongoose.Schema(
     tag: { type: String, default: '' },
     done: { type: Boolean, default: false },
     day: { type: String, default: '' }, // planned post day, "YYYY-MM-DD"
+    pinned: { type: Boolean, default: false }, // the planned chat is live and its comment pinned
   },
   { timestamps: true }
 )

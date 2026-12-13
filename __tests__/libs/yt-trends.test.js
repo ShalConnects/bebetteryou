@@ -49,6 +49,8 @@ describe('yt trends', () => {
     const ideas = [{ text: 'title: Inner Peace\nlesson: Go.', day: '2026-12-14', done: false }]
     expect(chatAlerts(ideas, new Date('2026-12-14T16:59:00Z'))).toEqual([])
     expect(chatAlerts(ideas, new Date('2026-12-14T17:00:00Z'))[0].text).toBe('Inner Peace: post and pin the comment')
-    expect(chatAlerts([{ ...ideas[0], done: true }], new Date('2026-12-20T00:00:00Z'))).toEqual([])
+    // Copying ticks the idea (`done`); only the pin tick ends the reminder.
+    expect(chatAlerts([{ ...ideas[0], done: true }], new Date('2026-12-20T00:00:00Z'))).toHaveLength(1)
+    expect(chatAlerts([{ ...ideas[0], pinned: true }], new Date('2026-12-20T00:00:00Z'))).toEqual([])
   })
 })

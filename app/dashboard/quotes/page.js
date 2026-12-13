@@ -67,9 +67,9 @@ export default async function AdminQuotesPage({ searchParams }) {
   ])
   const yt = (await readIdeas()).filter((i) => i.tag === ytTrends.tag)
   const chats = yt.filter((i) => i.day && hasChat(i.text))
-  // Planned chats stay in the list; `count` limits only the unplanned ones.
+  // Planned chats stay in the list until pinned; `count` limits only the unused ones.
   let fresh = 0
-  const ytIdeas = yt.filter((i) => !i.done && (i.day || ++fresh <= ytTrends.count))
+  const ytIdeas = yt.filter((i) => (i.day ? !i.pinned : !i.done && ++fresh <= ytTrends.count))
   const postsBySlug = await readPostsBySlugs(schedules.map((s) => s.slug))
   const lanes = laneChips({ rays: ray.items, trends, fables, shorts: shortSlots(fables), whoWins: whoWins.episodes, chats, tasks })
   const tagOptions = tagNames(lane.tagCatalog)
