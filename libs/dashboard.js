@@ -22,7 +22,7 @@ import {
 import { shalAlerts } from '@/libs/shal-social/alerts'
 import fables from '@/data/fables.json'
 import { fableAlerts } from '@/libs/fables/plan'
-import { whoWinsAlerts } from '@/libs/fables/whowins'
+import { researchAlerts, whoWinsAlerts } from '@/libs/fables/whowins'
 import whoWins from '@/data/whowins.json'
 import { readFableTasks } from '@/libs/fables/store'
 import { countOpenIdeas } from '@/libs/ideas/store'
@@ -86,7 +86,7 @@ export async function adminOverview(quotes) {
         'Fable alerts',
         async () => {
           const tasks = await readFableTasks()
-          return [...fableAlerts(fables, tasks), ...whoWinsAlerts(whoWins, tasks)]
+          return [...researchAlerts(), ...fableAlerts(fables, tasks), ...whoWinsAlerts(whoWins, tasks)]
         },
         []
       ),
