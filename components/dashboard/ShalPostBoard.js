@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { DashError, DashPanel } from '@/components/dashboard/ui'
 import { toast } from '@/components/dashboard/toast'
 import PostCalendar from '@/components/dashboard/shal/PostCalendar'
-import { adapt, SEP } from '@/libs/shal-social/adapt'
+import { adapt, SEP, xLength } from '@/libs/shal-social/adapt'
 import { FIELDS, NETWORKS, postWhen, runAtFor } from '@/libs/shal-social/networks'
 
 const NETS = Object.keys(NETWORKS)
@@ -249,8 +249,8 @@ export default function ShalPostBoard() {
                     <ol className="space-y-2">
                       {parts.map((p, i) => (
                         <li key={i} className="rounded-md border border-border p-2 text-xs">
-                          <p className={`mb-1 ${p.trim().length > 280 ? 'text-red-300' : 'text-muted-foreground'}`}>
-                            {i + 1}/{parts.length} · {p.trim().length}/280
+                          <p className={`mb-1 ${xLength(p.trim()) > 280 ? 'text-red-300' : 'text-muted-foreground'}`}>
+                            {i + 1}/{parts.length} · {xLength(p.trim())}/280
                           </p>
                           <p className="whitespace-pre-wrap">{p.trim()}</p>
                         </li>

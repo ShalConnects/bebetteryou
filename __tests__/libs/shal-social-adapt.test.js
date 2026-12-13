@@ -1,4 +1,4 @@
-import { adapt, chunk, SEP } from '@/libs/shal-social/adapt'
+import { adapt, chunk, SEP, xLength } from '@/libs/shal-social/adapt'
 
 describe('personal post adapter', () => {
   const link = 'https://shalconnects.com/work'
@@ -25,6 +25,14 @@ describe('personal post adapter', () => {
       expect(p.length).toBeLessThanOrEqual(280)
       expect(p).toContain(`(${i + 1}/${parts.length})`)
     })
+  })
+
+  it('counts as X does, so bullets and bare domains still split into a thread', () => {
+    const post = `${'• Deep work, block one\n'.repeat(11)}\nshalconnects.com`
+    expect(post.length).toBeLessThanOrEqual(280)
+    const parts = adapt(post).x.text.split(SEP)
+    expect(parts.length).toBeGreaterThan(1)
+    parts.forEach((p) => expect(xLength(p)).toBeLessThanOrEqual(280))
   })
 
   it('keeps a short post as one tweet', () => {

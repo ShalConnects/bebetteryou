@@ -3,6 +3,11 @@ export const SEP = '\n---\n'
 
 const URL_RE = /https?:\/\/\S+/g
 const TAG = /#[\p{L}\p{N}_]+/gu
+const X_LINK = /https?:\/\/\S+|\b(?:[\w-]+\.)+(?:com|net|org|io|co|app|dev|cash|online)\b(?:\/\S*)?/gi
+const X_WIDE = /[^\u0000-\u10FF\u2000-\u200D\u2010-\u201F\u2032-\u2037]/gu
+
+/** Length as X counts it: a link (bare domain too) is 23; emoji and symbols like "•" are 2. */
+export const xLength = (text) => text.replace(X_LINK, 'x'.repeat(23)).replace(/\uFE0F/g, '').replace(X_WIDE, 'xx').length
 
 /** Keeps the first `max` hashtags; extras on a hashtag-only line go, extras inside a sentence lose the "#". */
 function capTags(text, max) {
@@ -19,13 +24,15 @@ function capTags(text, max) {
 }
 
 /** Pieces of at most `max` characters, cut at a sentence end when there is one near the limit. */
-export function chunk(text, max) {
+export function chunk(text, max, size = (s) => s.length) {
   const out = []
   let rest = text.trim()
-  while (rest.length > max) {
-    const cut = rest.slice(0, max)
+  while (size(rest) > max) {
+    let fit = Math.min(max, rest.length)
+    while (size(rest.slice(0, fit)) > max) fit--
+    const cut = rest.slice(0, fit)
     const stop = Math.max(...['. ', '? ', '! ', '\n'].map((s) => cut.lastIndexOf(s)))
-    const end = stop > max * 0.4 ? stop + 1 : cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : max
+    const end = stop > fit * 0.4 ? stop + 1 : cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : fit
     out.push(rest.slice(0, end).trim())
     rest = rest.slice(end).trim()
   }
@@ -42,7 +49,7 @@ function paragraphs(text) {
 
 /** A single post, or a numbered thread, with the link as the last reply. */
 function thread(text, links) {
-  const parts = text.length <= 280 ? [text] : chunk(text, 268)
+  const parts = xLength(text) <= 280 ? [text] : chunk(text, 268, xLength)
   const numbered = parts.length > 1 ? parts.map((p, i) => `${p} (${i + 1}/${parts.length})`) : parts
   return links.length ? [...numbered, links.join('\n')] : numbered
 }
