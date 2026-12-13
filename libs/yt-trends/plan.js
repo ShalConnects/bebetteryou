@@ -44,3 +44,26 @@ export function ideaText(video, chat = '') {
 
 /** An idea's chat can be turned into a video (a bare topic can't). */
 export const hasChat = (text) => /^lesson:/im.test(text)
+
+const setting = (text, name) => text.match(new RegExp(`^${name}:[ \\t]*(.+)$`, 'im'))?.[1].trim() || ''
+const sentence = (s) => s.trim().replace(/^./, (c) => c.toUpperCase()).replace(/([^.?!])$/, '$1.')
+
+/** What a chat needs to become a Short: one Terminal command and the upload texts. */
+export function uploadKit(text) {
+  const title = setting(text, 'title') || 'Me vs My Brain'
+  const name = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'short'
+  const ask = setting(text, 'ask').replace(/^./, (c) => c.toUpperCase()).replace(/[.?!]*$/, '?')
+  const lesson = setting(text, 'lesson').split('/').filter(Boolean).map(sentence).join(' ')
+  // The space after "!" stops the Mac's shell treating it as a history command.
+  const chat = text.replace(/!(?=\S)/g, '! ')
+  return {
+    command: `cd ~/Projects/BeBetterYou && cat > fables/chats/${name}.txt <<'END_OF_CHAT'\n${chat}\nEND_OF_CHAT\nsh fables/_pipeline/chat.sh ${name}`,
+    file: `fables/chats/${name}/${name}.mp4`,
+    subtitles: `${name}.srt`,
+    fields: [
+      ['Title', `${title} 😅 ${title === 'Me vs My Brain' ? '' : 'Me vs My Brain '}#shorts`],
+      ['Description', `${lesson} ${ask} #motivation #selfimprovement`],
+      ['Pin comment', `${ask} Tell me yours 👇`],
+    ],
+  }
+}

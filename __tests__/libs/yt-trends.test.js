@@ -1,4 +1,4 @@
-import { hasChat, ideaText, isResearchDay, rankShorts, seconds } from '@/libs/yt-trends/plan'
+import { hasChat, ideaText, isResearchDay, rankShorts, seconds, uploadKit } from '@/libs/yt-trends/plan'
 
 const video = (id, channelId, views, duration = 'PT30S') => ({
   id,
@@ -24,5 +24,16 @@ describe('yt trends', () => {
   it('runs on Monday and Thursday, Bangladesh time', () => {
     expect(isResearchDay(new Date('2026-12-13T18:01:00Z'))).toBe(true)
     expect(isResearchDay(new Date('2026-12-15T10:00:00Z'))).toBe(false)
+  })
+
+  it('turns a chat into one command and the upload texts', () => {
+    const kit = uploadKit('title: Inner Peace\nme: Get up!now\nlesson: let go / keep pens\nask: can you forgive petty things')
+    expect(kit.command).toContain("cat > fables/chats/inner-peace.txt <<'END_OF_CHAT'\ntitle: Inner Peace\nme: Get up! now")
+    expect(kit.command.endsWith('END_OF_CHAT\nsh fables/_pipeline/chat.sh inner-peace')).toBe(true)
+    expect(kit.fields.map(([, v]) => v)).toEqual([
+      'Inner Peace 😅 Me vs My Brain #shorts',
+      'Let go. Keep pens. Can you forgive petty things? #motivation #selfimprovement',
+      'Can you forgive petty things? Tell me yours 👇',
+    ])
   })
 })
