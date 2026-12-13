@@ -3,6 +3,7 @@ import { ray } from '@/config/ray'
 import { trends } from '@/config/trends'
 import { adminDay, rayBadges, trendBadges, trendStatus } from '@/libs/dashboard-ops'
 import { fableStatus } from '@/libs/fables/plan'
+import { whoWinsStatus } from '@/libs/fables/whowins'
 
 /** Fixed row order under the quote, each with its toggle label. */
 /** " · also on facebook, linkedin" once a fable video has been cross-posted. */
@@ -29,7 +30,7 @@ export function emptyText(lane, day, today) {
 /**
  * Bangladesh day → chips [{ lane, text, badge?, item? }]. `item` is what that lane's editor needs.
  */
-export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], tasks = {} }, now = new Date()) {
+export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], whoWins = [], tasks = {} }, now = new Date()) {
   const fable = Object.fromEntries(fables.fables.map((f) => [f.n, f]))
   const chips = [
     ...rays.map((r) => ({
@@ -57,6 +58,13 @@ export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], t
       lane: 'short',
       at: s.publishAt,
       text: `Short ${s.n} · from #${s.parent} ${fable[s.parent].name}${tasks[`short-${s.n}`]?.link ? ' ✓' : ''}${shared(tasks[`short-${s.n}`])}`,
+    })),
+    ...whoWins.map((e) => ({
+      lane: 'short',
+      at: e.liveAt,
+      text: `Who Wins ${e.n} · vs ${e.name}`,
+      badge: whoWinsStatus(e, tasks[`whowins-${e.n}`], now),
+      item: e,
     })),
   ]
   return chips.reduce((m, { at, day, ...chip }) => ((m[day || adminDay(at)] ||= []).push(chip), m), {})

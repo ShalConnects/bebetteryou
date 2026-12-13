@@ -1,0 +1,9 @@
+{
+  "episodes": [
+    {"n": 1, "name": "Snooze", "liveAt": "2026-12-13T01:00:00Z", "link": "https://youtube.com/shorts/JSl3QjJU2tA", "comment": "Be honest 👇 How many times do you hit snooze? ⏰"},
+    {"n": 2, "name": "Phone", "liveAt": "2026-12-14T01:00:00Z", "link": "https://youtube.com/shorts/JSEOT1jgeUU", "comment": "What steals most of your time on your phone? 👇📱"},
+    {"n": 3, "name": "Tomorrow", "liveAt": "2026-12-15T01:00:00Z", "link": "https://youtube.com/shorts/2wYE6RsKPns", "comment": "What have you been leaving for \"tomorrow\"? Start it today 👇🌱"},
+    {"n": 4, "name": "Sofa", "liveAt": "2026-12-16T01:00:00Z", "link": "https://youtube.com/shorts/TQj2h0_PYr0", "comment": "What's the one small step you'll take today? 👇🚶"},
+    {"n": 5, "name": "Excuses", "liveAt": "2026-12-17T01:00:00Z", "link": "https://youtube.com/shorts/C4_tmk2om1U", "comment": "Which excuse do you use the most? Be honest 👇"}
+  ]
+}

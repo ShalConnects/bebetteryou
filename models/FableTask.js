@@ -1,6 +1,6 @@
 import mongoose from 'mongoose'
 
-/** One fable (`fable-3`) or fable Short (`short-14`): its YouTube link, ticked tasks, uploaded file and cross-post results. */
+/** One fable (`fable-3`) fable Short (`short-14`) or Who Wins Short (`whowins-2`): its YouTube link, ticked tasks, uploaded file and cross-post results. */
 const FableTaskSchema = new mongoose.Schema(
   {
     key: { type: String, required: true, unique: true },

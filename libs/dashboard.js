@@ -22,6 +22,8 @@ import {
 import { shalAlerts } from '@/libs/shal-social/alerts'
 import fables from '@/data/fables.json'
 import { fableAlerts } from '@/libs/fables/plan'
+import { whoWinsAlerts } from '@/libs/fables/whowins'
+import whoWins from '@/data/whowins.json'
 import { readFableTasks } from '@/libs/fables/store'
 import { countOpenIdeas } from '@/libs/ideas/store'
 import { nextQuoteN } from './quotes-store'
@@ -80,7 +82,14 @@ export async function adminOverview(quotes) {
       upcoming: upcomingPending(schedules, 3),
       brokenSocial: social.filter((n) => n.lastError),
       shalAlerts: await settle('ShalConnects alerts', shalAlerts, []),
-      fableAlerts: await settle('Fable alerts', async () => fableAlerts(fables, await readFableTasks()), []),
+      fableAlerts: await settle(
+        'Fable alerts',
+        async () => {
+          const tasks = await readFableTasks()
+          return [...fableAlerts(fables, tasks), ...whoWinsAlerts(whoWins, tasks)]
+        },
+        []
+      ),
       openIdeas: await settle('Ideas', countOpenIdeas, 0),
       weekReviewMisses: weekMisses.map(([id]) => social.find((n) => n.id === id)?.label || id),
       emptyDays: emptyPostDays(schedules, 3),

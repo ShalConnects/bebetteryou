@@ -5,8 +5,9 @@ import QuoteManager from '@/components/dashboard/QuoteManager'
 import QuoteEditor from '@/components/dashboard/QuoteEditor'
 import { RayItem } from '@/components/dashboard/RayBoard'
 import TrendBoard, { TrendItem } from '@/components/dashboard/TrendBoard'
-import { FableRow } from '@/components/dashboard/FableBoard'
+import { FableRow, WhoWinsRow } from '@/components/dashboard/FableBoard'
 import fables from '@/data/fables.json'
+import whoWins from '@/data/whowins.json'
 import { shortSlots, shortsToUpload } from '@/libs/fables/plan'
 import { readFableTasks } from '@/libs/fables/store'
 import BulkAdd from '@/components/dashboard/BulkAdd'
@@ -60,13 +61,14 @@ export default async function AdminQuotesPage({ searchParams }) {
     pickWeekReviewQuotes(quotes, fridayWeekRange()),
   ])
   const postsBySlug = await readPostsBySlugs(schedules.map((s) => s.slug))
-  const lanes = laneChips({ rays: ray.items, trends, fables, shorts: shortSlots(fables), tasks })
+  const lanes = laneChips({ rays: ray.items, trends, fables, shorts: shortSlots(fables), whoWins: whoWins.episodes, tasks })
   const tagOptions = tagNames(lane.tagCatalog)
   const trendDay = new Date().toISOString().slice(0, 10)
   const editor = {
     quote: (quote) => <QuoteEditor quote={quote} tagOptions={tagOptions} themeOptions={themeOptions} />,
     ray: (item) => <RayItem item={item} />,
     trend: (item) => <TrendItem item={item} today={trendDay} />,
+    short: (episode) => <WhoWinsRow episode={episode} tasks={tasks} />,
     video: (fable) => <FableRow fable={fable} data={fables} tasks={tasks} />,
   }
   const toUpload = shortsToUpload(fables, tasks).length

@@ -10,7 +10,7 @@ async function handlePost(request) {
     const auth = await requireAdmin()
     if (auth instanceof NextResponse) return auth
     const { key, link, done } = (await request.json().catch(() => null)) || {}
-    if (!/^(fable|short)-\d+$/.test(String(key))) return NextResponse.json({ error: 'Bad key' }, { status: 400 })
+    if (!/^(fable|short|whowins)-\d+$/.test(String(key))) return NextResponse.json({ error: 'Bad key' }, { status: 400 })
     return NextResponse.json({ task: await saveFableTask(key, { link, done }) })
   } catch (error) {
     logError('Fables save failed', error)
