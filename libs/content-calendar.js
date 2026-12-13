@@ -5,7 +5,7 @@ import { ytTrends } from '@/config/yt-trends'
 import { adminDay, rayBadges, trendBadges, trendStatus } from '@/libs/dashboard-ops'
 import { fableStatus } from '@/libs/fables/plan'
 import { whoWinsStatus } from '@/libs/fables/whowins'
-import { uploadKit } from '@/libs/yt-trends/plan'
+import { chatDue, uploadKit } from '@/libs/yt-trends/plan'
 
 /** Fixed row order under the quote, each with its toggle label. */
 /** " · also on facebook, linkedin" once a fable video has been cross-posted. */
@@ -74,7 +74,7 @@ export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], w
       editor: 'chat',
       day: i.day,
       text: `YT chat · ${uploadKit(i.text).title} · ${ytTrends.time}`,
-      badge: i.done ? ['default', 'Posted'] : i.day < adminDay(now) ? ['warn', 'Not posted'] : ['muted', 'Planned'],
+      badge: i.done ? ['default', 'Posted'] : chatDue(i.day, now) ? ['warn', 'Pin comment due'] : ['muted', 'Planned'],
       item: i,
     })),
   ]

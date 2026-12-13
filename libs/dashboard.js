@@ -23,10 +23,10 @@ import { shalAlerts } from '@/libs/shal-social/alerts'
 import fables from '@/data/fables.json'
 import { fableAlerts } from '@/libs/fables/plan'
 import { whoWinsAlerts } from '@/libs/fables/whowins'
-import { researchAlerts } from '@/libs/yt-trends/plan'
+import { chatAlerts, researchAlerts } from '@/libs/yt-trends/plan'
 import whoWins from '@/data/whowins.json'
 import { readFableTasks } from '@/libs/fables/store'
-import { countOpenIdeas } from '@/libs/ideas/store'
+import { countOpenIdeas, readIdeas } from '@/libs/ideas/store'
 import { nextQuoteN } from './quotes-store'
 import { isThought } from './thought'
 
@@ -87,7 +87,7 @@ export async function adminOverview(quotes) {
         'Fable alerts',
         async () => {
           const tasks = await readFableTasks()
-          return [...researchAlerts(), ...fableAlerts(fables, tasks), ...whoWinsAlerts(whoWins, tasks)]
+          return [...researchAlerts(), ...fableAlerts(fables, tasks), ...whoWinsAlerts(whoWins, tasks), ...chatAlerts(await readIdeas())]
         },
         []
       ),

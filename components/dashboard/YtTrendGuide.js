@@ -6,7 +6,7 @@ import { RESEARCH_URL } from '@/libs/yt-trends/plan'
 /** How YouTube video ideas are found and made (Content → YT trend). Not the daily trend card. */
 const STEPS = [
   ['Ideas arrive (Monday and Thursday, 8 pm)', 'Popular Shorts from the last 7 days are ranked by views for their channel size, and AI writes an original chat for each. Read it before using it.'],
-  ['Copy', 'Press Copy chat on the one you like. It goes on the calendar at 11 pm and its next steps open under the card. Press Posted when done.'],
+  ['Copy', 'Press Copy chat on the one you like. It goes on the calendar at 11 pm and its next steps open under the card. Press Comment pinned when done.'],
   ['Make the video', 'Paste into Terminal on your Mac and press Enter. Each video gets its own folder in fables/chats.'],
   ['Make other formats', 'Ask AI, or use a CapCut or Canva template.'],
   ['Publish', 'Upload and schedule in YouTube Studio. Once it is live, post a comment and pin it.'],

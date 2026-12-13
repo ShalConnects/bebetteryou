@@ -32,9 +32,9 @@ function NextSteps({ kit }) {
 }
 
 /** One YT idea. "Copy chat" also puts it on the calendar, on the first day not in `taken`. */
-export default function YtChatCard({ idea, taken = [], defaultOpen = false }) {
+export default function YtChatCard({ idea, taken = [] }) {
   const router = useRouter()
-  const [open, setOpen] = useState(defaultOpen)
+  const [open, setOpen] = useState(Boolean(idea.day)) // a planned chat shows its steps
   const kit = hasChat(idea.text) ? uploadKit(idea.text) : null
 
   async function save(patch) {
@@ -71,7 +71,7 @@ export default function YtChatCard({ idea, taken = [], defaultOpen = false }) {
         <Button size="sm" variant="outline" onClick={onCopy}>{kit ? 'Copy chat' : 'Copy topic'}</Button>
         {idea.day && !idea.done ? (
           <>
-            <Button size="sm" onClick={() => save({ done: true })}>Posted</Button>
+            <Button size="sm" onClick={() => save({ done: true })}>Comment pinned</Button>
             <Button size="sm" variant="ghost" onClick={() => save({ day: '' })}>Remove</Button>
           </>
         ) : null}

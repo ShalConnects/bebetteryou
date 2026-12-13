@@ -76,3 +76,17 @@ export function nextFreeDay(taken, from) {
   while (taken.includes(day)) day = new Date(Date.parse(`${day}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
   return day
 }
+
+/** A planned chat's post time (11 pm Bangladesh) has passed. */
+export const chatDue = (day, now = new Date()) => new Date(`${day}T23:00:00+06:00`) <= now
+
+/** Today-page items: planned chats whose time has passed and whose comment isn't pinned yet. */
+export const chatAlerts = (ideas, now = new Date()) =>
+  ideas
+    .filter((i) => i.day && !i.done && chatDue(i.day, now))
+    .map((i) => ({
+      variant: 'warn',
+      label: 'Chat',
+      text: `${uploadKit(i.text).title}: post and pin the comment`,
+      href: '/dashboard/quotes?section=yt',
+    }))

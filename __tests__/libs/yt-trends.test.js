@@ -1,5 +1,5 @@
 import { laneChips } from '@/libs/content-calendar'
-import { hasChat, ideaText, isResearchDay, nextFreeDay, rankShorts, seconds, uploadKit } from '@/libs/yt-trends/plan'
+import { chatAlerts, hasChat, ideaText, isResearchDay, nextFreeDay, rankShorts, seconds, uploadKit } from '@/libs/yt-trends/plan'
 
 const video = (id, channelId, views, duration = 'PT30S') => ({
   id,
@@ -43,5 +43,12 @@ describe('yt trends', () => {
     const idea = { text: 'title: Inner Peace\nlesson: Go.', day: '2026-12-14', done: false }
     const [chip] = laneChips({ fables: { fables: [] }, chats: [idea] }, new Date('2026-12-13T10:00:00Z'))['2026-12-14']
     expect(chip).toMatchObject({ lane: 'short', editor: 'chat', text: 'YT chat · Inner Peace · 11 pm', badge: ['muted', 'Planned'] })
+  })
+
+  it('reminds to pin from 11 pm Bangladesh until ticked', () => {
+    const ideas = [{ text: 'title: Inner Peace\nlesson: Go.', day: '2026-12-14', done: false }]
+    expect(chatAlerts(ideas, new Date('2026-12-14T16:59:00Z'))).toEqual([])
+    expect(chatAlerts(ideas, new Date('2026-12-14T17:00:00Z'))[0].text).toBe('Inner Peace: post and pin the comment')
+    expect(chatAlerts([{ ...ideas[0], done: true }], new Date('2026-12-20T00:00:00Z'))).toEqual([])
   })
 })

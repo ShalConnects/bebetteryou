@@ -81,7 +81,7 @@ export default async function AdminQuotesPage({ searchParams }) {
     short: (episode) => <WhoWinsRow episode={episode} tasks={tasks} />,
     chat: (idea) => (
       <li>
-        <YtChatCard idea={idea} defaultOpen />
+        <YtChatCard idea={idea} />
       </li>
     ),
     video: (fable) => <FableRow fable={fable} data={fables} tasks={tasks} />,
