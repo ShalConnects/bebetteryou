@@ -21,7 +21,7 @@ async function save(key, patch) {
   return data.task
 }
 
-function copy(text, what) {
+export function copy(text, what) {
   navigator.clipboard.writeText(text).then(() => toast(`${what} copied`), () => toast('Copy failed'))
 }
 

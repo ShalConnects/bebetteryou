@@ -24,6 +24,8 @@ import { readPostsBySlugs } from '@/libs/social/post-store'
 import { listAllSchedules } from '@/libs/social/schedule-store'
 import { nextQuoteN, readQuotes } from '@/libs/quotes-store'
 import { readTags, tagNames } from '@/libs/tags-store'
+import { ytTrends } from '@/config/yt-trends'
+import { readIdeas } from '@/libs/ideas/store'
 import { fridayWeekRange, pickWeekReviewQuotes, publicRange } from '@/libs/week-review'
 import { rayBoard } from '@/libs/ray/plan'
 import { readTrends } from '@/libs/trends/store'
@@ -61,6 +63,7 @@ export default async function AdminQuotesPage({ searchParams }) {
     scriptureThemeOptions(),
     pickWeekReviewQuotes(quotes, fridayWeekRange()),
   ])
+  const ytIdeas = (await readIdeas()).filter((i) => i.tag === ytTrends.tag && !i.done).slice(0, ytTrends.count)
   const postsBySlug = await readPostsBySlugs(schedules.map((s) => s.slug))
   const lanes = laneChips({ rays: ray.items, trends, fables, shorts: shortSlots(fables), whoWins: whoWins.episodes, tasks })
   const tagOptions = tagNames(lane.tagCatalog)
@@ -114,7 +117,7 @@ export default async function AdminQuotesPage({ searchParams }) {
           />
         ),
         panel('week', 'Week review', <WeekReview quotes={week.quotes} range={publicRange(fridayWeekRange())} mode={week.mode} />),
-        panel('yt', 'YT trend', <YtTrendGuide />),
+        panel('yt', 'YT trend', <YtTrendGuide ideas={ytIdeas} />),
       ]}
     >
       <DashPanel

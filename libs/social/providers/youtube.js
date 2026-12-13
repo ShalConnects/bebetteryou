@@ -38,6 +38,17 @@ export function hasYoutubeKeys(keys) {
   return Boolean(keys?.clientId && keys?.clientSecret && keys?.refreshToken)
 }
 
+/** Signed GET against the Data API. */
+export async function youtubeGet(path, params) {
+  const keys = await youtubeKeys()
+  if (!hasYoutubeKeys(keys)) throw new Error('YouTube not connected')
+  const res = await fetch(`${API}/${path}?${new URLSearchParams(params)}`, {
+    headers: { Authorization: `Bearer ${await accessToken(keys)}` },
+  })
+  if (!res.ok) throw new Error(await youtubeError(res))
+  return res.json()
+}
+
 /** Hook-based feed title with a seeded pattern wrapper (≤100 chars). */
 export function youtubeTitle(quote) {
   const hook = quoteHook(quote?.text) || quoteOneLine(quote?.text) || `Quote #${quote?.n || ''}`
