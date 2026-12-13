@@ -29,7 +29,7 @@ export function navForPath(pathname) {
 }
 
 /** Content is one calendar page; these old ?section= links open the matching side panel instead. */
-export const contentPanels = { cards: 'all', new: 'new', bulk: 'bulk', week: 'week' }
+export const contentPanels = { cards: 'all', new: 'new', bulk: 'bulk', week: 'week', yt: 'yt' }
 
 /** Audience (with Insights) is one page; these old ?section= links open the matching side panel. */
 export const audiencePanels = { list: 'list', sends: 'sends', tools: 'notify' }

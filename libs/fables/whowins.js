@@ -22,6 +22,8 @@ export const whoWinsAlerts = (data, tasks, now = new Date()) =>
       href: '/dashboard/quotes?section=schedules',
     }))
 
+export const RESEARCH_URL = 'https://studio.youtube.com/channel/UCWxk5w7rhhtb3E1UlJQ6AOg/analytics/hub_research'
+
 /** Monday and Thursday (Bangladesh): the trend check, done by hand, ideas saved on the Ideas board. */
 export const researchAlerts = (now = new Date()) =>
   [1, 4].includes(new Date(now.getTime() + 6 * 3_600_000).getUTCDay())
@@ -29,8 +31,8 @@ export const researchAlerts = (now = new Date()) =>
         {
           variant: 'warn',
           label: 'Trends',
-          text: 'Studio Research: Shorts, last 7 days, top outliers. Save 5 to Ideas',
-          href: 'https://studio.youtube.com/channel/UCWxk5w7rhhtb3E1UlJQ6AOg/analytics/hub_research',
+          text: 'Check YouTube trends and save 5 ideas',
+          href: '/dashboard/quotes?section=yt',
         },
       ]
     : []

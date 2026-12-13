@@ -12,6 +12,7 @@ import { shortSlots, shortsToUpload } from '@/libs/fables/plan'
 import { readFableTasks } from '@/libs/fables/store'
 import BulkAdd from '@/components/dashboard/BulkAdd'
 import WeekReview from '@/components/dashboard/WeekReview'
+import YtTrendGuide from '@/components/dashboard/YtTrendGuide'
 import QuoteForm from '@/components/site/QuoteForm'
 import { DashPage, DashPanel } from '@/components/dashboard/ui'
 import PanelButton from '@/components/dashboard/PanelButton'
@@ -43,7 +44,7 @@ async function laneProps(quotes) {
 
 /**
  * One page: the calendar, where every day's quote, video, Ray and trend opens in the side panel, and
- * header buttons for New quote, Bulk add, All quotes and Week review in the same panel. Old links
+ * header buttons for New quote, Bulk add, All quotes, Week review and YT trend in the same panel. Old links
  * (?section=cards|new|bulk|week, ?quote=) open the matching panel.
  */
 export default async function AdminQuotesPage({ searchParams }) {
@@ -113,6 +114,7 @@ export default async function AdminQuotesPage({ searchParams }) {
           />
         ),
         panel('week', 'Week review', <WeekReview quotes={week.quotes} range={publicRange(fridayWeekRange())} mode={week.mode} />),
+        panel('yt', 'YT trend', <YtTrendGuide />),
       ]}
     >
       <DashPanel
