@@ -1,0 +1,82 @@
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { copy } from '@/components/dashboard/FableBoard'
+import { toast } from '@/components/dashboard/toast'
+import { ytTrends } from '@/config/yt-trends'
+import { adminDay } from '@/libs/dashboard-ops'
+import { hasChat, nextFreeDay, uploadKit } from '@/libs/yt-trends/plan'
+
+const dayLabel = (day) =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
+
+/** What to do after "Copy chat": make the video, upload it, paste the texts. */
+function NextSteps({ kit }) {
+  return (
+    <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
+      <li>Paste in Terminal on your Mac and press Enter.</li>
+      <li className="break-words">
+        In YouTube Studio, upload {kit.file} and add {kit.subtitles} as subtitles.
+      </li>
+      {kit.fields.map(([label, value]) => (
+        <li key={label} className="space-y-1">
+          <p className="break-words">{label}: {value}</p>
+          <Button size="sm" variant="outline" onClick={() => copy(value, label)}>Copy {label.toLowerCase()}</Button>
+        </li>
+      ))}
+      <li>Once it is live, post the comment and pin it.</li>
+    </ol>
+  )
+}
+
+/** One YT idea. "Copy chat" also puts it on the calendar, on the first day not in `taken`. */
+export default function YtChatCard({ idea, taken = [], defaultOpen = false }) {
+  const router = useRouter()
+  const [open, setOpen] = useState(defaultOpen)
+  const kit = hasChat(idea.text) ? uploadKit(idea.text) : null
+
+  async function save(patch) {
+    try {
+      const res = await fetch('/api/ideas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: idea.id, ...patch }),
+      })
+      if (!res.ok) throw new Error()
+      router.refresh()
+    } catch {
+      toast('Save failed')
+    }
+  }
+
+  function onCopy() {
+    copy(kit?.command || idea.text, kit ? 'Chat' : 'Topic')
+    if (!kit) return
+    setOpen(true)
+    // An hour ahead, so after 11 pm the next free day starts tomorrow.
+    if (!idea.day) save({ day: nextFreeDay(taken, adminDay(Date.now() + 3_600_000)) })
+  }
+
+  return (
+    <div className="space-y-2 border border-line p-3">
+      <p className="whitespace-pre-line break-words text-sm text-muted-foreground">{idea.text}</p>
+      {idea.day ? (
+        <p className="text-sm text-paper">
+          {idea.done ? 'Posted' : 'Planned'}: {dayLabel(idea.day)}, {ytTrends.time}
+        </p>
+      ) : null}
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" onClick={onCopy}>{kit ? 'Copy chat' : 'Copy topic'}</Button>
+        {idea.day && !idea.done ? (
+          <>
+            <Button size="sm" onClick={() => save({ done: true })}>Posted</Button>
+            <Button size="sm" variant="ghost" onClick={() => save({ day: '' })}>Remove</Button>
+          </>
+        ) : null}
+      </div>
+      {open && kit ? <NextSteps kit={kit} /> : null}
+    </div>
+  )
+}

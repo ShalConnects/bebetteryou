@@ -1,4 +1,5 @@
-import { hasChat, ideaText, isResearchDay, rankShorts, seconds, uploadKit } from '@/libs/yt-trends/plan'
+import { laneChips } from '@/libs/content-calendar'
+import { hasChat, ideaText, isResearchDay, nextFreeDay, rankShorts, seconds, uploadKit } from '@/libs/yt-trends/plan'
 
 const video = (id, channelId, views, duration = 'PT30S') => ({
   id,
@@ -35,5 +36,12 @@ describe('yt trends', () => {
       'Let go. Keep pens. Can you forgive petty things? #motivation #selfimprovement',
       'Can you forgive petty things? Tell me yours 👇',
     ])
+  })
+
+  it('plans a copied chat on the next free day of the calendar', () => {
+    expect(nextFreeDay(['2026-12-31', '2027-01-01'], '2026-12-31')).toBe('2027-01-02')
+    const idea = { text: 'title: Inner Peace\nlesson: Go.', day: '2026-12-14', done: false }
+    const [chip] = laneChips({ fables: { fables: [] }, chats: [idea] }, new Date('2026-12-13T10:00:00Z'))['2026-12-14']
+    expect(chip).toMatchObject({ lane: 'short', editor: 'chat', text: 'YT chat · Inner Peace · 11 pm', badge: ['muted', 'Planned'] })
   })
 })

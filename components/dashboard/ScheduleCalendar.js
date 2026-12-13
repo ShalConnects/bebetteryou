@@ -136,6 +136,7 @@ export default function ScheduleCalendar({
                 const chips = (lanes[key] || []).filter((c) => c.lane === lane)
                 return chips.length ? (
                   chips.map((c) => {
+                    const open = editor[c.editor || lane]
                     const row = (
                       <span className="flex flex-wrap items-center gap-2">
                         {icon(lane)}
@@ -143,9 +144,9 @@ export default function ScheduleCalendar({
                         {c.badge ? <Badge variant={c.badge[0]}>{c.badge[1]}</Badge> : null}
                       </span>
                     )
-                    return c.item && editor[lane] ? (
+                    return c.item && open ? (
                       <OpenInPanel key={c.text} title={c.text} summary={row} className={cn(rowLook, 'hover:opacity-80')}>
-                        <ul>{editor[lane](c.item)}</ul>
+                        <ul>{open(c.item)}</ul>
                       </OpenInPanel>
                     ) : (
                       <div key={c.text} className={rowLook}>

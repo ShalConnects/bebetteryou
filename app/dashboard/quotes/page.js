@@ -13,6 +13,7 @@ import { readFableTasks } from '@/libs/fables/store'
 import BulkAdd from '@/components/dashboard/BulkAdd'
 import WeekReview from '@/components/dashboard/WeekReview'
 import YtTrendGuide from '@/components/dashboard/YtTrendGuide'
+import YtChatCard from '@/components/dashboard/YtChatCard'
 import QuoteForm from '@/components/site/QuoteForm'
 import { DashPage, DashPanel } from '@/components/dashboard/ui'
 import PanelButton from '@/components/dashboard/PanelButton'
@@ -26,6 +27,7 @@ import { nextQuoteN, readQuotes } from '@/libs/quotes-store'
 import { readTags, tagNames } from '@/libs/tags-store'
 import { ytTrends } from '@/config/yt-trends'
 import { readIdeas } from '@/libs/ideas/store'
+import { hasChat } from '@/libs/yt-trends/plan'
 import { fridayWeekRange, pickWeekReviewQuotes, publicRange } from '@/libs/week-review'
 import { rayBoard } from '@/libs/ray/plan'
 import { readTrends } from '@/libs/trends/store'
@@ -63,9 +65,13 @@ export default async function AdminQuotesPage({ searchParams }) {
     scriptureThemeOptions(),
     pickWeekReviewQuotes(quotes, fridayWeekRange()),
   ])
-  const ytIdeas = (await readIdeas()).filter((i) => i.tag === ytTrends.tag && !i.done).slice(0, ytTrends.count)
+  const yt = (await readIdeas()).filter((i) => i.tag === ytTrends.tag)
+  const chats = yt.filter((i) => i.day && hasChat(i.text))
+  // Planned chats stay in the list; `count` limits only the unplanned ones.
+  let fresh = 0
+  const ytIdeas = yt.filter((i) => !i.done && (i.day || ++fresh <= ytTrends.count))
   const postsBySlug = await readPostsBySlugs(schedules.map((s) => s.slug))
-  const lanes = laneChips({ rays: ray.items, trends, fables, shorts: shortSlots(fables), whoWins: whoWins.episodes, tasks })
+  const lanes = laneChips({ rays: ray.items, trends, fables, shorts: shortSlots(fables), whoWins: whoWins.episodes, chats, tasks })
   const tagOptions = tagNames(lane.tagCatalog)
   const trendDay = new Date().toISOString().slice(0, 10)
   const editor = {
@@ -73,6 +79,11 @@ export default async function AdminQuotesPage({ searchParams }) {
     ray: (item) => <RayItem item={item} />,
     trend: (item) => <TrendItem item={item} today={trendDay} />,
     short: (episode) => <WhoWinsRow episode={episode} tasks={tasks} />,
+    chat: (idea) => (
+      <li>
+        <YtChatCard idea={idea} defaultOpen />
+      </li>
+    ),
     video: (fable) => <FableRow fable={fable} data={fables} tasks={tasks} />,
   }
   const toUpload = shortsToUpload(fables, tasks).length
@@ -117,7 +128,7 @@ export default async function AdminQuotesPage({ searchParams }) {
           />
         ),
         panel('week', 'Week review', <WeekReview quotes={week.quotes} range={publicRange(fridayWeekRange())} mode={week.mode} />),
-        panel('yt', 'YT trend', <YtTrendGuide ideas={ytIdeas} />),
+        panel('yt', 'YT trend', <YtTrendGuide ideas={ytIdeas} taken={chats.map((i) => i.day)} />),
       ]}
     >
       <DashPanel

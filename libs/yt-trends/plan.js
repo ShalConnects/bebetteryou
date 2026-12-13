@@ -57,6 +57,7 @@ export function uploadKit(text) {
   // The space after "!" stops the Mac's shell treating it as a history command.
   const chat = text.replace(/!(?=\S)/g, '! ')
   return {
+    title,
     command: `cd ~/Projects/BeBetterYou && cat > fables/chats/${name}.txt <<'END_OF_CHAT'\n${chat}\nEND_OF_CHAT\nsh fables/_pipeline/chat.sh ${name}`,
     file: `fables/chats/${name}/${name}.mp4`,
     subtitles: `${name}.srt`,
@@ -66,4 +67,11 @@ export function uploadKit(text) {
       ['Pin comment', `${ask} Tell me yours 👇`],
     ],
   }
+}
+
+/** The first day ("YYYY-MM-DD") from `from` on that has no chat yet. */
+export function nextFreeDay(taken, from) {
+  let day = from
+  while (taken.includes(day)) day = new Date(Date.parse(`${day}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
+  return day
 }

@@ -1,9 +1,11 @@
 /** Rows the content calendar shows under each day's quote card (pure, shared by page and calendar). */
 import { ray } from '@/config/ray'
 import { trends } from '@/config/trends'
+import { ytTrends } from '@/config/yt-trends'
 import { adminDay, rayBadges, trendBadges, trendStatus } from '@/libs/dashboard-ops'
 import { fableStatus } from '@/libs/fables/plan'
 import { whoWinsStatus } from '@/libs/fables/whowins'
+import { uploadKit } from '@/libs/yt-trends/plan'
 
 /** Fixed row order under the quote, each with its toggle label. */
 /** " · also on facebook, linkedin" once a fable video has been cross-posted. */
@@ -28,9 +30,10 @@ export function emptyText(lane, day, today) {
 }
 
 /**
- * Bangladesh day → chips [{ lane, text, badge?, item? }]. `item` is what that lane's editor needs.
+ * Bangladesh day → chips [{ lane, text, badge?, item?, editor? }]. `item` is what that lane's editor
+ * needs; `editor` names another editor than the lane's own.
  */
-export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], whoWins = [], tasks = {} }, now = new Date()) {
+export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], whoWins = [], chats = [], tasks = {} }, now = new Date()) {
   const fable = Object.fromEntries(fables.fables.map((f) => [f.n, f]))
   const chips = [
     ...rays.map((r) => ({
@@ -65,6 +68,14 @@ export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], w
       text: `Who Wins ${e.n} · vs ${e.name}`,
       badge: whoWinsStatus(e, tasks[`whowins-${e.n}`], now),
       item: e,
+    })),
+    ...chats.map((i) => ({
+      lane: 'short',
+      editor: 'chat',
+      day: i.day,
+      text: `YT chat · ${uploadKit(i.text).title} · ${ytTrends.time}`,
+      badge: i.done ? ['default', 'Posted'] : i.day < adminDay(now) ? ['warn', 'Not posted'] : ['muted', 'Planned'],
+      item: i,
     })),
   ]
   return chips.reduce((m, { at, day, ...chip }) => ((m[day || adminDay(at)] ||= []).push(chip), m), {})

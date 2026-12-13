@@ -4,7 +4,7 @@ import path from 'path'
 import { mongoUri } from '@/libs/mongo-uri'
 
 const dataFile = path.join(process.cwd(), 'data/ideas.json')
-const pick = (r) => ({ id: String(r._id || r.id), text: r.text, tag: r.tag || '', done: Boolean(r.done), createdAt: r.createdAt })
+const pick = (r) => ({ id: String(r._id || r.id), text: r.text, tag: r.tag || '', done: Boolean(r.done), day: r.day || '', createdAt: r.createdAt })
 
 async function model() {
   const { connectDB } = await import('@/libs/mongo')
@@ -34,7 +34,7 @@ export async function countOpenIdeas() {
   return process.env.VERCEL ? 0 : readLocal().filter((r) => !r.done).length
 }
 
-/** No `id`: add `{ text, tag }`. With `id`: apply `patch` (`text`, `tag`, `done`) or `remove`. Returns null if the idea is gone. */
+/** No `id`: add `{ text, tag }`. With `id`: apply `patch` (`text`, `tag`, `done`, `day`) or `remove`. Returns null if the idea is gone. */
 export async function saveIdea({ id, remove, ...patch }) {
   if (mongoUri()) {
     const Idea = await model()
