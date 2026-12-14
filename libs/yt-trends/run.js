@@ -26,28 +26,27 @@ async function findShorts(known) {
     id: [...new Set(videos.map((v) => v.snippet.channelId))].join(','),
   })
   const subscribers = Object.fromEntries(channels.map((c) => [c.id, Number(c.statistics.subscriberCount || 0)]))
-  return rankShorts(videos, subscribers, { ...ytTrends, skip: (v) => known.includes(v.id) })
+  return rankShorts(videos, subscribers, { ...ytTrends, count: ytTrends.candidates, skip: (v) => known.includes(v.id) })
 }
 
-/** One chat per video, keyed by its number. A badly formed reply gets one more try. */
-async function writeChats(videos, tries = 2) {
+/** The AI picks the best topic and writes its chat: { n, chat }. A badly formed reply gets one more try. */
+async function pickChat(videos, tries = 2) {
   try {
     const prompt = videos.map((v, i) => `${i + 1}. ${v.title}`).join('\n')
-    const { chats = [] } = await askJson({ models: aiModels, system: ytTrends.system, prompt, maxTokens: 3000 })
-    return Object.fromEntries(chats.map((c) => [c.n, c.chat]))
+    return await askJson({ models: aiModels, system: ytTrends.system, prompt, maxTokens: 3000 })
   } catch (error) {
     logError('YT trend chats failed', error)
-    return tries > 1 ? writeChats(videos, tries - 1) : {}
+    return tries > 1 ? pickChat(videos, tries - 1) : {}
   }
 }
 
-/** Find new topics, write a chat for each and put the chats on the Ideas board (tag YT). */
+/** Find this run's best topic and put its chat on the Ideas board (tag YT). */
 export async function runYtTrends() {
   const known = (await readIdeas()).map((i) => i.text).join('\n')
   const videos = await findShorts(known)
-  const chats = videos.length ? await writeChats(videos) : {}
-  // A video with no chat isn't saved, so a later run can pick it up again.
-  const texts = videos.map((v, i) => ideaText(v, chats[i + 1])).filter(Boolean)
-  for (const text of texts) await saveIdea({ text, tag: ytTrends.tag })
-  return { ok: true, added: texts.length }
+  const { n, chat } = videos.length ? await pickChat(videos) : {}
+  // Nothing is saved without a finished chat, so a later run can pick the video up again.
+  const text = videos[n - 1] ? ideaText(videos[n - 1], chat) : ''
+  if (text) await saveIdea({ text, tag: ytTrends.tag })
+  return { ok: true, added: text ? 1 : 0 }
 }
