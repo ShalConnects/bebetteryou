@@ -44,6 +44,7 @@ export default function ScheduleCalendar({
   editor = {},
   hidden = [],
   past = false,
+  openTrend,
   days = 12,
 }) {
   const now = Date.now()
@@ -145,7 +146,7 @@ export default function ScheduleCalendar({
                       </span>
                     )
                     return c.item && open ? (
-                      <OpenInPanel key={c.text} title={c.text} summary={row} className={cn(rowLook, 'hover:opacity-80')}>
+                      <OpenInPanel key={c.text} title={c.text} summary={row} defaultOpen={lane === 'trend' && key === openTrend} className={cn(rowLook, 'hover:opacity-80')}>
                         <ul>{open(c.item)}</ul>
                       </OpenInPanel>
                     ) : (

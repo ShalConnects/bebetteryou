@@ -162,14 +162,15 @@ export function formatScheduleWhen(iso) {
   return `${p.weekday} ${p.day} ${p.month}, ${p.hour}:${p.minute} ${p.dayPeriod.toLowerCase()}`
 }
 
-/** Deep-link into Manage quotes (cards + optional retry networks). */
-export function manageQuotesHref({ quote, retry, section, date, tag, hide, past } = {}) {
+/** Deep-link into Manage quotes (cards + optional retry networks); `trend` is a date whose trend draft opens in the side panel. */
+export function manageQuotesHref({ quote, retry, section, date, tag, hide, past, trend } = {}) {
   const q = new URLSearchParams()
   if (hide?.length) q.set('hide', hide.join(','))
   if (past) q.set('past', '1')
   if (date) q.set('date', date)
   if (tag) q.set('tag', tag)
   if (quote) q.set('quote', quote)
+  if (trend) q.set('trend', trend)
   if (retry) q.set('retry', Array.isArray(retry) ? retry.filter(Boolean).join(',') : String(retry))
   if (section) q.set('section', section)
   const s = q.toString()

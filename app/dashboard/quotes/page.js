@@ -161,6 +161,7 @@ export default async function AdminQuotesPage({ searchParams }) {
             .split(',')
             .filter(Boolean)}
           past={params.past === '1'}
+          openTrend={params.trend}
         />
       </DashPanel>
       <DashPanel title="Queue & history" description="Green posted, red failed, grey waiting — per network.">

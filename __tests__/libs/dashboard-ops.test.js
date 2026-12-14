@@ -95,6 +95,7 @@ describe('calendar helpers', () => {
   it('formats the same way in Node and browsers', () => {
     expect(formatScheduleWhen('2026-10-26T14:00:00Z')).toBe('Mon 26 Oct, 8:00 pm')
     expect(manageQuotesHref({ section: 'new', date: '2026-11-01' })).toBe('/dashboard/quotes?date=2026-11-01&section=new')
+    expect(manageQuotesHref({ trend: '2026-12-14' })).toBe('/dashboard/quotes?trend=2026-12-14')
   })
 
   it('reads each network outcome, letting a later post clear a failure', () => {
