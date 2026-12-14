@@ -31,14 +31,14 @@ export function rankShorts(videos, subscribers, { count, maxSeconds, skip = () =
     .slice(0, count)
 }
 
-/** The text stored for one idea: the AI's chat (if usable) or just the topic, then where it came from. */
+/** The text stored for one idea: the AI's chat and where its topic came from, or '' if the chat is unusable. */
 export function ideaText(video, chat = '') {
   const clean = String(chat).replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').trim()
   const usable = /^lesson:/im.test(clean) && /^me:/im.test(clean)
-  return `${usable ? clean : `topic: ${video.title}`}\nsource: https://youtu.be/${video.id}`
+  return usable ? `${clean}\nsource: https://youtu.be/${video.id}` : ''
 }
 
-/** An idea's chat can be turned into a video (a bare topic can't). */
+/** An idea's chat can be turned into a video (older, topic-only ideas can't). */
 export const hasChat = (text) => /^lesson:/im.test(text)
 
 const setting = (text, name) => text.match(new RegExp(`^${name}:[ \\t]*(.+)$`, 'im'))?.[1].trim() || ''

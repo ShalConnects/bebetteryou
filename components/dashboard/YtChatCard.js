@@ -7,7 +7,7 @@ import { copy } from '@/components/dashboard/FableBoard'
 import { toast } from '@/components/dashboard/toast'
 import { ytTrends } from '@/config/yt-trends'
 import { adminDay } from '@/libs/dashboard-ops'
-import { hasChat, nextFreeDay, uploadKit } from '@/libs/yt-trends/plan'
+import { nextFreeDay, uploadKit } from '@/libs/yt-trends/plan'
 
 const dayLabel = (day) =>
   new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
@@ -35,7 +35,7 @@ function NextSteps({ kit }) {
 export default function YtChatCard({ idea, taken = [] }) {
   const router = useRouter()
   const [open, setOpen] = useState(Boolean(idea.day)) // a planned chat shows its steps
-  const kit = hasChat(idea.text) ? uploadKit(idea.text) : null
+  const kit = uploadKit(idea.text)
   const [day, setDay] = useState('')
   // An hour ahead, so after 11 pm the first day offered is tomorrow.
   const today = adminDay(Date.now() + 3_600_000)
@@ -56,8 +56,7 @@ export default function YtChatCard({ idea, taken = [] }) {
   }
 
   function onCopy() {
-    copy(kit?.command || idea.text, kit ? 'Chat' : 'Topic')
-    if (!kit) return
+    copy(kit.command, 'Chat')
     setOpen(true)
     if (!idea.done || picked !== idea.day) save({ day: picked, done: true })
   }
@@ -74,7 +73,7 @@ export default function YtChatCard({ idea, taken = [] }) {
         {kit ? (
           <input type="date" aria-label="Post day" className="border border-line bg-transparent px-2 text-sm text-paper" value={picked} min={today} onChange={(e) => setDay(e.target.value)} />
         ) : null}
-        <Button size="sm" variant="outline" onClick={onCopy}>{kit ? 'Copy chat' : 'Copy topic'}</Button>
+        <Button size="sm" variant="outline" onClick={onCopy}>Copy chat</Button>
         {idea.day && !idea.pinned ? (
           <>
             <Button size="sm" onClick={() => save({ pinned: true })}>Comment pinned</Button>
@@ -82,7 +81,7 @@ export default function YtChatCard({ idea, taken = [] }) {
           </>
         ) : null}
       </div>
-      {open && kit ? <NextSteps kit={kit} /> : null}
+      {open ? <NextSteps kit={kit} /> : null}
     </div>
   )
 }

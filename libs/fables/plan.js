@@ -46,7 +46,7 @@ export function fableDescription(fable, data, links = {}, now = new Date()) {
     fable.body,
     fable.chapters ? `Chapters:\n${fable.chapters.join('\n')}` : '',
     more.length ? `More BeBetterYou fables:\n${more.join('\n')}` : '',
-    `👉 Daily motivation and quote merch: ${data.site}\n🔔 Subscribe for the next BeBetterYou fable.`,
+    `👉 Daily motivation and quote merch: ${data.site}\n🔔 Subscribe for the next ${fable.series ? 'story' : 'BeBetterYou fable'}.`,
     fable.hashtags,
   ]
     .filter(Boolean)

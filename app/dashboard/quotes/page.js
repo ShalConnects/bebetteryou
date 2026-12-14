@@ -65,8 +65,8 @@ export default async function AdminQuotesPage({ searchParams }) {
     scriptureThemeOptions(),
     pickWeekReviewQuotes(quotes, fridayWeekRange()),
   ])
-  const yt = (await readIdeas()).filter((i) => i.tag === ytTrends.tag)
-  const chats = yt.filter((i) => i.day && hasChat(i.text))
+  const yt = (await readIdeas()).filter((i) => i.tag === ytTrends.tag && hasChat(i.text))
+  const chats = yt.filter((i) => i.day)
   // Planned chats stay in the list until pinned; `count` limits only the unused ones.
   let fresh = 0
   const ytIdeas = yt.filter((i) => (i.day ? !i.pinned : !i.done && ++fresh <= ytTrends.count))

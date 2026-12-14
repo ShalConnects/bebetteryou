@@ -1,5 +1,5 @@
 import { laneChips } from '@/libs/content-calendar'
-import { chatAlerts, hasChat, ideaText, nextFreeDay, rankShorts, seconds, uploadKit } from '@/libs/yt-trends/plan'
+import { chatAlerts, ideaText, nextFreeDay, rankShorts, seconds, uploadKit } from '@/libs/yt-trends/plan'
 
 const video = (id, channelId, views, duration = 'PT30S') => ({
   id,
@@ -16,10 +16,10 @@ describe('yt trends', () => {
     expect(seconds('PT2M5S')).toBe(125)
   })
 
-  it('keeps a usable chat and falls back to the topic', () => {
+  it('keeps a usable chat and drops anything else', () => {
     const chat = ideaText({ id: 'x', title: 'T' }, 'title: A\nme: hi 👇\nlesson: Go.')
     expect(chat).toBe('title: A\nme: hi \nlesson: Go.\nsource: https://youtu.be/x')
-    expect(hasChat(ideaText({ id: 'x', title: 'T' }))).toBe(false)
+    expect(ideaText({ id: 'x', title: 'T' })).toBe('')
   })
 
   it('turns a chat into one command and the upload texts', () => {

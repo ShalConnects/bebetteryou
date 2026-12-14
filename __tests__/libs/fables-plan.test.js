@@ -16,5 +16,6 @@ describe('fables plan', () => {
     const own = fableDescription(trend, data, links, after)
     expect(own).not.toContain('Chapters:')
     expect(own).toContain('More BeBetterYou fables')
+    expect(own).toContain('Subscribe for the next story.')
   })
 })

@@ -29,22 +29,25 @@ async function findShorts(known) {
   return rankShorts(videos, subscribers, { ...ytTrends, skip: (v) => known.includes(v.id) })
 }
 
-async function writeChats(videos) {
+/** One chat per video, keyed by its number. A badly formed reply gets one more try. */
+async function writeChats(videos, tries = 2) {
   try {
     const prompt = videos.map((v, i) => `${i + 1}. ${v.title}`).join('\n')
     const { chats = [] } = await askJson({ models: aiModels, system: ytTrends.system, prompt, maxTokens: 3000 })
     return Object.fromEntries(chats.map((c) => [c.n, c.chat]))
   } catch (error) {
     logError('YT trend chats failed', error)
-    return {}
+    return tries > 1 ? writeChats(videos, tries - 1) : {}
   }
 }
 
-/** Find new topics, write a chat for each and put them on the Ideas board (tag YT). */
+/** Find new topics, write a chat for each and put the chats on the Ideas board (tag YT). */
 export async function runYtTrends() {
   const known = (await readIdeas()).map((i) => i.text).join('\n')
   const videos = await findShorts(known)
   const chats = videos.length ? await writeChats(videos) : {}
-  for (const [i, video] of videos.entries()) await saveIdea({ text: ideaText(video, chats[i + 1]), tag: ytTrends.tag })
-  return { ok: true, added: videos.length }
+  // A video with no chat isn't saved, so a later run can pick it up again.
+  const texts = videos.map((v, i) => ideaText(v, chats[i + 1])).filter(Boolean)
+  for (const text of texts) await saveIdea({ text, tag: ytTrends.tag })
+  return { ok: true, added: texts.length }
 }
