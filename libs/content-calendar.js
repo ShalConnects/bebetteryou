@@ -2,8 +2,8 @@
 import { ray } from '@/config/ray'
 import { trends } from '@/config/trends'
 import { ytTrends } from '@/config/yt-trends'
-import { adminDay, rayBadges, trendBadges, trendStatus } from '@/libs/dashboard-ops'
-import { fableStatus, fableTag } from '@/libs/fables/plan'
+import { adminDay, openTrendDraft, rayBadges, trendBadges, trendStatus } from '@/libs/dashboard-ops'
+import { FABLE_LABELS, FABLE_TASKS, fableAlerts, fableStatus, fableTag } from '@/libs/fables/plan'
 import { whoWinsStatus } from '@/libs/fables/whowins'
 import { chatDue, uploadKit } from '@/libs/yt-trends/plan'
 
@@ -79,4 +79,55 @@ export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], w
     })),
   ]
   return chips.reduce((m, { at, day, ...chip }) => ((m[day || adminDay(at)] ||= []).push(chip), m), {})
+}
+
+const clock = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit' })
+
+/**
+ * What needs a person today (Bangladesh), earliest first: [{ id, when, text, editor?, item? }].
+ * Posts that go out by themselves are left out; anything late from earlier days stays in.
+ */
+export function todoItems({ fables, whoWins = [], chats = [], trends: rows = [], tasks = {} }, now = new Date()) {
+  const today = adminDay(now)
+  const due = (at) => adminDay(at) <= today
+  const draft = openTrendDraft(rows, trends.postHourUtc, now)
+  const items = [
+    ...fables.fables
+      .filter((f) => due(f.liveAt) && fableStatus(f, tasks[`fable-${f.n}`], now)[1] !== 'Done')
+      .map((f) => {
+        const left = FABLE_TASKS.filter((k) => !tasks[`fable-${f.n}`]?.done?.[k]).map((k) => FABLE_LABELS[k].toLowerCase())
+        return { id: `fable-${f.n}`, at: f.liveAt, text: `${fableTag(f)} ${f.name}: ${left.join(', ')}`, editor: 'video', item: f }
+      }),
+    ...whoWins
+      .filter((e) => due(e.liveAt) && whoWinsStatus(e, tasks[`whowins-${e.n}`], now)[1] !== 'Done')
+      .map((e) => {
+        const todo = tasks[`whowins-${e.n}`]?.done?.comment ? 'pin the comment' : 'post the comment and pin it'
+        return { id: `whowins-${e.n}`, at: e.liveAt, text: `Discipline vs ${e.name}: ${todo}`, editor: 'short', item: e }
+      }),
+    ...chats
+      .filter((i) => i.day <= today && !i.pinned)
+      .map((i) => ({
+        id: `chat-${i.id}`,
+        at: `${i.day}T23:00:00+06:00`,
+        text: `${uploadKit(i.text).title}: make the video, post it, pin the comment`,
+        editor: 'chat',
+        item: i,
+      })),
+    ...(draft
+      ? [{
+          id: 'trend',
+          at: new Date(now).setUTCHours(trends.postHourUtc, 0, 0, 0),
+          text: `Approve the trend card "${draft.topic}"`,
+          editor: 'trend',
+          item: draft,
+        }]
+      : []),
+    // Fable Shorts are uploaded from the Mac, so this one has no panel to open.
+    ...fableAlerts(fables, tasks, now)
+      .filter((a) => a.label === 'Shorts' && a.variant === 'danger')
+      .map((a) => ({ id: 'shorts', at: now, text: a.text })),
+  ]
+  return items
+    .sort((a, b) => new Date(a.at) - new Date(b.at))
+    .map(({ at, ...item }) => ({ ...item, when: new Date(at) <= now ? 'Now' : clock.format(new Date(at)) }))
 }

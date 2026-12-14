@@ -87,6 +87,10 @@ export const rayBadges = {
 export const trendStatus = (row, today) =>
   row.date < today && ['draft', 'approved'].includes(row.status) ? 'expired' : row.status
 
+/** The trend card drafted today that can still be approved, if any. */
+export const openTrendDraft = (rows, postHourUtc, now = new Date()) =>
+  now.getUTCHours() < postHourUtc ? rows.find((r) => r.date === now.toISOString().slice(0, 10) && r.status === 'draft') : undefined
+
 export const trendBadges = {
   draft: ['warn', 'Needs approval'],
   approved: ['default', 'Approved — posts 11 pm'],

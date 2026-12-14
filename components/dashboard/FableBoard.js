@@ -4,12 +4,11 @@ import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/dashboard/toast'
-import { FABLE_TASKS, fableDescription, fableStatus, fableTag, isLive } from '@/libs/fables/plan'
+import { FABLE_LABELS, fableDescription, fableStatus, fableTag, isLive } from '@/libs/fables/plan'
 import { whoWinsStatus } from '@/libs/fables/whowins'
 import { fieldClass } from './ui'
 
 const field = `w-full ${fieldClass}`
-const LABELS = { comment: 'Pin comment', description: 'Update description', srt: 'Upload .srt', playlist: 'Add to playlist' }
 const when = (iso, timeZone) =>
   new Date(iso).toLocaleString('en-US', { timeZone, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 const both = (iso) => `${when(iso, 'America/New_York')} ET · ${when(iso, 'Asia/Dhaka')} BD`
@@ -104,7 +103,7 @@ export function FableRow({ fable, data, tasks }) {
         <Button size="sm" variant="outline" onClick={() => copy(fableDescription(fable, data, links), 'Description')}>Copy description</Button>
         <Button size="sm" variant="outline" onClick={() => copy(fable.comment, 'Comment')}>Copy comment</Button>
       </div>
-      <Checks labels={Object.fromEntries(FABLE_TASKS.map((id) => [id, LABELS[id]]))} task={task} live={live} update={update} />
+      <Checks labels={FABLE_LABELS} task={task} live={live} update={update} />
     </li>
   )
 }

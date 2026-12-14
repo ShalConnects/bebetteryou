@@ -13,8 +13,9 @@ export const isLive = (iso, now = new Date()) => new Date(iso) <= now
 /** A fable's label: "#3", or its series name ("Trend 1") for a long video that isn't a fable. */
 export const fableTag = (fable) => fable.series || `#${fable.n}`
 
-/** Go-live checklist ids, and a fable's badge [variant, label] from them. */
-export const FABLE_TASKS = ['comment', 'description', 'srt', 'playlist']
+/** Go-live checklist, and a fable's badge [variant, label] from it. */
+export const FABLE_LABELS = { comment: 'Pin comment', description: 'Update description', srt: 'Upload .srt', playlist: 'Add to playlist' }
+export const FABLE_TASKS = Object.keys(FABLE_LABELS)
 export function fableStatus(fable, task, now = new Date()) {
   const left = FABLE_TASKS.filter((k) => !task?.done?.[k]).length
   return !isLive(fable.liveAt, now) ? ['muted', 'Scheduled'] : left ? ['warn', `Live · ${left} to do`] : ['default', 'Done']

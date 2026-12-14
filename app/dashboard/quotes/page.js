@@ -1,3 +1,4 @@
+import TodoList from '@/components/dashboard/TodoList'
 import FillSchedule from '@/components/dashboard/FillSchedule'
 import ScheduleBoard from '@/components/dashboard/ScheduleBoard'
 import ScheduleCalendar from '@/components/dashboard/ScheduleCalendar'
@@ -18,7 +19,7 @@ import QuoteForm from '@/components/site/QuoteForm'
 import { DashPage, DashPanel } from '@/components/dashboard/ui'
 import PanelButton from '@/components/dashboard/PanelButton'
 import { contentPanels } from '@/config/dashboard'
-import { laneChips } from '@/libs/content-calendar'
+import { laneChips, todoItems } from '@/libs/content-calendar'
 import { requireAdminPage } from '@/libs/dashboard-auth'
 import { scriptureThemeOptions } from '@/libs/manage-scripture'
 import { readPostsBySlugs } from '@/libs/social/post-store'
@@ -72,6 +73,7 @@ export default async function AdminQuotesPage({ searchParams }) {
   const ytIdeas = yt.filter((i) => (i.day ? !i.pinned : !i.done && ++fresh <= ytTrends.count))
   const postsBySlug = await readPostsBySlugs(schedules.map((s) => s.slug))
   const lanes = laneChips({ rays: ray.items, trends, fables, shorts: shortSlots(fables), whoWins: whoWins.episodes, chats, tasks })
+  const todos = todoItems({ fables, whoWins: whoWins.episodes, chats, trends, tasks })
   const tagOptions = tagNames(lane.tagCatalog)
   const trendDay = new Date().toISOString().slice(0, 10)
   const editor = {
@@ -131,19 +133,24 @@ export default async function AdminQuotesPage({ searchParams }) {
         panel('yt', 'YT trend', <YtTrendGuide ideas={ytIdeas} taken={chats.map((i) => i.day)} />),
       ]}
     >
-      <DashPanel
-        title="Calendar"
-        description={`Cards ${postDaysLabel} at 8 pm BD. Ray talks through Mon/Wed/Sat cards: AI drafts his script 3 days ahead, and a draft you don't edit or skip is approved 2 days ahead. Trend card drafted 8 pm, approve by 11 pm (not Fridays). ${fables.pattern}. Click anything to open it.`}
-        action={<FillSchedule />}
-      >
-        <div className="mb-4 space-y-2 text-sm text-muted-foreground">
+      <DashPanel title="Your to-do" description="Only what needs your hand today. Everything else posts by itself.">
+        <TodoList items={todos} editor={editor} />
+      </DashPanel>
+      <DashPanel title="Calendar" description="Click anything to open it." action={<FillSchedule />}>
+        <details className="mb-4 space-y-2 text-sm text-muted-foreground">
+          <summary className="cursor-pointer">Schedule rules, Ray spend and trend alerts</summary>
+          <p>
+            Cards {postDaysLabel} at 8 pm BD. Ray talks through Mon/Wed/Sat cards: AI drafts his script 3 days ahead, and a
+            draft you don&apos;t edit or skip is approved 2 days ahead. Trend card drafted 8 pm, approve by 11 pm (not
+            Fridays). {fables.pattern}.
+          </p>
           <p>
             Ray, last 7 days: ${ray.spend.toFixed(2)} of ${ray.cap} · about ${ray.cost.toFixed(2)} a video
             {toUpload ? ` · ${toUpload} fable Shorts to upload: npm run fable-shorts -- --apply` : ''}
             {noVideo ? ` · ${noVideo} fable Shorts without a video file: npm run fable-assets -- --apply` : ''}
           </p>
           <TrendBoard latest={trends[0]} today={trendDay} alerts={alertChats} />
-        </div>
+        </details>
         <ScheduleCalendar
           schedules={schedules}
           quotes={quotes}

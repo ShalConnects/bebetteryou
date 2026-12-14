@@ -16,6 +16,7 @@ import { trends as trendConfig } from '@/config/trends'
 import { readTrends } from '@/libs/trends/store'
 import {
   networkLastActivity,
+  openTrendDraft,
   scheduleFailures,
   upcomingPending,
 } from '@/libs/dashboard-ops'
@@ -105,7 +106,7 @@ async function trendAttention(now = new Date()) {
   const today = now.toISOString().slice(0, 10)
   const since = new Date(now - 6 * 864e5).toISOString().slice(0, 10)
   const rows = (await readTrends()).filter((r) => r.date >= since && r.date <= today)
-  const draft = rows.find((r) => r.date === today && r.status === 'draft' && now.getUTCHours() < trendConfig.postHourUtc)
+  const draft = openTrendDraft(rows, trendConfig.postHourUtc, now)
   /** Networks still waiting on approval (e.g. TikTok) aren't misses. */
   const pending = new Set((await cachedReadyNetworks()).filter((n) => n.pending).map((n) => n.id))
   return {
