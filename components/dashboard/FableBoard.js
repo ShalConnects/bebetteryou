@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/dashboard/toast'
-import { FABLE_TASKS, fableDescription, fableStatus, isLive } from '@/libs/fables/plan'
+import { FABLE_TASKS, fableDescription, fableStatus, fableTag, isLive } from '@/libs/fables/plan'
 import { whoWinsStatus } from '@/libs/fables/whowins'
 import { fieldClass } from './ui'
 
@@ -86,7 +86,7 @@ export function FableRow({ fable, data, tasks }) {
     <li id={key} className="scroll-mt-4 space-y-3 border border-line p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-paper">
-          #{fable.n} {fable.emoji} {fable.name} <span className="text-muted-foreground">· {both(fable.liveAt)}</span>
+          {fableTag(fable)} {fable.emoji} {fable.name} <span className="text-muted-foreground">· {both(fable.liveAt)}</span>
         </p>
         <span className="flex gap-2">
           {crossPosts && <Badge variant={task.videoUrl ? 'default' : 'warn'}>{task.videoUrl ? 'Video uploaded' : 'Not uploaded'}</Badge>}

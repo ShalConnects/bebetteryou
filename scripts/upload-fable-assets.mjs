@@ -19,14 +19,16 @@ if (apply && !process.env.BLOB_READ_WRITE_TOKEN)
 /** Each fable's folder (`fables/04 Golden Goose`): its video and thumbnail. */
 const folder = (n) => fs.readdirSync('fables').find((d) => d.startsWith(`${String(n).padStart(2, '0')} `))
 const fileIn = (dir, ext) => fs.readdirSync(dir).find((f) => f.endsWith(ext))
+/** Trend long videos (`series`) aren't numbered fables and have no fable folder, so they stay on YouTube only. */
+const numbered = data.fables.filter((f) => !f.series)
 const fableFiles = Object.fromEntries(
-  data.fables.map((f) => {
+  numbered.map((f) => {
     const dir = path.join('fables', folder(f.n))
     return [f.n, { video: path.join(dir, fileIn(dir, '.mp4')), poster: path.join(dir, fileIn(dir, 'thumbnail.png')) }]
   })
 )
 const jobs = [
-  ...data.fables.filter((f) => f.liveAt >= data.crossPostFrom).map((f) => ({ key: `fable-${f.n}`, ...fableFiles[f.n] })),
+  ...numbered.filter((f) => f.liveAt >= data.crossPostFrom).map((f) => ({ key: `fable-${f.n}`, ...fableFiles[f.n] })),
   ...data.shorts.map((s) => ({
     key: `short-${s.n}`,
     video: path.join(data.shortsDir, s.file),

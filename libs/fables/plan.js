@@ -10,6 +10,9 @@ const SHORT_GAP_MS = 12 * 3_600_000
 
 export const isLive = (iso, now = new Date()) => new Date(iso) <= now
 
+/** A fable's label: "#3", or its series name ("Trend 1") for a long video that isn't a fable. */
+export const fableTag = (fable) => fable.series || `#${fable.n}`
+
 /** Go-live checklist ids, and a fable's badge [variant, label] from them. */
 export const FABLE_TASKS = ['comment', 'description', 'srt', 'playlist']
 export function fableStatus(fable, task, now = new Date()) {
@@ -37,11 +40,11 @@ export function shortSlots(data) {
 /** Full description for a fable: its text, chapters, links to the other fables already live, then the site. */
 export function fableDescription(fable, data, links = {}, now = new Date()) {
   const more = data.fables
-    .filter((f) => f.n !== fable.n && links[f.n] && isLive(f.liveAt, now))
+    .filter((f) => !f.series && f.n !== fable.n && links[f.n] && isLive(f.liveAt, now))
     .map((f) => `${f.emoji} Fable #${f.n} – ${f.name}: ${links[f.n]}`)
   return [
     fable.body,
-    `Chapters:\n${fable.chapters.join('\n')}`,
+    fable.chapters ? `Chapters:\n${fable.chapters.join('\n')}` : '',
     more.length ? `More BeBetterYou fables:\n${more.join('\n')}` : '',
     `👉 Daily motivation and quote merch: ${data.site}\n🔔 Subscribe for the next BeBetterYou fable.`,
     fable.hashtags,
@@ -73,7 +76,7 @@ export function fableAlerts(data, tasks, now = new Date()) {
   return [
     ...data.fables
       .filter((f) => fableStatus(f, tasks[`fable-${f.n}`], now)[0] === 'warn')
-      .map((f) => ({ variant: 'warn', label: 'Fables', text: `#${f.n} ${f.name} is live: pin comment, description, .srt, playlist`, href })),
+      .map((f) => ({ variant: 'warn', label: 'Fables', text: `${fableTag(f)} ${f.name} is live: pin comment, description, .srt, playlist`, href })),
     ...(todo.length
       ? [{ variant: soon ? 'danger' : 'warn', label: 'Shorts', text: `${todo.length} fable Shorts still to upload: run npm run fable-shorts -- --apply (4 a day)`, href }]
       : []),

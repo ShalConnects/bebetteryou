@@ -3,7 +3,7 @@ import { ray } from '@/config/ray'
 import { trends } from '@/config/trends'
 import { ytTrends } from '@/config/yt-trends'
 import { adminDay, rayBadges, trendBadges, trendStatus } from '@/libs/dashboard-ops'
-import { fableStatus } from '@/libs/fables/plan'
+import { fableStatus, fableTag } from '@/libs/fables/plan'
 import { whoWinsStatus } from '@/libs/fables/whowins'
 import { chatDue, uploadKit } from '@/libs/yt-trends/plan'
 
@@ -53,7 +53,7 @@ export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], w
     ...fables.fables.map((f) => ({
       lane: 'video',
       at: f.liveAt,
-      text: `#${f.n} ${f.name}${shared(tasks[`fable-${f.n}`])}`,
+      text: `${fableTag(f)} ${f.name}${shared(tasks[`fable-${f.n}`])}`,
       badge: fableStatus(f, tasks[`fable-${f.n}`], now),
       item: f,
     })),
