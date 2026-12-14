@@ -31,11 +31,15 @@ function NextSteps({ kit }) {
   )
 }
 
-/** One YT idea. "Copy chat" also ticks it on the Ideas page and puts it on the first calendar day not in `taken`. */
+/** One YT idea. "Copy chat" also ticks it on the Ideas page and plans it on the picked day (default: the first one not in `taken`). */
 export default function YtChatCard({ idea, taken = [] }) {
   const router = useRouter()
   const [open, setOpen] = useState(Boolean(idea.day)) // a planned chat shows its steps
   const kit = hasChat(idea.text) ? uploadKit(idea.text) : null
+  const [day, setDay] = useState('')
+  // An hour ahead, so after 11 pm the first day offered is tomorrow.
+  const today = adminDay(Date.now() + 3_600_000)
+  const picked = day || idea.day || nextFreeDay(taken, today)
 
   async function save(patch) {
     try {
@@ -55,8 +59,7 @@ export default function YtChatCard({ idea, taken = [] }) {
     copy(kit?.command || idea.text, kit ? 'Chat' : 'Topic')
     if (!kit) return
     setOpen(true)
-    // An hour ahead, so after 11 pm the next free day starts tomorrow.
-    if (!idea.day || !idea.done) save({ day: idea.day || nextFreeDay(taken, adminDay(Date.now() + 3_600_000)), done: true })
+    if (!idea.done || picked !== idea.day) save({ day: picked, done: true })
   }
 
   return (
@@ -68,6 +71,9 @@ export default function YtChatCard({ idea, taken = [] }) {
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
+        {kit ? (
+          <input type="date" aria-label="Post day" className="border border-line bg-transparent px-2 text-sm text-paper" value={picked} min={today} onChange={(e) => setDay(e.target.value)} />
+        ) : null}
         <Button size="sm" variant="outline" onClick={onCopy}>{kit ? 'Copy chat' : 'Copy topic'}</Button>
         {idea.day && !idea.pinned ? (
           <>

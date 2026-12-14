@@ -25,7 +25,6 @@ import { crossPostFables } from '@/libs/fables/crosspost'
 import { runDuePosts } from '@/libs/shal-social/run'
 import { draftTrend, postTrend } from '@/libs/trends/run'
 import { sendTodayBrief } from '@/libs/shal-brief'
-import { isResearchDay } from '@/libs/yt-trends/plan'
 import { runYtTrends } from '@/libs/yt-trends/run'
 
 /**
@@ -40,7 +39,7 @@ import { runYtTrends } from '@/libs/yt-trends/run'
  * 5) optional ShalConnects outreach (SHALCONNECTS_OUTREACH_CRON=1) via kicked follow-up.
  * 6) due personal posts (ShalConnects dashboard → Post), as their own run via `?personalPosts=1`.
  * 7) ShalConnects Today headlines, refreshed in this run.
- * 8) Monday and Thursday: YouTube topic ideas with chat scripts, as their own run (`?ytTrends=1`).
+ * 8) YouTube topic ideas with chat scripts, as their own run (`?ytTrends=1`).
  * Also: `?emailOnly=1`, `?queue=1`, `?shalOutreach=1` / `?outreachOnly=1`.
  */
 export const maxDuration = 300
@@ -149,7 +148,7 @@ async function handleGet(req) {
     await kickCron('ray=1')
     await kickCron('fableComments=1')
     await kickCron('meanings=1')
-    if (isResearchDay()) await kickCron('ytTrends=1')
+    await kickCron('ytTrends=1')
     // Own run: personal posts due today (scheduled from the ShalConnects dashboard).
     await kickCron('personalPosts=1')
     // Its own run: last in this one, it was cut off when the steps above used the whole time budget.

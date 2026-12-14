@@ -1,8 +1,8 @@
-/** Twice-weekly YouTube idea finder (Content → YT trend). */
+/** Daily YouTube idea finder (Content → YT trend). */
 export const ytTrends = {
   query: 'discipline|motivation|self improvement',
-  days: 7,
-  count: 5,
+  days: 3,
+  count: 3,
   maxSeconds: 180,
   tag: 'YT',
   time: '11 pm', // Bangladesh, clear of the other YouTube posts

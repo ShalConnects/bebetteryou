@@ -2,13 +2,9 @@
 
 export const RESEARCH_URL = 'https://studio.youtube.com/channel/UCWxk5w7rhhtb3E1UlJQ6AOg/analytics/hub_research'
 
-/** Monday and Thursday in Bangladesh. */
-export const isResearchDay = (now = new Date()) => [1, 4].includes(new Date(now.getTime() + 6 * 3_600_000).getUTCDay())
-
-export const researchAlerts = (now = new Date()) =>
-  isResearchDay(now)
-    ? [{ variant: 'warn', label: 'Trends', text: 'Pick a YT trend chat (new ones arrive at 8 pm)', href: '/dashboard/quotes?section=yt' }]
-    : []
+export const researchAlerts = () => [
+  { variant: 'warn', label: 'Trends', text: 'Pick a YT trend chat (new ones arrive at 8 pm)', href: '/dashboard/quotes?section=yt' },
+]
 
 /** ISO 8601 duration ("PT2M5S") in seconds. */
 export function seconds(iso = '') {
