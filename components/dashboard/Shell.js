@@ -40,7 +40,7 @@ export default function DashboardShell({ isAdmin, children }) {
           <LogoutButton className={quietLink} />
         </header>
         <main className="min-h-0 flex-1 overflow-y-auto">
-          <div className={`mx-auto w-full max-w-6xl p-4 md:p-8 ${isAdmin ? 'pb-24' : ''}`}>{children}</div>
+          <div className={`mx-auto w-full max-w-[1600px] p-4 md:p-6 ${isAdmin ? 'pb-24' : ''}`}>{children}</div>
         </main>
       </div>
       {isAdmin ? <DashboardNav variant="bar" /> : null}
