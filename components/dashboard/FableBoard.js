@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/dashboard/toast'
-import { FABLE_LABELS, fableDescription, fableStatus, fableTag, isLive } from '@/libs/fables/plan'
+import { FABLE_LABELS, fableDescription, fableStatus, fableTag, isLive, shareStatus } from '@/libs/fables/plan'
 import { whoWinsStatus } from '@/libs/fables/whowins'
 import { fieldClass } from './ui'
 
@@ -78,7 +78,7 @@ export function FableRow({ fable, data, tasks }) {
   const [link, setLink] = useState(task.link)
   const live = isLive(fable.liveAt)
   const [variant, label] = fableStatus(fable, task)
-  const crossPosts = fable.liveAt >= data.crossPostFrom
+  const share = fable.liveAt >= data.crossPostFrom && shareStatus(task)
   const links = Object.fromEntries(data.fables.map((f) => [f.n, f.n === fable.n ? task.link : tasks[`fable-${f.n}`]?.link]))
 
   return (
@@ -88,7 +88,7 @@ export function FableRow({ fable, data, tasks }) {
           {fableTag(fable)} {fable.emoji} {fable.name} <span className="text-muted-foreground">· {both(fable.liveAt)}</span>
         </p>
         <span className="flex gap-2">
-          {crossPosts && <Badge variant={task.videoUrl ? 'default' : 'warn'}>{task.videoUrl ? 'Video uploaded' : 'Not uploaded'}</Badge>}
+          {share && <Badge variant={share[0]}>{share[1]}</Badge>}
           <Badge variant={variant}>{label}</Badge>
         </span>
       </div>

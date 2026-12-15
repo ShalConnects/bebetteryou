@@ -21,6 +21,23 @@ export function fableStatus(fable, task, now = new Date()) {
   return !isLive(fable.liveAt, now) ? ['muted', 'Scheduled'] : left ? ['warn', `Live · ${left} to do`] : ['default', 'Done']
 }
 
+/** Networks a fable video or Short has been cross-posted to (after YouTube). */
+export const sharedOn = (task) => (task?.results || []).filter((r) => r.ok).map((r) => r.id)
+
+/** A fable Short's badge: not on YouTube yet, scheduled there, live, or live and shared elsewhere too. */
+export function shortStatus(short, task, now = new Date()) {
+  if (!task?.link) return ['warn', 'Not uploaded']
+  if (!isLive(short.publishAt, now)) return ['muted', 'Scheduled']
+  const on = sharedOn(task).length
+  return ['default', on ? `Live · shared on ${on}` : 'Live']
+}
+
+/** A long fable's badge for the other networks: file not copied yet, ready, or shared. */
+export function shareStatus(task) {
+  const on = sharedOn(task).length
+  return on ? ['default', `Shared on ${on}`] : task?.videoUrl ? ['muted', 'Ready to share'] : ['warn', 'File missing']
+}
+
 /** Each Short gets the first free slot after its parent fable is live; one with its own `at` time keeps it. */
 export function shortSlots(data) {
   const parentAt = Object.fromEntries(data.fables.map((f) => [f.n, new Date(f.liveAt).getTime()]))

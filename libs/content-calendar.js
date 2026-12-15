@@ -3,17 +3,17 @@ import { ray } from '@/config/ray'
 import { trends } from '@/config/trends'
 import { ytTrends } from '@/config/yt-trends'
 import { adminDay, openTrendDraft, rayBadges, trendBadges, trendStatus } from '@/libs/dashboard-ops'
-import { FABLE_LABELS, FABLE_TASKS, fableAlerts, fableStatus, fableTag } from '@/libs/fables/plan'
+import { FABLE_LABELS, FABLE_TASKS, fableAlerts, fableStatus, fableTag, sharedOn, shortStatus } from '@/libs/fables/plan'
 import { whoWinsStatus } from '@/libs/fables/whowins'
 import { chatDue, uploadKit } from '@/libs/yt-trends/plan'
 
-/** Fixed row order under the quote, each with its toggle label. */
 /** " · also on facebook, linkedin" once a fable video has been cross-posted. */
 const shared = (task) => {
-  const on = (task?.results || []).filter((r) => r.ok).map((r) => r.id)
+  const on = sharedOn(task)
   return on.length ? ` · also on ${on.join(', ')}` : ''
 }
 
+/** Fixed row order under the quote, each with its toggle label. */
 export const LANES = [
   ['video', 'Video'],
   ['ray', 'Ray'],
@@ -60,7 +60,8 @@ export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], w
     ...shorts.map((s) => ({
       lane: 'short',
       at: s.publishAt,
-      text: `Short ${s.n} · from ${fableTag(fable[s.parent])} ${fable[s.parent].name}${tasks[`short-${s.n}`]?.link ? ' ✓' : ''}${shared(tasks[`short-${s.n}`])}`,
+      text: `Short ${s.n} · from ${fableTag(fable[s.parent])} ${fable[s.parent].name}`,
+      badge: shortStatus(s, tasks[`short-${s.n}`], now),
     })),
     ...whoWins.map((e) => ({
       lane: 'short',
