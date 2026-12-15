@@ -60,7 +60,7 @@ export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], w
     ...shorts.map((s) => ({
       lane: 'short',
       at: s.publishAt,
-      text: `Short ${s.n} · from #${s.parent} ${fable[s.parent].name}${tasks[`short-${s.n}`]?.link ? ' ✓' : ''}${shared(tasks[`short-${s.n}`])}`,
+      text: `Short ${s.n} · from ${fableTag(fable[s.parent])} ${fable[s.parent].name}${tasks[`short-${s.n}`]?.link ? ' ✓' : ''}${shared(tasks[`short-${s.n}`])}`,
     })),
     ...whoWins.map((e) => ({
       lane: 'short',

@@ -16,19 +16,18 @@ const data = JSON.parse(fs.readFileSync('data/fables.json', 'utf8'))
 if (apply && !process.env.BLOB_READ_WRITE_TOKEN)
   throw new Error('Add BLOB_READ_WRITE_TOKEN to .env.local (Vercel → Storage → Blob → .env.local)')
 
-/** Each fable's folder (`fables/04 Golden Goose`): its video and thumbnail. */
-const folder = (n) => fs.readdirSync('fables').find((d) => d.startsWith(`${String(n).padStart(2, '0')} `))
+/** Each fable's folder (`fables/04 Golden Goose`, or its own `folder`): its video and thumbnail. */
+const folder = (f) => f.folder || fs.readdirSync('fables').find((d) => d.startsWith(`${String(f.n).padStart(2, '0')} `))
 const fileIn = (dir, ext) => fs.readdirSync(dir).find((f) => f.endsWith(ext))
-/** Trend long videos (`series`) aren't numbered fables and have no fable folder, so they stay on YouTube only. */
-const numbered = data.fables.filter((f) => !f.series)
 const fableFiles = Object.fromEntries(
-  numbered.map((f) => {
-    const dir = path.join('fables', folder(f.n))
+  data.fables.map((f) => {
+    const dir = path.join('fables', folder(f))
     return [f.n, { video: path.join(dir, fileIn(dir, '.mp4')), poster: path.join(dir, fileIn(dir, 'thumbnail.png')) }]
   })
 )
 const jobs = [
-  ...numbered.filter((f) => f.liveAt >= data.crossPostFrom).map((f) => ({ key: `fable-${f.n}`, ...fableFiles[f.n] })),
+  // Trend long videos (`series`) stay on YouTube only; their Shorts still use the thumbnail.
+  ...data.fables.filter((f) => !f.series && f.liveAt >= data.crossPostFrom).map((f) => ({ key: `fable-${f.n}`, ...fableFiles[f.n] })),
   ...data.shorts.map((s) => ({
     key: `short-${s.n}`,
     video: path.join(data.shortsDir, s.file),

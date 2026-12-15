@@ -1,5 +1,5 @@
 import data from '@/data/fables.json'
-import { fableDescription, fableTag } from '@/libs/fables/plan'
+import { fableDescription, fableTag, shortCaption, shortDescription, shortSlots } from '@/libs/fables/plan'
 
 const trend = data.fables.find((f) => f.series)
 const links = Object.fromEntries(data.fables.map((f) => [f.n, `https://youtu.be/${f.n}`]))
@@ -17,5 +17,18 @@ describe('fables plan', () => {
     expect(own).not.toContain('Chapters:')
     expect(own).toContain('More BeBetterYou fables')
     expect(own).toContain('Subscribe for the next story.')
+  })
+
+  it('keeps the own time of a trend Short and leaves the fable Shorts where they were', () => {
+    const slots = shortSlots(data)
+    const mine = slots.filter((s) => s.parent === trend.n)
+    expect(mine.map((s) => s.publishAt)).toEqual(mine.map((s) => s.at))
+    expect(slots.find((s) => s.n === 25).publishAt).toBe('2027-01-01T23:00:00.000Z')
+  })
+
+  it('words a trend Short as a story, not an Aesop fable', () => {
+    const [short] = data.shorts.filter((s) => s.parent === trend.n)
+    expect(shortCaption(short, trend)).not.toMatch(/Aesop/)
+    expect(shortDescription(short, trend, 'https://youtu.be/x', data.site)).toContain('#discipline')
   })
 })

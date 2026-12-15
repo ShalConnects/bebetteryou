@@ -78,7 +78,7 @@
       "comment": "What's your \"digging\" right now — the boring work you keep showing up for? 👇"
     },
     {
-      "n": 101, "series": "Trend 1", "emoji": "💪", "name": "What If Your Discipline Never Ran Out?", "liveAt": "2026-12-14T15:00:00Z",
+      "n": 101, "series": "Trend 1", "folder": "Trend 01 Infinite Discipline", "emoji": "💪", "name": "What If Your Discipline Never Ran Out?", "liveAt": "2026-12-14T15:00:00Z",
       "title": "What If Your Discipline Never Ran Out? 😳 | A Story About Ben",
       "body": "Ben wished he would never feel lazy again. He got his wish… and it cost him more than he expected.\n\nA short animated story about discipline, burnout, and what actually matters. If you've ever wished you could just \"stop feeling lazy\", watch this before you do.",
       "hashtags": "#discipline #selfimprovement #motivation #story #consistency",
@@ -110,6 +110,9 @@
     { "n": 22, "parent": 8, "title": "3 lessons from the sun", "file": "22 Sun - 3 lessons from the sun.mp4" },
     { "n": 23, "parent": 9, "title": "They dug for treasure and found THIS", "file": "23 Farmer - They dug for treasure and found THIS.mp4" },
     { "n": 24, "parent": 9, "title": "The treasure is in the work", "file": "24 Farmer - The treasure is in the work.mp4" },
-    { "n": 25, "parent": 9, "title": "3 lessons from a farmer", "file": "25 Farmer - 3 lessons from a farmer.mp4" }
+    { "n": 25, "parent": 9, "title": "3 lessons from a farmer", "file": "25 Farmer - 3 lessons from a farmer.mp4" },
+    { "n": 26, "parent": 101, "at": "2026-12-16T21:00:00Z", "title": "He wished to never feel lazy again", "file": "26 Discipline - He wished to never feel lazy again.mp4" },
+    { "n": 27, "parent": 101, "at": "2026-12-17T21:00:00Z", "title": "He chose his work over his mum", "file": "27 Discipline - He chose his work over his mum.mp4" },
+    { "n": 28, "parent": 101, "at": "2026-12-18T21:00:00Z", "title": "Discipline is choosing what matters", "file": "28 Discipline - Discipline is choosing what matters.mp4" }
   ]
 }

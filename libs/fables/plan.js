@@ -21,11 +21,12 @@ export function fableStatus(fable, task, now = new Date()) {
   return !isLive(fable.liveAt, now) ? ['muted', 'Scheduled'] : left ? ['warn', `Live · ${left} to do`] : ['default', 'Done']
 }
 
-/** Each Short gets the first free slot after its parent fable is live. */
+/** Each Short gets the first free slot after its parent fable is live; one with its own `at` time keeps it. */
 export function shortSlots(data) {
   const parentAt = Object.fromEntries(data.fables.map((f) => [f.n, new Date(f.liveAt).getTime()]))
   const taken = new Set()
-  return [...data.shorts]
+  const slotted = data.shorts
+    .filter((s) => !s.at)
     .sort((a, b) => parentAt[a.parent] - parentAt[b.parent] || a.n - b.n)
     .map((s) => {
       const d = new Date(Math.max(parentAt[s.parent] + SHORT_GAP_MS, Date.parse(data.shortsFrom)))
@@ -36,6 +37,7 @@ export function shortSlots(data) {
       taken.add(d.getTime())
       return { ...s, publishAt: d.toISOString() }
     })
+  return [...slotted, ...data.shorts.filter((s) => s.at).map((s) => ({ ...s, publishAt: s.at }))]
 }
 
 /** Full description for a fable: its text, chapters, links to the other fables already live, then the site. */
@@ -57,13 +59,13 @@ export function fableDescription(fable, data, links = {}, now = new Date()) {
 /** Description for a fable Short: hook line and a link to the full story. */
 /** A fable Short's caption on the other networks: stands on its own, no YouTube mention (it costs reach there). */
 export const shortCaption = (short, fable) =>
-  `${short.title}\n\nFrom ${fable.name}, an Aesop fable retold for adults.\n\n${fable.hashtags} #shorts`
+  `${short.title}\n\nFrom ${fable.name}, ${fable.series ? 'a short animated story' : 'an Aesop fable retold for adults'}.\n\n${fable.hashtags} #shorts`
 
 /** First comment on a live fable Short: the full story it comes from. */
 export const shortComment = (fable, link, site) => `▶ Watch the full story: ${fable.name}\n${link}\n\n👉 ${site}`
 
 export const shortDescription = (short, fable, link, site) =>
-  `${short.title}\n\n▶ Full story: ${fable.name} — ${link}\n\n👉 ${site}\n#shorts #motivation #aesopsfables`
+  `${short.title}\n\n▶ Full story: ${fable.name} — ${link}\n\n👉 ${site}\n${fable.series ? `${fable.hashtags} #shorts` : '#shorts #motivation #aesopsfables'}`
 
 /** Fable Shorts not uploaded yet whose slot is still ahead. */
 export const shortsToUpload = (data, tasks, now = new Date()) =>
