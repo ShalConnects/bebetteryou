@@ -10,6 +10,7 @@ import ThemeSelect from '@/components/site/ThemeSelect'
 import SocialPost from '@/components/site/SocialPost'
 import EmailQuoteList from '@/components/dashboard/EmailQuoteList'
 import { toast } from '@/components/dashboard/toast'
+import { usePanel } from '@/components/ui/sheet'
 
 const inputClass =
   'w-full border border-line bg-ink px-4 py-3 text-paper outline-none focus:border-paper/40'
@@ -34,6 +35,7 @@ export default function QuoteEditor({ quote, tagOptions = [], themeOptions = [],
   const [current, setCurrent] = useState(quote)
   const [form, setForm] = useState(() => formFromQuote(quote))
   const [busy, setBusy] = useState(false)
+  const panel = usePanel()
   const { preview, previewing, error, setError } = useQuotePreview(form.text, form.author, form.tags)
   const chars = quoteMetrics(form.text).chars
   const lines = preview?.lines
@@ -87,7 +89,8 @@ export default function QuoteEditor({ quote, tagOptions = [], themeOptions = [],
       const res = await fetch(`/api/quotes/${quote.slug}`, { method: 'DELETE' })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Failed')
-      onDeleted?.(quote.slug)
+      if (onDeleted) onDeleted(quote.slug)
+      else panel.close()
       toast('Quote deleted')
     } catch (err) {
       setError(err.message)

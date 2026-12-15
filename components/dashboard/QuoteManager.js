@@ -61,6 +61,7 @@ export default function QuoteManager({
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Text, author, or #"
+              data-clean
               className="min-w-0 flex-1 bg-transparent px-4 py-3 text-paper outline-none"
             />
             <span className="shrink-0 px-4 text-sm text-quiet">

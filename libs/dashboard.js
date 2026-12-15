@@ -55,14 +55,23 @@ async function weekVisitors() {
 }
 
 
+const fableAlertList = async () => {
+  const tasks = await readFableTasks()
+  return [...researchAlerts(), ...fableAlerts(fables, tasks), ...whoWinsAlerts(whoWins, tasks), ...chatAlerts(await readIdeas())]
+}
+
 export async function adminOverview(quotes) {
-  const [stats, social, schedules, orders, subscribers, visitors] = await Promise.all([
+  const [stats, social, schedules, orders, subscribers, visitors, shal, fable, openIdeas, trend] = await Promise.all([
     { total: quotes.length, next: nextQuoteN(quotes.filter((q) => !isThought(q))) },
     settle('social networks', cachedReadyNetworks, []),
     listAllSchedules({ limit: 100 }),
     settle('print orders', ordersToAct, []),
     settle('subscribers', subscriberCounts, null),
     settle('analytics', weekVisitors, null),
+    settle('ShalConnects alerts', shalAlerts, []),
+    settle('Fable alerts', fableAlertList, []),
+    settle('Ideas', countOpenIdeas, 0),
+    settle('Trends', trendAttention, { trendDraft: null, trendMisses: [] }),
   ])
   const scheduleSlugs = schedules.map((s) => s.slug)
   const quoteSlugs = quotes.map((q) => q.slug).filter(Boolean)
@@ -83,20 +92,13 @@ export async function adminOverview(quotes) {
       orders,
       upcoming: upcomingPending(schedules, 3),
       brokenSocial: social.filter((n) => n.lastError),
-      shalAlerts: await settle('ShalConnects alerts', shalAlerts, []),
-      fableAlerts: await settle(
-        'Fable alerts',
-        async () => {
-          const tasks = await readFableTasks()
-          return [...researchAlerts(), ...fableAlerts(fables, tasks), ...whoWinsAlerts(whoWins, tasks), ...chatAlerts(await readIdeas())]
-        },
-        []
-      ),
-      openIdeas: await settle('Ideas', countOpenIdeas, 0),
+      shalAlerts: shal,
+      fableAlerts: fable,
+      openIdeas,
       weekReviewMisses: weekMisses.map(([id]) => social.find((n) => n.id === id)?.label || id),
       emptyDays: emptyPostDays(schedules, 3),
       shortsBacklog: countYoutubeShortsBacklog(quotes, postsBySlug),
-      ...(await trendAttention()),
+      ...trend,
     },
   }
 }
