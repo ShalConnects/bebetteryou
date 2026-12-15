@@ -83,6 +83,13 @@
       "body": "Ben wished he would never feel lazy again. He got his wish… and it cost him more than he expected.\n\nA short animated story about discipline, burnout, and what actually matters. If you've ever wished you could just \"stop feeling lazy\", watch this before you do.",
       "hashtags": "#discipline #selfimprovement #motivation #story #consistency",
       "comment": "Who has been saving you a chair? 👇"
+    },
+    {
+      "n": 102, "series": "Trend 2", "folder": "Trend 02 One Push-Up", "emoji": "🔥", "name": "What If You Did ONE Push-Up a Day for 365 Days?", "liveAt": "2026-12-16T15:00:00Z",
+      "title": "What If You Did ONE Push-Up a Day for 365 Days? 💪 | Lena's Story",
+      "body": "Lena made one rule: one push-up a day for a whole year. Everyone laughed. Then it quietly changed her life.\n\nA short animated story about tiny habits, bad days, and why a small rule beats a big plan. If you keep quitting in February, watch this.",
+      "hashtags": "#habits #selfimprovement #discipline #motivation #story",
+      "comment": "What's your ONE push-up? 👇"
     }
   ],
   "shorts": [
@@ -113,6 +120,9 @@
     { "n": 25, "parent": 9, "title": "3 lessons from a farmer", "file": "25 Farmer - 3 lessons from a farmer.mp4" },
     { "n": 26, "parent": 101, "at": "2026-12-15T21:00:00Z", "title": "He wished to never feel lazy again", "file": "26 Discipline - He wished to never feel lazy again.mp4" },
     { "n": 27, "parent": 101, "at": "2026-12-16T21:00:00Z", "title": "He chose his work over his mum", "file": "27 Discipline - He chose his work over his mum.mp4" },
-    { "n": 28, "parent": 101, "at": "2026-12-17T21:00:00Z", "title": "Discipline is choosing what matters", "file": "28 Discipline - Discipline is choosing what matters.mp4" }
+    { "n": 28, "parent": 101, "at": "2026-12-17T21:00:00Z", "title": "Discipline is choosing what matters", "file": "28 Discipline - Discipline is choosing what matters.mp4" },
+    { "n": 29, "parent": 102, "at": "2026-12-18T21:00:00Z", "title": "Her big plan failed, so she did one push-up", "file": "29 Push-Up - Her big plan failed, so she did one push-up.mp4" },
+    { "n": 30, "parent": 102, "at": "2026-12-19T21:00:00Z", "title": "Never miss twice", "file": "30 Push-Up - Never miss twice.mp4" },
+    { "n": 31, "parent": 102, "at": "2026-12-20T21:00:00Z", "title": "Do less. Never stop.", "file": "31 Push-Up - Do less. Never stop..mp4" }
   ]
 }
