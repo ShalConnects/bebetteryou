@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/dashboard/toast'
+import SharedOn from './SharedOn'
 import SocialFix from './SocialFix'
 
 const field = 'w-full border border-line bg-ink px-3 py-2 text-sm text-paper outline-none focus:border-paper/40'
@@ -80,6 +81,7 @@ export function TrendItem({ item, today }) {
             <Button size="sm" variant="ghost" disabled={busy} onClick={resend}>Resend alert</Button>
           </div>
         ) : null}
+        <SharedOn results={row.results} />
         {failed.map((r) => (
           <div key={r.id}>
             <p className="text-xs text-red-400">

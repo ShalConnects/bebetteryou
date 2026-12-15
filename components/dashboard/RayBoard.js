@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/dashboard/toast'
 import { ray } from '@/config/ray'
+import SharedOn from './SharedOn'
 
 const field = 'w-full border border-line bg-ink px-3 py-2 text-sm text-paper outline-none focus:border-paper/40'
 import { rayBadges } from '@/libs/dashboard-ops'
@@ -90,12 +91,8 @@ export function RayItem({ item }) {
             Watch video
           </a>
         ) : null}
-        {row.results?.filter((r) => r.url).map((r) => (
-          <a key={r.id} href={r.url} target="_blank" rel="noreferrer" className="text-xs underline">
-            {r.id === 'youtube' ? 'YouTube' : r.id[0].toUpperCase() + r.id.slice(1)}
-          </a>
-        ))}
       </div>
+      {row.status === 'posted' || row.results?.length ? <SharedOn results={row.results} networks={ray.networks} /> : null}
       {row.error ? <p className="text-xs text-red-400">{row.error}</p> : null}
     </li>
   )

@@ -139,10 +139,16 @@ export default function ScheduleCalendar({
                   chips.map((c) => {
                     const open = editor[c.editor || lane]
                     const row = (
-                      <span className="flex flex-wrap items-center gap-2">
+                      <span className="flex items-center gap-2">
                         {icon(lane)}
-                        <span className="min-w-0 truncate text-foreground">{c.text}</span>
-                        {c.badge ? <Badge variant={c.badge[0]}>{c.badge[1]}</Badge> : null}
+                        <span className="min-w-0 flex-1 truncate text-foreground" title={c.text}>
+                          {c.text}
+                        </span>
+                        {c.badge ? (
+                          <Badge variant={c.badge[0]} className="shrink-0">
+                            {c.badge[1]}
+                          </Badge>
+                        ) : null}
                       </span>
                     )
                     return c.item && open ? (

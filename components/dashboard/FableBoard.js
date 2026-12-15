@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { toast } from '@/components/dashboard/toast'
 import { FABLE_LABELS, fableDescription, fableStatus, fableTag, isLive, shareStatus } from '@/libs/fables/plan'
 import { whoWinsStatus } from '@/libs/fables/whowins'
+import SharedOn from './SharedOn'
 import { fieldClass } from './ui'
 
 const field = `w-full ${fieldClass}`
@@ -98,6 +99,7 @@ export function FableRow({ fable, data, tasks }) {
           Save
         </Button>
       </div>
+      <SharedOn results={task.link ? [{ id: 'youtube', ok: true, url: task.link }] : []} networks={['youtube']} />
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={() => copy(fable.title, 'Title')}>Copy title</Button>
         <Button size="sm" variant="outline" onClick={() => copy(fableDescription(fable, data, links), 'Description')}>Copy description</Button>
