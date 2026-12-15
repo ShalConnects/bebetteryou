@@ -26,8 +26,7 @@ const fableFiles = Object.fromEntries(
   })
 )
 const jobs = [
-  // Trend long videos (`series`) stay on YouTube only; their Shorts still use the thumbnail.
-  ...data.fables.filter((f) => !f.series && f.liveAt >= data.crossPostFrom).map((f) => ({ key: `fable-${f.n}`, ...fableFiles[f.n] })),
+  ...data.fables.filter((f) => f.liveAt >= data.crossPostFrom).map((f) => ({ key: `fable-${f.n}`, ...fableFiles[f.n] })),
   ...data.shorts.map((s) => ({
     key: `short-${s.n}`,
     video: path.join(data.shortsDir, s.file),
