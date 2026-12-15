@@ -119,6 +119,11 @@ export default function ToolsTab({ busy, confirmedOptIn, contacts, csv, error, f
                 {status.sites.live.toLocaleString()} live · {status.sites.down.toLocaleString()} down · {status.sites.unchecked.toLocaleString()} not checked yet
               </p>
             ) : null}
+            {status.verify?.on ? (
+              <p className="mb-3 text-sm">
+                Email check (Reoon): {status.verify.safe} passed · {status.verify.dead} dead · {status.verify.today} checked today
+              </p>
+            ) : null}
             <button type="button" disabled={Boolean(busy)} onClick={() => run('scan')} className="btn btn-outline">
               {busy === 'scan' ? 'Starting…' : 'Check all websites'}
             </button>

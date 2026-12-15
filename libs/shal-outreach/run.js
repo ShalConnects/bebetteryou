@@ -33,6 +33,7 @@ import { kickCron } from '@/libs/secret'
 import { logInfo } from '@/libs/logger'
 import { scanSites, scanSitesRun } from './site.js'
 import { personalizeAll, tryOnSite } from './personalize.js'
+import { verifyOn, verifyPeople } from './verify.js'
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -130,7 +131,10 @@ export async function sendTodayBatch({ force = false } = {}) {
       people = (await loadAudience()).people
     }
     // Agencies first: one yes from them can mean steady overflow work.
-    const fresh = ready().sort((a, b) => (b.track === 'agency') - (a.track === 'agency'))
+    let fresh = ready().sort((a, b) => (b.track === 'agency') - (a.track === 'agency'))
+    // With a Reoon key, only addresses it marked safe get mailed: earlier passes first, then today's free checks.
+    if (verifyOn()) await updateSendProgress(owner, { currentEmail: 'checking emails with Reoon…' })
+    if (verifyOn()) fresh = [...fresh.filter((p) => p.verified === 'safe'), ...(await verifyPeople(fresh.filter((p) => !p.verified)))]
     // Over-select so dropping dead domains still fills the day.
     const candidates = selectBatch(fresh, [...sent.map((s) => s.email), ...stopped], Math.ceil(room * 1.5))
     const batch = (await mailable(candidates)).slice(0, room)

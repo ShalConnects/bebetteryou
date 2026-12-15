@@ -145,7 +145,7 @@ export async function loadAudience() {
   await connectDB()
   const rows = await ShalOutreachContact.find({}).sort({ createdAt: 1 }).lean()
   return {
-    people: rows.map((r) => ({ email: r.email, name: r.name || '', platform: r.site?.platform, track: r.track })),
+    people: rows.map((r) => ({ email: r.email, name: r.name || '', platform: r.site?.platform, track: r.track, verified: r.verified?.status })),
     removed: [],
     listMissing: rows.length === 0,
   }
@@ -707,9 +707,12 @@ export async function getStatus() {
     ])
 
   const remaining = Math.max(0, valid - sentTotal - cleaned)
-  const [siteLive, siteDown] = await Promise.all([
+  const [siteLive, siteDown, verifiedSafe, verifiedDead, verifiedToday] = await Promise.all([
     ShalOutreachContact.countDocuments({ site: { $exists: true } }),
     ShalOutreachStop.countDocuments({ reason: 'site-down' }),
+    ShalOutreachContact.countDocuments({ 'verified.status': 'safe' }),
+    ShalOutreachStop.countDocuments({ reason: 'email-invalid' }),
+    ShalOutreachContact.countDocuments({ 'verified.day': today }),
   ])
   const cap = dailyCap(health.since)
 
@@ -741,6 +744,7 @@ export async function getStatus() {
     cap,
     roomToday: Math.max(0, cap - usedToday),
     sites: { live: siteLive, down: siteDown, unchecked: Math.max(0, remaining - siteLive) },
+    verify: { on: Boolean(process.env.REOON_API_KEY?.trim()), safe: verifiedSafe, dead: verifiedDead, today: verifiedToday },
     hasResendKey: Boolean(process.env.SHALCONNECTS_RESEND_API_KEY?.trim()),
     hasWebhookSecret: Boolean(process.env.SHALCONNECTS_RESEND_WEBHOOK_SECRET?.trim()),
     webhookUrl: `${siteOrigin()}/api/webhook/shal-resend`,

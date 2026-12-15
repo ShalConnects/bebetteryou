@@ -9,6 +9,8 @@ const ContactSchema = new mongoose.Schema(
     site: { type: mongoose.Schema.Types.Mixed, default: undefined },
     /** 'agency' gets the white-label pitch; unset means a store or business owner. */
     track: { type: String, default: undefined },
+    /** Set by the Reoon check: `{ status: 'safe' | 'invalid' | 'catch_all' | …, day }`. Only 'safe' gets mailed. */
+    verified: { type: mongoose.Schema.Types.Mixed, default: undefined },
   },
   { timestamps: { createdAt: true, updatedAt: true } }
 )
