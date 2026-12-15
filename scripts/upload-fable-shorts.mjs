@@ -78,7 +78,7 @@ for (const s of todo) {
   if (!left) { console.log(`later ${label}`); continue }
   left--
   if (!apply) { console.log(`would ${label}`); continue }
-  const snippet = { title: `${s.title} #shorts`.slice(0, 100), description: shortDescription(s, fable[s.parent], parentLink, data.site), categoryId: '22', tags: ['motivation', 'aesop fables', 'shorts'] }
+  const snippet = { title: `${s.title} #shorts`.slice(0, 100), description: shortDescription(s, fable[s.parent], parentLink, data.site), categoryId: '22', tags: [...(fable[s.parent].series ? fable[s.parent].hashtags.replace(/#/g, '').split(' ') : ['motivation', 'aesop fables']), 'shorts'] }
   const id = await upload(token, path.join(data.shortsDir, s.file), snippet, s.publishAt)
   await FableTask.updateOne({ key: `short-${s.n}` }, { $set: { link: `https://youtube.com/shorts/${id}` } }, { upsert: true })
   console.log(`done  ${label} https://youtube.com/shorts/${id}`)
