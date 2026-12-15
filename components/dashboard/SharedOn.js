@@ -5,6 +5,9 @@ import { cn } from '@/libs/cn'
 const labels = Object.fromEntries(postNetworks.map((n) => [n.id, n.label]))
 const chip = 'inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs'
 
+/** A card's saved posts `{ network: { ok, url } }` as the `results` list below. */
+export const asResults = (posts = {}) => Object.entries(posts).map(([id, post]) => ({ id, ...post }))
+
 /**
  * Where a post went: one icon chip per network. Green and clickable once posted, red if it failed (error on hover),
  * grey while it still waits. `networks` adds the ones not tried yet; `results` is [{ id, ok, url?, error? }].

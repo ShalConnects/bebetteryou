@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/dashboard/toast'
-import { FABLE_LABELS, fableDescription, fableStatus, fableTag, isLive, shareStatus } from '@/libs/fables/plan'
+import { FABLE_LABELS, destinations, fableDescription, fableStatus, fableTag, isLive, shareStatus, shortStatus, taskResults } from '@/libs/fables/plan'
 import { whoWinsStatus } from '@/libs/fables/whowins'
 import SharedOn from './SharedOn'
 import { fieldClass } from './ui'
@@ -60,6 +60,7 @@ export function WhoWinsRow({ episode, tasks }) {
         </p>
         <Badge variant={variant}>{label}</Badge>
       </div>
+      <SharedOn results={taskResults({ link: episode.link })} networks={destinations('whowins')} />
       <p className="text-sm text-muted-foreground">{episode.comment}</p>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="outline" asChild>
@@ -72,11 +73,44 @@ export function WhoWinsRow({ episode, tasks }) {
   )
 }
 
+/** The row's YouTube link: paste once, save. */
+function LinkSave({ task, update }) {
+  const [link, setLink] = useState(task.link || '')
+  return (
+    <div className="flex gap-2">
+      <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="YouTube link (paste once)" className={field} />
+      <Button size="sm" variant="outline" onClick={() => update({ link: link.trim() }, 'Link saved')}>
+        Save
+      </Button>
+    </div>
+  )
+}
+
+/** One fable Short: when it goes live, its YouTube link, and every network it is shared on. */
+export function ShortRow({ short, data, tasks }) {
+  const key = `short-${short.n}`
+  const [task, update] = useTask(key, tasks[key])
+  const parent = data.fables.find((f) => f.n === short.parent)
+  const [variant, label] = shortStatus(short, task)
+
+  return (
+    <li id={key} className="scroll-mt-4 space-y-3 border border-line p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-paper">
+          Short {short.n} · from {parent.name} <span className="text-muted-foreground">· {both(short.publishAt)}</span>
+        </p>
+        <Badge variant={variant}>{label}</Badge>
+      </div>
+      <LinkSave task={task} update={update} />
+      <SharedOn results={taskResults(task)} networks={destinations('short', isLive(short.publishAt))} />
+    </li>
+  )
+}
+
 /** One long fable: status, link, and the go-live checklist with copy buttons. */
 export function FableRow({ fable, data, tasks }) {
   const key = `fable-${fable.n}`
   const [task, update] = useTask(key, tasks[key])
-  const [link, setLink] = useState(task.link)
   const live = isLive(fable.liveAt)
   const [variant, label] = fableStatus(fable, task)
   const share = fable.liveAt >= data.crossPostFrom && shareStatus(task)
@@ -93,13 +127,8 @@ export function FableRow({ fable, data, tasks }) {
           <Badge variant={variant}>{label}</Badge>
         </span>
       </div>
-      <div className="flex gap-2">
-        <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="YouTube link (paste once)" className={field} />
-        <Button size="sm" variant="outline" onClick={() => update({ link: link.trim() }, 'Link saved')}>
-          Save
-        </Button>
-      </div>
-      <SharedOn results={task.link ? [{ id: 'youtube', ok: true, url: task.link }] : []} networks={['youtube']} />
+      <LinkSave task={task} update={update} />
+      <SharedOn results={taskResults(task)} networks={destinations('fable', live)} />
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={() => copy(fable.title, 'Title')}>Copy title</Button>
         <Button size="sm" variant="outline" onClick={() => copy(fableDescription(fable, data, links), 'Description')}>Copy description</Button>

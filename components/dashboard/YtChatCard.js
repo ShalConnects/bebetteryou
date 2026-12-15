@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { copy } from '@/components/dashboard/FableBoard'
+import SharedOn from '@/components/dashboard/SharedOn'
 import { toast } from '@/components/dashboard/toast'
 import { ytTrends } from '@/config/yt-trends'
 import { adminDay } from '@/libs/dashboard-ops'
@@ -69,6 +70,7 @@ export default function YtChatCard({ idea, taken = [] }) {
           {idea.pinned ? 'Posted' : 'Planned'}: {dayLabel(idea.day)}, {ytTrends.time}
         </p>
       ) : null}
+      {idea.day ? <SharedOn results={idea.pinned ? [{ id: 'youtube', ok: true }] : []} networks={['youtube']} /> : null}
       <div className="flex flex-wrap gap-2">
         {kit ? (
           <input type="date" aria-label="Post day" className="border border-line bg-transparent px-2 text-sm text-paper" value={picked} min={today} onChange={(e) => setDay(e.target.value)} />

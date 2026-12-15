@@ -4,9 +4,10 @@ import ScheduleBoard from '@/components/dashboard/ScheduleBoard'
 import ScheduleCalendar from '@/components/dashboard/ScheduleCalendar'
 import QuoteManager from '@/components/dashboard/QuoteManager'
 import QuoteEditor from '@/components/dashboard/QuoteEditor'
+import { asResults } from '@/components/dashboard/SharedOn'
 import { RayItem } from '@/components/dashboard/RayBoard'
 import TrendBoard, { TrendItem } from '@/components/dashboard/TrendBoard'
-import { FableRow, WhoWinsRow } from '@/components/dashboard/FableBoard'
+import { FableRow, ShortRow, WhoWinsRow } from '@/components/dashboard/FableBoard'
 import fables from '@/data/fables.json'
 import whoWins from '@/data/whowins.json'
 import { shortSlots, shortsToUpload } from '@/libs/fables/plan'
@@ -77,10 +78,11 @@ export default async function AdminQuotesPage({ searchParams }) {
   const tagOptions = tagNames(lane.tagCatalog)
   const trendDay = new Date().toISOString().slice(0, 10)
   const editor = {
-    quote: (quote) => <QuoteEditor quote={quote} tagOptions={tagOptions} themeOptions={themeOptions} />,
+    quote: (quote) => <QuoteEditor quote={quote} tagOptions={tagOptions} themeOptions={themeOptions} posted={asResults(postsBySlug[quote.slug])} />,
     ray: (item) => <RayItem item={item} />,
     trend: (item) => <TrendItem item={item} today={trendDay} />,
     short: (episode) => <WhoWinsRow episode={episode} tasks={tasks} />,
+    fableShort: (short) => <ShortRow short={short} data={fables} tasks={tasks} />,
     chat: (idea) => (
       <li>
         <YtChatCard idea={idea} />
@@ -97,46 +99,43 @@ export default async function AdminQuotesPage({ searchParams }) {
     </PanelButton>
   )
 
+  const tools = [
+    panel('new', 'New quote', <QuoteForm {...lane} nextN={nextQuoteN(quotes)} tagOptions={tagOptions} themeOptions={themeOptions} postDate={params.date} />),
+    panel('bulk', 'Bulk add', <BulkAdd {...lane} themeOptions={themeOptions} />),
+    panel(
+      'all',
+      'All quotes',
+      <QuoteManager
+        quotes={quotes}
+        tagOptions={tagOptions}
+        themeOptions={themeOptions}
+        initialSlug={String(params.quote || '').trim() || null}
+        initialRetry={String(params.retry || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)}
+        initialTag={String(params.tag || '')}
+      />,
+    ),
+    panel('week', 'Week review', <WeekReview quotes={week.quotes} range={publicRange(fridayWeekRange())} mode={week.mode} />),
+    panel('yt', 'YT trend', <YtTrendGuide ideas={ytIdeas} taken={chats.map((i) => i.day)} />),
+  ]
+
   return (
-    <DashPage
-      title="Content"
-      description="One calendar for everything that posts: quote cards, videos, Ray, Shorts and trends."
-      actions={[
-        panel(
-          'new',
-          'New quote',
-          <QuoteForm
-            {...lane}
-            nextN={nextQuoteN(quotes)}
-            tagOptions={tagOptions}
-            themeOptions={themeOptions}
-            postDate={params.date}
-          />
-        ),
-        panel('bulk', 'Bulk add', <BulkAdd {...lane} themeOptions={themeOptions} />),
-        panel(
-          'all',
-          'All quotes',
-          <QuoteManager
-            quotes={quotes}
-            tagOptions={tagOptions}
-            themeOptions={themeOptions}
-            initialSlug={String(params.quote || '').trim() || null}
-            initialRetry={String(params.retry || '')
-              .split(',')
-              .map((s) => s.trim())
-              .filter(Boolean)}
-            initialTag={String(params.tag || '')}
-          />
-        ),
-        panel('week', 'Week review', <WeekReview quotes={week.quotes} range={publicRange(fridayWeekRange())} mode={week.mode} />),
-        panel('yt', 'YT trend', <YtTrendGuide ideas={ytIdeas} taken={chats.map((i) => i.day)} />),
-      ]}
-    >
+    <DashPage>
       <DashPanel title="Your to-do" description="Only what needs your hand today. Everything else posts by itself.">
         <TodoList items={todos} editor={editor} />
       </DashPanel>
-      <DashPanel title="Calendar" description="Click anything to open it." action={<FillSchedule />}>
+      <DashPanel
+        title="Calendar"
+        description="Click anything to open it."
+        action={
+          <div className="flex flex-wrap justify-end gap-2">
+            {tools}
+            <FillSchedule />
+          </div>
+        }
+      >
         <details className="mb-4 space-y-2 text-sm text-muted-foreground">
           <summary className="cursor-pointer">Schedule rules, Ray spend and trend alerts</summary>
           <p>
@@ -165,11 +164,7 @@ export default async function AdminQuotesPage({ searchParams }) {
         />
       </DashPanel>
       <DashPanel title="Queue & history" description="Green posted, red failed, grey waiting — per network.">
-        <ScheduleBoard
-          initial={schedules}
-          postsBySlug={postsBySlug}
-          covers={Object.fromEntries(quotes.map((q) => [q.slug, q.src]))}
-        />
+        <ScheduleBoard initial={schedules} postsBySlug={postsBySlug} covers={Object.fromEntries(quotes.map((q) => [q.slug, q.src]))} />
       </DashPanel>
     </DashPage>
   )

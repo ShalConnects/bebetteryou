@@ -1,12 +1,10 @@
 import fables from '@/data/fables.json'
-import { shortCaption, shortSlots } from '@/libs/fables/plan'
+import { LONG_NETWORKS, SHORT_NETWORKS, shortCaption, shortSlots } from '@/libs/fables/plan'
 import { readFableTasks, saveFableTask } from '@/libs/fables/store'
 import { readyNetworks } from '@/libs/social'
 import { retryOnce } from '@/libs/social/retry'
 import { VIDEO_POSTERS } from '@/libs/social/video-posters'
 
-const SHORT_NETWORKS = ['instagram', 'facebook', 'threads', 'pinterest', 'tiktok', 'x', 'bluesky']
-const LONG_NETWORKS = ['facebook', 'linkedin']
 /** Shorts per run, oldest first, so ones already live on YouTube catch up without flooding a day. */
 const SHORTS_PER_RUN = 2
 

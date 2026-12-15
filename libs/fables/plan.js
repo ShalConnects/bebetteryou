@@ -21,6 +21,16 @@ export function fableStatus(fable, task, now = new Date()) {
   return !isLive(fable.liveAt, now) ? ['muted', 'Scheduled'] : left ? ['warn', `Live · ${left} to do`] : ['default', 'Done']
 }
 
+/** Cross-post networks: a long fable goes to the first list, a Short to the second (see crosspost.js). */
+export const LONG_NETWORKS = ['facebook', 'linkedin']
+export const SHORT_NETWORKS = ['instagram', 'facebook', 'threads', 'pinterest', 'tiktok', 'x', 'bluesky']
+
+/** Where a video row goes: YouTube, then its cross-post networks once live (TikTok shows once it has posted). */
+export const destinations = (kind, live) => ['youtube', ...(live ? (kind === 'short' ? SHORT_NETWORKS.filter((n) => n !== 'tiktok') : LONG_NETWORKS) : [])]
+
+/** A row's saved YouTube link plus its cross-post results, as the "Shared on" strip wants them. */
+export const taskResults = (task) => [...(task?.link ? [{ id: 'youtube', ok: true, url: task.link }] : []), ...(task?.results || [])]
+
 /** Networks a fable video or Short has been cross-posted to (after YouTube). */
 export const sharedOn = (task) => (task?.results || []).filter((r) => r.ok).map((r) => r.id)
 

@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 export default async function DashboardIdeasPage() {
   await requireAdminPage()
   return (
-    <DashPage title="Ideas" description="Short notes for the site. Open ideas stay on top; ticked ones move down.">
+    <DashPage>
       <DashPanel>
         <IdeaBoard ideas={await readIdeas()} />
       </DashPanel>

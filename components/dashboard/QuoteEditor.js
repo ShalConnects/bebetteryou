@@ -11,6 +11,7 @@ import SocialPost from '@/components/site/SocialPost'
 import EmailQuoteList from '@/components/dashboard/EmailQuoteList'
 import { toast } from '@/components/dashboard/toast'
 import { usePanel } from '@/components/ui/sheet'
+import SharedOn from '@/components/dashboard/SharedOn'
 
 const inputClass =
   'w-full border border-line bg-ink px-4 py-3 text-paper outline-none focus:border-paper/40'
@@ -31,7 +32,7 @@ function formFromQuote(quote) {
  * Edit one quote: text, author, tags, theme, pinned books/posts, regenerate, delete, then its social
  * posts and emails. Used in the Quotes list panel and the calendar panel; key it by slug.
  */
-export default function QuoteEditor({ quote, tagOptions = [], themeOptions = [], initialRetry = [], onSaved, onDeleted }) {
+export default function QuoteEditor({ quote, tagOptions = [], themeOptions = [], initialRetry = [], posted, onSaved, onDeleted }) {
   const [current, setCurrent] = useState(quote)
   const [form, setForm] = useState(() => formFromQuote(quote))
   const [busy, setBusy] = useState(false)
@@ -110,6 +111,8 @@ export default function QuoteEditor({ quote, tagOptions = [], themeOptions = [],
           View on site
         </Link>
       )}
+
+      <SharedOn results={posted} />
 
       {current.src ? (
         <img

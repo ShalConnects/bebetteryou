@@ -1,6 +1,7 @@
 'use client'
 
-import { createContext, useContext, useEffect, useRef } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { Button } from './button'
 
@@ -17,6 +18,7 @@ const stack = [] // open panels, so Esc closes only the top one
  */
 export function Sheet({ title, onClose, wide = false, children }) {
   const panel = useRef(null)
+  const [host, setHost] = useState(null) // portal target, set after mount (no document on the server)
   const dirty = useRef(false)
   const touched = useRef(false)
   const ask = () => (!dirty.current || confirm('Discard unsaved changes?')) && onClose(touched.current)
@@ -31,8 +33,10 @@ export function Sheet({ title, onClose, wide = false, children }) {
     }
   }
 
+  useEffect(() => panel.current?.focus(), [host])
+
   useEffect(() => {
-    panel.current?.focus()
+    setHost(document.querySelector('.dash') || document.body)
     stack.push(latest)
     const onKey = (e) => e.key === 'Escape' && stack.at(-1) === latest && latest.current()
     document.addEventListener('keydown', onKey)
@@ -42,7 +46,8 @@ export function Sheet({ title, onClose, wide = false, children }) {
     }
   }, [])
 
-  return (
+  if (!host) return null
+  return createPortal(
     <div className="fixed inset-0 z-40 flex justify-end bg-black/50" onClick={ask}>
       <aside
         ref={panel}
@@ -65,6 +70,7 @@ export function Sheet({ title, onClose, wide = false, children }) {
           </div>
         </PanelContext.Provider>
       </aside>
-    </div>
+    </div>,
+    host
   )
 }

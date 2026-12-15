@@ -48,8 +48,6 @@ export default async function IntegrationsPage({ searchParams }) {
 
   return (
     <DashPage
-      title="Settings"
-      description="Connect social accounts and check email providers. Tokens saved here override env when present."
       actions={[
         <PanelButton key="tags" id="tags" label="Tags" opened={params.panel} wide>
           <p className="text-sm text-muted-foreground">Mood labels and content lanes for Surprise, quotes, blog, and social.</p>

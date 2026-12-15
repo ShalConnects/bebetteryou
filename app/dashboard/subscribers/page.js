@@ -112,7 +112,7 @@ async function audience(params) {
       <PanelButton key="sends" id="sends" label={`Sends & bounces (${failures.length + events.length})`} opened={opened} wide>
         <DashPanel
           title={`Failed batch sends (${failures.length})`}
-          description="Resend failures from quote, digest, blog and book batches. Those addresses still sit in that channel’s 30-day cooldown."
+          description="Quote sends go to 100 random subscribers who haven’t had quote mail in 30 days, and only on days a social post succeeds. These are Resend failures from quote, digest, blog and book batches; those addresses still sit in that channel’s 30-day cooldown."
         >
           <QuoteSendFailures failures={failures.map(failureRow)} />
         </DashPanel>
@@ -162,8 +162,6 @@ export default async function AdminSubscribersPage({ searchParams }) {
 
   return (
     <DashPage
-      title="Audience"
-      description="Who visits and what they do, plus your subscribers. Quote sends go to 100 random subscribers who haven’t had quote mail in 30 days, and only on days a social post succeeds."
       actions={page.actions}
     >
       {page.body}
