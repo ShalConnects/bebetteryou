@@ -8,7 +8,7 @@ import { postToday } from './today-api'
 const yearText = (y) => (y < 0 ? `${-y} BC` : String(y))
 
 /** Quiz and This-or-That: pick an option, see if it was right and why. */
-function Questions({ questions }) {
+export function Questions({ questions }) {
   const [picked, setPicked] = useState({})
   return (
     <ol className="space-y-3">

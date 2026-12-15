@@ -84,6 +84,10 @@ Visitors, page views, downloads, shares, saves per 100 visits. Practice counts s
 
 Menu item only when the feature is on. Read-only catalog and monetization switches. Edits are in `data/practice/items.json`, not here.
 
+## Motivation Lab
+
+**Lab** in the menu, just before Settings. Eight lessons from motivation psychology. Each has a story, a small demo to try, a two-question quiz, an evidence label (Strong / Moderate / Mixed) and a task for BeBetterYou. Tap **Got it** to mark a lesson learned; ticks are kept in this browser only. Edit the lessons in `data/motivation-lab.json`.
+
 ## Do not mix these up
 
 - **Generate & save** = on the site only. **Post now** and **Publish week in review** go out now. Previews never do.
