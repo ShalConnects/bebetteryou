@@ -1,6 +1,6 @@
 /** Quotes list paging + seed taxonomy (runtime catalog lives in data/tags.json). */
 export const quotesIntro = 'Short lines to screenshot, share, and come back to.'
-export const homeQuoteCount = 9
+export const homeQuoteCount = 10
 export const heroQuoteCount = 5
 export const quotesPageSize = 24
 

@@ -209,9 +209,14 @@
     scrollbar-width: thin;
     scrollbar-color: rgb(var(--line) / 0.2) transparent;
   }
+  /* From tablet up the cards sit in a grid, five to a row, so nothing hides off the side; phones keep the swipe. */
   @media (min-width: 768px) {
     .strip {
       --edge: max(2rem, calc((100% - 72rem) / 2));
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      overflow-x: visible;
+      scroll-snap-type: none;
     }
   }
   /* Home: every other section on a faint tint so they read apart. */
@@ -219,7 +224,7 @@
     background: rgb(var(--line) / 0.035);
   }
   .strip-item {
-    @apply w-[11.5rem] flex-none snap-start md:w-56;
+    @apply w-[11.5rem] flex-none snap-start md:w-auto;
   }
 
   /* Pill buttons (moods, products): mint only when chosen. */

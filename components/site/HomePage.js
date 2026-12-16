@@ -37,11 +37,11 @@ export default async function HomePage() {
   const s = {
     deck: <DeckStrip key="deck" items={newest.slice(0, homeQuoteCount)} />,
     trending: trends.length ? (
-      <DeckStrip key="trending" title="Trending" allHref="/trends" allLabel="All trends" items={trends.slice(0, 6)} hrefFor={trendPath} render={trendTile} />
+      <DeckStrip key="trending" title="Trending" allHref="/trends" allLabel="All trends" items={trends.slice(0, 5)} hrefFor={trendPath} render={trendTile} />
     ) : null,
     ray:
       rays.length >= 5 ? (
-        <DeckStrip key="ray" title="Ray" allHref="/ray" allLabel="All of Ray" items={rays.slice(0, 6)} hrefFor={(r) => `/ray/${r.slug}`} render={rayTile} />
+        <DeckStrip key="ray" title="Ray" allHref="/ray" allLabel="All of Ray" items={rays.slice(0, 5)} hrefFor={(r) => `/ray/${r.slug}`} render={rayTile} />
       ) : rays.length ? (
         <RayFeature key="ray" rays={rays.slice(0, 4)} />
       ) : null,
