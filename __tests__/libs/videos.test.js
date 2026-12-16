@@ -1,0 +1,47 @@
+import { listVideos } from '@/libs/videos'
+
+jest.mock('@/libs/fables/store', () => ({
+  readFableTasks: async () => ({
+    'fable-2': { link: 'https://youtu.be/aaaaaaaaaaa' },
+    'fable-3': { link: '' },
+    'short-1': { link: 'https://youtube.com/shorts/bbbbbbbbbbb' },
+    'whowins-1': { link: 'https://youtube.com/shorts/ccccccccccc' },
+  }),
+}))
+jest.mock('@/libs/ray/store', () => ({
+  postedRays: async () => [
+    {
+      hook: 'Ray hook',
+      postAt: '2026-12-10T20:00:00Z',
+      results: [{ id: 'youtube', ok: true, url: 'https://youtube.com/shorts/ddddddddddd' }],
+    },
+  ],
+}))
+
+describe('listVideos', () => {
+  const now = new Date('2030-01-01T00:00:00Z')
+
+  it('lists long videos that have a YouTube link, newest first', async () => {
+    const videos = await listVideos('video', now)
+    expect(videos.length).toBeGreaterThan(0)
+    expect(videos.every((v) => v.kind === 'video' && v.href && v.thumb.includes('i.ytimg.com'))).toBe(true)
+    expect(videos.map((v) => v.at)).toEqual([...videos.map((v) => v.at)].sort().reverse())
+  })
+
+  it('lists Shorts from fables, Who Wins and Ray, and skips ones with no link', async () => {
+    const shorts = await listVideos('short', now)
+    const links = shorts.map((v) => v.href)
+    expect(links).toEqual(
+      expect.arrayContaining([
+        'https://youtube.com/shorts/bbbbbbbbbbb',
+        'https://youtube.com/shorts/ccccccccccc',
+        'https://youtube.com/shorts/ddddddddddd',
+      ])
+    )
+    expect(shorts.every((v) => v.kind === 'short')).toBe(true)
+  })
+
+  it('hides a video until it is live', async () => {
+    expect(await listVideos('video', new Date('2020-01-01T00:00:00Z'))).toEqual([])
+  })
+})

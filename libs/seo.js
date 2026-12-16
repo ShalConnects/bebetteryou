@@ -65,6 +65,7 @@ export async function getSitemapEntries() {
     '/quotes',
     '/trends',
     '/ray',
+    '/videos',
     ...(practice ? ['/practice', '/practice/saved'] : []),
     ...(blog ? ['/blog'] : []),
     ...(books ? ['/books'] : []),

@@ -11,6 +11,7 @@ export const shop = {
 export const nav = [
   { href: '/quotes', label: 'Quotes' },
   { href: '/trends', label: 'Trends' },
+  { href: '/videos', label: 'Videos' },
   ...(appConfig.features.enableBlog ? [{ href: '/blog', label: 'Blog' }] : []),
   ...(appConfig.features.enableBooks ? [{ href: '/books', label: 'Books' }] : []),
   { href: '/shop', label: 'Shop', soon: !(appConfig.features.enablePrintShop || shop.url) },
