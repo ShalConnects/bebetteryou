@@ -5,6 +5,7 @@ import DeckStrip from '@/components/site/DeckStrip'
 import { RayFeature, rayTile } from '@/components/site/RayStrip'
 import NewsletterForm from '@/components/site/NewsletterForm'
 import ReadDeeper from '@/components/site/ReadDeeper'
+import VideoTile from '@/components/site/VideoTile'
 import WearIt from '@/components/site/WearIt'
 import JsonLd from '@/components/site/JsonLd'
 import { appConfig } from '@/config/app'
@@ -33,7 +34,7 @@ const trendTile = (t, i, href) => (
 
 /** The home page: one heading row style for every section, ordered by how often they change. */
 export default async function HomePage() {
-  const { pool, newest, moods, rays, trends, posts, book, printLive, printable, readers } = await homeData()
+  const { pool, newest, moods, rays, trends, videos, posts, book, printLive, printable, readers } = await homeData()
   const s = {
     deck: <DeckStrip key="deck" items={newest.slice(0, homeQuoteCount)} />,
     trending: trends.length ? (
@@ -45,10 +46,13 @@ export default async function HomePage() {
       ) : rays.length ? (
         <RayFeature key="ray" rays={rays.slice(0, 4)} />
       ) : null,
+    videos: videos.length ? (
+      <DeckStrip key="videos" title="Videos" allHref="/videos" allLabel="All videos" items={videos.slice(0, 5)} render={(v, i) => <VideoTile v={v} i={i} />} />
+    ) : null,
     shop: printLive && printable ? <WearIt key="shop" quote={printable} /> : null,
     read: <ReadDeeper key="read" posts={posts} minutes={posts.map(readingMinutes)} book={book} />,
   }
-  const order = ['deck', 'trending', 'ray', 'read', 'shop']
+  const order = ['deck', 'trending', 'ray', 'videos', 'read', 'shop']
 
   return (
     <>

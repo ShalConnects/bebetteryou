@@ -1,4 +1,4 @@
-import { listVideos } from '@/libs/videos'
+import { listVideos, videosHref, videosTitle } from '@/libs/videos'
 
 jest.mock('@/libs/fables/store', () => ({
   readFableTasks: async () => ({
@@ -43,5 +43,18 @@ describe('listVideos', () => {
 
   it('hides a video until it is live', async () => {
     expect(await listVideos('video', new Date('2020-01-01T00:00:00Z'))).toEqual([])
+  })
+})
+
+describe('videos urls', () => {
+  it('keeps defaults out of the address', () => {
+    expect(videosHref()).toBe('/videos')
+    expect(videosHref({ type: 'short', sort: 'oldest', page: 3 })).toBe('/videos?type=shorts&sort=oldest&page=3')
+    expect(videosHref({ type: 'video', page: 2 })).toBe('/videos?page=2')
+  })
+
+  it('titles each filter, sort and page', () => {
+    expect(videosTitle({ type: 'video', sort: 'newest', page: 1 })).toBe('Videos')
+    expect(videosTitle({ type: 'short', sort: 'oldest', page: 2 })).toBe('Shorts — Oldest — Page 2')
   })
 })

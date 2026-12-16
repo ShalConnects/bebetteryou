@@ -8,6 +8,7 @@ import { publicRays } from '@/libs/ray/public'
 import { subscriberCounts } from '@/libs/newsletter'
 import { sample } from '@/libs/sample'
 import { readTrends } from '@/libs/trends/store'
+import { listVideos } from '@/libs/videos'
 
 const HOME_BLOG_COUNT = 2
 
@@ -22,10 +23,11 @@ export async function homeData() {
   /** Keep `text` so QuoteCard can offer Print (isPrintableQuote). */
   const pool = (await listQuotes()).map(({ slug, n, src, tags, text, author, theme }) => ({ slug, n, src, tags, text, author, theme }))
   const newest = [...pool].sort((a, b) => b.n - a.n)
-  const [moods, rays, trends, books, counts] = await Promise.all([
+  const [moods, rays, trends, videos, books, counts] = await Promise.all([
     listMoodIntents(),
     publicRays(),
     readTrends({ status: 'posted' }),
+    listVideos('video'),
     appConfig.features.enableBooks ? withBookPrices(sample(listBooks(), 1)) : [],
     readerCount(),
   ])
@@ -35,6 +37,7 @@ export async function homeData() {
     moods,
     rays,
     trends,
+    videos,
     posts: appConfig.features.enableBlog ? listPosts().slice(0, HOME_BLOG_COUNT) : [],
     book: books[0],
     printLive: appConfig.features.enablePrintShop,

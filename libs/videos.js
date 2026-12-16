@@ -6,6 +6,28 @@ import { postedRays } from '@/libs/ray/store'
 
 export const videoPageSize = 15
 
+export const videoKinds = [
+  { id: 'video', label: 'Videos' },
+  { id: 'short', label: 'Shorts' },
+]
+
+/** /videos with only the options that differ from the defaults (Videos, newest, page 1). */
+export function videosHref({ type = 'video', sort = 'newest', page = 1 } = {}) {
+  const q = new URLSearchParams()
+  if (type === 'short') q.set('type', 'shorts')
+  if (sort !== 'newest') q.set('sort', sort)
+  if (page > 1) q.set('page', page)
+  const qs = q.toString()
+  return qs ? `/videos?${qs}` : '/videos'
+}
+
+export function videosTitle({ type, sort, page }) {
+  const parts = [type === 'short' ? 'Shorts' : 'Videos']
+  if (sort === 'oldest') parts.push('Oldest')
+  if (page > 1) parts.push(`Page ${page}`)
+  return parts.join(' — ')
+}
+
 const videoId = (link = '') => link.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)?.[1]
 
 /** One tile, or null while it has no YouTube link yet or isn't live. `kind` is 'video' (16:9) or 'short' (9:16). */

@@ -29,7 +29,7 @@ export default function DeckStrip({
         </div>
         <ul className="strip">
           {items.map((q, i) => (
-            <li key={q.slug || q.date} className="strip-item">
+            <li key={q.slug || q.date || q.href} className="strip-item">
               {render(q, i, hrefFor(q))}
             </li>
           ))}
