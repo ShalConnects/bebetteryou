@@ -32,7 +32,7 @@ function formFromQuote(quote) {
  * Edit one quote: text, author, tags, theme, pinned books/posts, regenerate, delete, then its social
  * posts and emails. Used in the Quotes list panel and the calendar panel; key it by slug.
  */
-export default function QuoteEditor({ quote, tagOptions = [], themeOptions = [], initialRetry = [], posted, onSaved, onDeleted }) {
+export default function QuoteEditor({ quote, tagOptions = [], themeOptions = [], initialRetry = [], posted, networks, onSaved, onDeleted }) {
   const [current, setCurrent] = useState(quote)
   const [form, setForm] = useState(() => formFromQuote(quote))
   const [busy, setBusy] = useState(false)
@@ -112,7 +112,7 @@ export default function QuoteEditor({ quote, tagOptions = [], themeOptions = [],
         </Link>
       )}
 
-      <SharedOn results={posted} />
+      <SharedOn results={posted} networks={networks} />
 
       {current.src ? (
         <img

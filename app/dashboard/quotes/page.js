@@ -34,7 +34,7 @@ import { fridayWeekRange, pickWeekReviewQuotes, publicRange } from '@/libs/week-
 import { rayBoard } from '@/libs/ray/plan'
 import { readTrends } from '@/libs/trends/store'
 import { resolveTelegramKeys } from '@/libs/integrations/credentials'
-import { postDaysLabel } from '@/config/social'
+import { networkStatus, postDaysLabel } from '@/config/social'
 
 export const metadata = { title: 'Content' }
 
@@ -76,9 +76,10 @@ export default async function AdminQuotesPage({ searchParams }) {
   const lanes = laneChips({ rays: ray.items, trends, fables, shorts: shortSlots(fables), whoWins: whoWins.episodes, chats, tasks })
   const todos = todoItems({ fables, whoWins: whoWins.episodes, chats, trends, tasks })
   const tagOptions = tagNames(lane.tagCatalog)
+  const liveNetworks = networkStatus().filter((n) => n.ready).map((n) => n.id)
   const trendDay = new Date().toISOString().slice(0, 10)
   const editor = {
-    quote: (quote) => <QuoteEditor quote={quote} tagOptions={tagOptions} themeOptions={themeOptions} posted={asResults(postsBySlug[quote.slug])} />,
+    quote: (quote) => <QuoteEditor quote={quote} tagOptions={tagOptions} themeOptions={themeOptions} posted={asResults(postsBySlug[quote.slug])} networks={liveNetworks} />,
     ray: (item) => <RayItem item={item} />,
     trend: (item) => <TrendItem item={item} today={trendDay} />,
     short: (episode) => <WhoWinsRow episode={episode} tasks={tasks} />,
