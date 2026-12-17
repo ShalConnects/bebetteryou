@@ -1,5 +1,5 @@
 import { laneChips } from '@/libs/content-calendar'
-import { chatAlerts, ideaText, nextFreeDay, rankShorts, seconds, uploadKit } from '@/libs/yt-trends/plan'
+import { chatAlerts, chatName, ideaText, nextFreeDay, rankShorts, seconds, uploadKit } from '@/libs/yt-trends/plan'
 
 const video = (id, channelId, views, duration = 'PT30S') => ({
   id,
@@ -31,6 +31,25 @@ describe('yt trends', () => {
       'Let go. Keep pens. Can you forgive petty things? #motivation #selfimprovement',
       'Can you forgive petty things? Tell me yours 👇',
     ])
+  })
+
+  it('gives each series its own title, description and pin comment', () => {
+    const night = uploadKit('title: Late Night Grind\nseries: night\nbrain: hi\nme: yo\nlesson: rest counts / hustle smart\nask: sleep or grind')
+    expect(night.series).toBe('Late Night Grind')
+    expect(night.fields.map(([, v]) => v)).toEqual([
+      'Late Night Grind 🌙 #shorts',
+      'Rest counts. Hustle smart. Sleep or grind? Late Night Grind: the thoughts that hit after midnight. #latenight #motivation #selfimprovement',
+      'Sleep or grind? Tell me yours, night owls 🌙',
+    ])
+    const morning = uploadKit('title: Snooze Diary\nseries: Morning\nhook: FINE I AM UP\nme: Alarm one.\nlesson: small steps / big wins\nask: your first move')
+    expect(morning.fields.map(([, v]) => v)).toEqual([
+      'Snooze Diary ☀️ Morning Grind #shorts',
+      'Small steps. Big wins. Your first move? Morning Grind: small wins before the day starts. #morning #motivation #selfimprovement',
+      'Your first move? Tell me your first move of the day ☀️',
+    ])
+    expect(chatName('title: Snooze Diary\nseries: morning\nlesson: x')).toBe('Morning Grind · Snooze Diary')
+    // An unknown series is treated like an older chat.
+    expect(uploadKit('title: A\nseries: constructor\nme: hi\nlesson: Go.').series).toBe('')
   })
 
   it('plans a copied chat on the next free day of the calendar', () => {

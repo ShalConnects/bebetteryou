@@ -1,4 +1,5 @@
 /** YT trend: pure rules (no '@/' imports, so tests and scripts can use them). */
+import { ytTrends } from '../../config/yt-trends.js'
 
 export const RESEARCH_URL = 'https://studio.youtube.com/channel/UCWxk5w7rhhtb3E1UlJQ6AOg/analytics/hub_research'
 
@@ -44,9 +45,12 @@ export const hasChat = (text) => /^lesson:/im.test(text)
 const setting = (text, name) => text.match(new RegExp(`^${name}:[ \\t]*(.+)$`, 'im'))?.[1].trim() || ''
 const sentence = (s) => s.trim().replace(/^./, (c) => c.toUpperCase()).replace(/([^.?!])$/, '$1.')
 
-/** What a chat needs to become a Short: one Terminal command and the upload texts. */
+/** What a chat needs to become a Short: one Terminal command and the upload texts, in the style of its series. */
 export function uploadKit(text) {
-  const title = setting(text, 'title') || 'Me vs My Brain'
+  const key = setting(text, 'series').toLowerCase()
+  const named = key !== 'default' && Object.hasOwn(ytTrends.series, key)
+  const series = ytTrends.series[named ? key : 'default']
+  const title = setting(text, 'title') || series.name
   const name = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'short'
   const ask = setting(text, 'ask').replace(/^./, (c) => c.toUpperCase()).replace(/[.?!]*$/, '?')
   const lesson = setting(text, 'lesson').split('/').filter(Boolean).map(sentence).join(' ')
@@ -54,16 +58,23 @@ export function uploadKit(text) {
   const chat = text.replace(/!(?=\S)/g, '! ')
   return {
     title,
+    series: named ? series.name : '',
     command: `cd ~/Projects/BeBetterYou && cat > fables/chats/${name}.txt <<'END_OF_CHAT'\n${chat}\nEND_OF_CHAT\nsh fables/_pipeline/chat.sh ${name}`,
     file: `fables/chats/${name}/${name}.mp4`,
     subtitles: `${name}.srt`,
     thumbnail: `${name} thumbnail.png`,
     fields: [
-      ['Title', `${title} 😅 ${title === 'Me vs My Brain' ? '' : 'Me vs My Brain '}#shorts`],
-      ['Description', `${lesson} ${ask} #motivation #selfimprovement`],
-      ['Pin comment', `${ask} Tell me yours 👇`],
+      ['Title', `${title} ${series.emoji} ${title === series.name ? '' : `${series.name} `}#shorts`],
+      ['Description', [lesson, ask, series.about, series.tags].filter(Boolean).join(' ')],
+      ['Pin comment', `${ask} ${series.comment}`],
     ],
   }
+}
+
+/** "Late Night Grind · Title", or "YT chat · Title" for an older chat without a series. */
+export function chatName(text) {
+  const { series, title } = uploadKit(text)
+  return `${series || 'YT chat'} · ${title}`
 }
 
 /** The first day ("YYYY-MM-DD") from `from` on that has no chat yet. */

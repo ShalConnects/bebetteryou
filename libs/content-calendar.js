@@ -5,7 +5,7 @@ import { ytTrends } from '@/config/yt-trends'
 import { adminDay, openTrendDraft, rayBadges, trendBadges, trendStatus } from '@/libs/dashboard-ops'
 import { FABLE_LABELS, FABLE_TASKS, fableAlerts, fableStatus, fableTag, sharedOn, shortStatus } from '@/libs/fables/plan'
 import { whoWinsStatus } from '@/libs/fables/whowins'
-import { chatDue, uploadKit } from '@/libs/yt-trends/plan'
+import { chatDue, chatName, uploadKit } from '@/libs/yt-trends/plan'
 
 /** " · also on facebook, linkedin" once a fable video has been cross-posted. */
 const shared = (task) => {
@@ -76,7 +76,7 @@ export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], w
       lane: 'short',
       editor: 'chat',
       day: i.day,
-      text: `YT chat · ${uploadKit(i.text).title} · ${ytTrends.time}`,
+      text: `${chatName(i.text)} · ${ytTrends.time}`,
       badge: i.pinned ? ['default', 'Posted'] : chatDue(i.day, now) ? ['warn', 'Pin comment due'] : ['muted', 'Planned'],
       item: i,
     })),
