@@ -4,6 +4,7 @@
  *                                          and opens TikTok Studio's upload page
  *   npm run tiktok-queue -- --done      → after you scheduled them: marks those Shorts on TikTok in the dashboard (scheduled until their time, then posted)
  *   npm run tiktok-queue -- --max 14    → a different number of Shorts (default 7)
+ *   npm run tiktok-queue -- --from "2026-12-22 19:00"  → gives Shorts marked without a time one post per day from that time (your Mac time)
  */
 import { exec } from 'child_process'
 import fs from 'fs'
@@ -32,6 +33,18 @@ if (process.argv.includes('--done')) {
   console.log(
     `Marked ${queued.length} Shorts as scheduled on TikTok. The dashboard shows each as scheduled until its time, then as posted.`
   )
+} else if (process.argv.includes('--from')) {
+  const start = new Date(process.argv[process.argv.indexOf('--from') + 1])
+  if (Number.isNaN(start.getTime())) throw new Error('Use --from "YYYY-MM-DD HH:MM"')
+  const rows = (await FableTask.find({ key: /^short-/ }).lean())
+    .filter((t) => (t.results || []).some((r) => r.id === 'tiktok' && r.ok && !r.at))
+    .sort((a, b) => a.key.slice(6) - b.key.slice(6))
+  for (const [i, t] of rows.entries()) {
+    const at = new Date(start.getTime() + i * 864e5).toISOString()
+    await FableTask.updateOne({ key: t.key }, { $set: { results: withTiktok(t.results, at) } })
+    console.log(`${t.key} → ${new Date(at).toLocaleString()}`)
+  }
+  console.log(rows.length ? 'Times saved.' : 'No Shorts without a time.')
 } else {
   const tasks = Object.fromEntries((await FableTask.find().lean()).map((t) => [t.key, t]))
   const fable = Object.fromEntries(data.fables.map((f) => [f.n, f]))

@@ -1,5 +1,5 @@
 import data from '@/data/fables.json'
-import { fableDescription, fableTag, shortCaption, shortDescription, shortSlots, sharedOn, tiktokBoard, tiktokQueue, tiktokSlots, withTiktok } from '@/libs/fables/plan'
+import { fableDescription, fableTag, shortCaption, shortDescription, shortSlots, sharedOn, isScheduled, tiktokBoard, tiktokQueue, tiktokSlots, withTiktok } from '@/libs/fables/plan'
 
 const trend = data.fables.find((f) => f.series)
 const links = Object.fromEntries(data.fables.map((f) => [f.n, `https://youtu.be/${f.n}`]))
@@ -95,5 +95,14 @@ describe('TikTok panel rows', () => {
     expect(rows[0].at).toBe('2027-01-02T00:00:00Z')
     expect(rows[1].caption).toContain(second.title)
     expect(new Date(rows[1].at) > new Date('2027-01-01T00:00:00Z')).toBe(true)
+  })
+})
+
+describe('a TikTok mark with no saved time', () => {
+  it('stays scheduled and out of the shared count, while other networks without a time count as shared', () => {
+    const task = { results: [{ id: 'tiktok', ok: true }, { id: 'x', ok: true }] }
+    expect(isScheduled(task.results[0])).toBe(true)
+    expect(isScheduled(task.results[1])).toBe(false)
+    expect(sharedOn(task)).toEqual(['x'])
   })
 })

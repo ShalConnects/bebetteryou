@@ -32,9 +32,11 @@ export const destinations = (kind, live) => ['youtube', ...(live ? (kind === 'sh
 /** A row's saved YouTube link plus its cross-post results, as the "Shared on" strip wants them. */
 export const taskResults = (task) => [...(task?.link ? [{ id: 'youtube', ok: true, url: task.link }] : []), ...(task?.results || [])]
 
-/** Networks a fable video or Short has reached (after YouTube). A post set for later (`at`) counts once that time has passed. */
-export const sharedOn = (task, now = new Date()) =>
-  (task?.results || []).filter((r) => r.ok && (!r.at || new Date(r.at) <= now)).map((r) => r.id)
+/** A post still waiting: set for a later time, or a TikTok mark saved with no time (by-hand uploads are only ever scheduled). */
+export const isScheduled = (r, now = new Date()) => r.ok && (r.at ? new Date(r.at) > now : r.id === 'tiktok')
+
+/** Networks a fable video or Short has reached (after YouTube). A post set for later counts once that time has passed. */
+export const sharedOn = (task, now = new Date()) => (task?.results || []).filter((r) => r.ok && !isScheduled(r, now)).map((r) => r.id)
 
 /** A fable Short's badge: not on YouTube yet, scheduled there, live, or live and shared elsewhere too. */
 export function shortStatus(short, task, now = new Date()) {

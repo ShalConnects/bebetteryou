@@ -1,6 +1,7 @@
 import SocialIcon from '@/components/site/SocialIcon'
 import { postNetworks } from '@/config/social'
 import { cn } from '@/libs/cn'
+import { isScheduled } from '@/libs/fables/plan'
 
 const labels = Object.fromEntries(postNetworks.map((n) => [n.id, n.label]))
 const chip = 'inline-flex items-center rounded-full border border-border p-1'
@@ -21,7 +22,7 @@ export default function SharedOn({ results = [], networks = [] }) {
         const r = byId[id]
         const name = labels[id] || id
         const body = <SocialIcon id={id} className="size-3" />
-        const later = r?.ok && r.at && new Date(r.at) > new Date()
+        const later = r && isScheduled(r)
         return r?.ok && r.url ? (
           <a
             key={id}
@@ -37,7 +38,7 @@ export default function SharedOn({ results = [], networks = [] }) {
         ) : (
           <span
             key={id}
-            title={`${name}: ${later ? `Scheduled for ${new Date(r.at).toLocaleString()}` : r ? r.error || 'Posted' : 'Not posted yet'}`}
+            title={`${name}: ${later ? `Scheduled${r.at ? ` for ${new Date(r.at).toLocaleString()}` : ' (time not saved)'}` : r ? r.error || 'Posted' : 'Not posted yet'}`}
             aria-label={name}
             className={cn(chip, r && !later ? (r.ok ? 'text-primary' : 'text-red-400') : 'text-muted-foreground opacity-60')}
           >

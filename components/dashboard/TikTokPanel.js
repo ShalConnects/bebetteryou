@@ -4,13 +4,13 @@ import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/dashboard/toast'
+import { isScheduled } from '@/libs/fables/plan'
 import { both, copy, save } from './FableBoard'
 
 /** TikTok goes up by hand: download, copy the caption, schedule it in TikTok Studio, then mark it here. Rows come from `tiktokBoard`. */
 export default function TikTokPanel({ rows: initial }) {
   const [rows, setRows] = useState(initial)
-  const now = Date.now()
-  const later = (r) => r.at && new Date(r.at) > now
+  const later = (r) => isScheduled({ id: 'tiktok', ok: true, at: r.at })
   const mark = (row, at) =>
     save(row.key, { tiktok: at }).then(
       () => setRows((all) => all.map((r) => (r.key === row.key ? { ...r, marked: Boolean(at) } : r))),
@@ -38,7 +38,7 @@ export default function TikTokPanel({ rows: initial }) {
                   </p>
                   <Badge variant={r.marked ? 'default' : 'muted'}>{r.marked ? 'Marked' : 'Not scheduled'}</Badge>
                 </div>
-                <p className="text-xs text-muted-foreground">{both(r.at)}</p>
+                <p className="text-xs text-muted-foreground">{r.at ? both(r.at) : 'Time not saved'}</p>
                 <div className="flex flex-wrap gap-2">
                   {r.marked ? (
                     <Button size="sm" variant="outline" onClick={() => mark(r, null)}>
