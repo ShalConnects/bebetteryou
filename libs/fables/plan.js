@@ -108,9 +108,13 @@ export const tiktokQueue = (data, tasks, max = 7) =>
     })
     .slice(0, max)
 
-/** One TikTok post a day, at the Short's YouTube time plus an hour; a time already past moves to the next day that is free. */
-export function tiktokSlots(shorts, now = new Date()) {
-  let free = now.getTime() + 36e5
+/** When the last Short already marked on TikTok is set for (ms), or 0 if none has a time. */
+export const tiktokAfter = (tasks) =>
+  Math.max(0, ...Object.values(tasks).flatMap((t) => (t.results || []).filter((r) => r.id === 'tiktok' && r.ok && r.at).map((r) => Date.parse(r.at))))
+
+/** One TikTok post a day, at the Short's YouTube time plus an hour; a time already past, or on or before a day already taken (`after`), moves to the next day that is free. */
+export function tiktokSlots(shorts, now = new Date(), after = 0) {
+  let free = Math.max(now.getTime() + 36e5, after && after + 864e5)
   return shorts.map((s) => {
     let at = new Date(s.publishAt).getTime() + 36e5
     if (at < free) at += Math.ceil((free - at) / 864e5) * 864e5
@@ -138,7 +142,7 @@ export function tiktokBoard(data, tasks, max = 7, now = new Date()) {
     caption: shortCaption(s, fable[s.parent]),
   })
   const queue = tiktokQueue(data, tasks, max)
-  const times = tiktokSlots(queue, now)
+  const times = tiktokSlots(queue, now, tiktokAfter(tasks))
   const marked = shortSlots(data).flatMap((s) => {
     const r = (tasks[`short-${s.n}`]?.results || []).find((x) => x.id === 'tiktok' && x.ok)
     return r ? [row(s, r.at, true)] : []

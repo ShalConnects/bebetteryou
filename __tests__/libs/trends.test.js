@@ -14,7 +14,11 @@ jest.mock('@/libs/tags-store', () => ({
   tagNames: (rows) => rows.map((r) => r.name),
 }))
 jest.mock('@/libs/social', () => ({ postCard: jest.fn(async () => [{ id: 'facebook', ok: true }]) }))
-jest.mock('@/libs/social/providers/telegram', () => ({ alertTelegram: jest.fn(async () => []) }))
+jest.mock('@/libs/social/providers/telegram', () => ({
+  alertTelegram: jest.fn(async () => []),
+  ensureTelegramWebhook: jest.fn(async () => {}),
+  telegramWebhookSecret: () => '',
+}))
 jest.mock('@/libs/trends/sources', () => ({
   sourceOrder: jest.requireActual('@/libs/trends/sources').sourceOrder,
   readers: {

@@ -1,5 +1,6 @@
 import { resolveTelegramKeys } from '@/libs/integrations/credentials'
 import { saveIntegration } from '@/libs/integrations/store'
+import { getSiteUrl } from '@/libs/site-url'
 
 /** Telegram channel post via Bot API. Uploads the JPEG (works on localhost). */
 const API = 'https://api.telegram.org'
@@ -37,7 +38,7 @@ function messageUrl(chat, messageId) {
 }
 
 /** Post quote JPEG + caption to the Telegram channel (bot must be channel admin), or to one private `chatId`. */
-export async function postTelegram({ caption, imageBuffer, chatId: to }) {
+export async function postTelegram({ caption, imageBuffer, chatId: to, buttons }) {
   if (!imageBuffer?.length) throw new Error('Image file missing')
   const keys = await resolveTelegramKeys()
   const { token } = keys
@@ -47,6 +48,7 @@ export async function postTelegram({ caption, imageBuffer, chatId: to }) {
   const form = new FormData()
   form.append('chat_id', chatId)
   form.append('caption', clipTelegramCaption(caption))
+  if (buttons) form.append('reply_markup', JSON.stringify({ inline_keyboard: buttons }))
   form.append('photo', new Blob([new Uint8Array(imageBuffer)], { type: 'image/jpeg' }), 'quote.jpg')
 
   const res = await fetch(`${API}/bot${token}/sendPhoto`, {
@@ -82,9 +84,40 @@ export async function messageTelegram({ text, chatId }) {
 }
 
 /** Send a dashboard alert to everyone on the alert list; one failing does not stop the rest. */
-export async function alertTelegram({ caption, imageBuffer }) {
+export async function alertTelegram({ caption, imageBuffer, buttons }) {
   const { alertChats } = await resolveTelegramKeys()
-  return Promise.allSettled(alertChats.map(({ id }) => postTelegram({ caption, imageBuffer, chatId: id })))
+  return Promise.allSettled(alertChats.map(({ id }) => postTelegram({ caption, imageBuffer, chatId: id, buttons })))
+}
+
+/** One Bot API call; returns Telegram's `result` or throws its reason. */
+async function botCall(method, body = {}) {
+  const { token } = await resolveTelegramKeys()
+  if (!token) throw new Error('Telegram not configured')
+  const res = await fetch(`${API}/bot${token}/${method}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15000),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!data.ok) throw new Error(data.description || `Telegram ${method} failed`)
+  return data.result
+}
+
+/** Answer a button tap with a short pop-up, and take the buttons off the card it came from. */
+export const answerTelegramTap = (id, text) => botCall('answerCallbackQuery', { callback_query_id: id, text })
+export const clearTelegramButtons = (chatId, messageId) =>
+  botCall('editMessageReplyMarkup', { chat_id: chatId, message_id: messageId, reply_markup: { inline_keyboard: [] } })
+
+/** The secret Telegram sends with every tap; buttons are off while it is not set. */
+export const telegramWebhookSecret = () => (process.env.TELEGRAM_WEBHOOK_SECRET || '').trim()
+
+/** Send the bot's updates (button taps) to our webhook, unless they already go there. */
+export async function ensureTelegramWebhook() {
+  const url = `${getSiteUrl()}/api/webhook/telegram`
+  if (telegramWebhookSecret() && (await botCall('getWebhookInfo')).url !== url) {
+    await botCall('setWebhook', { url, secret_token: telegramWebhookSecret() })
+  }
 }
 
 const saveAlertChats = (alertChats) => saveIntegration('telegram', { extras: { alertChats, alertChatId: '' } })
@@ -93,6 +126,7 @@ const saveAlertChats = (alertChats) => saveIntegration('telegram', { extras: { a
 export async function linkTelegramAlerts() {
   const { token, alertChats } = await resolveTelegramKeys()
   if (!token) throw new Error('Telegram not configured')
+  await botCall('deleteWebhook').catch(() => {}) // getUpdates only works while no webhook is set; the next trend draft sets it again
   const data = await fetch(`${API}/bot${token}/getUpdates`, { signal: AbortSignal.timeout(15000) }).then((r) => r.json())
   const chat = (data.result || [])
     .map((u) => u.message?.chat)

@@ -4,7 +4,7 @@ import { askJson } from '@/libs/ai'
 import { renderQuoteCard } from '@/libs/quote-card.mjs'
 import { saveQuoteImage } from '@/libs/quote-assets'
 import { postCard } from '@/libs/social'
-import { alertTelegram } from '@/libs/social/providers/telegram'
+import { alertTelegram, ensureTelegramWebhook, telegramWebhookSecret } from '@/libs/social/providers/telegram'
 import { readTags, tagNames } from '@/libs/tags-store'
 import { manageQuotesHref } from '@/libs/dashboard-ops'
 import { getSiteUrl } from '@/libs/site-url'
@@ -88,9 +88,17 @@ export async function draftTrend(now = new Date(), { force = false } = {}) {
   return { skipped: true, reason: 'nothing safe', tried }
 }
 
+/** Approve and Skip under the card (taps are handled by /api/webhook/telegram); none until the webhook secret is set. */
+const draftButtons = (date) =>
+  telegramWebhookSecret()
+    ? [[{ text: 'Approve', callback_data: `trend:approve:${date}` }, { text: 'Skip', callback_data: `trend:skip:${date}` }]]
+    : undefined
+
 /** Send a draft's card to everyone on the Telegram alert list. */
-function alertDraft(row, image) {
+async function alertDraft(row, image) {
+  await ensureTelegramWebhook().catch(() => {})
   return alertTelegram({
+    buttons: draftButtons(row.date),
     imageBuffer: image,
     caption: `Trend draft (${row.source}: ${row.topic}, ${getSiteUrl()}${trendPath(row)})\n\n"${row.text}"\n\nApprove by 11 pm: ${getSiteUrl()}${manageQuotesHref({ trend: row.date })}`,
   })

@@ -12,7 +12,7 @@ import os from 'os'
 import path from 'path'
 import mongoose from 'mongoose'
 import { mongoUri } from '../libs/mongo-uri.js'
-import { shortCaption, tiktokQueue, tiktokSlots, withTiktok } from '../libs/fables/plan.js'
+import { shortCaption, tiktokAfter, tiktokQueue, tiktokSlots, withTiktok } from '../libs/fables/plan.js'
 import FableTask from '../models/FableTask.js'
 
 const dir = path.join(os.homedir(), 'Desktop', 'tiktok-queue')
@@ -52,7 +52,7 @@ if (process.argv.includes('--done')) {
   fs.mkdirSync(dir, { recursive: true })
   // Clear the previous batch so the folder only holds what is queued now.
   for (const old of fs.readdirSync(dir).filter((f) => /^\d\d-short-\d+\.mp4$/.test(f))) fs.unlinkSync(path.join(dir, old))
-  const times = tiktokSlots(queue)
+  const times = tiktokSlots(queue, new Date(), tiktokAfter(tasks))
   const when = (iso) => ({
     local: new Date(iso).toLocaleString(),
     et: new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York' }),

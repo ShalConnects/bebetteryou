@@ -80,7 +80,7 @@ export default async function AdminQuotesPage({ searchParams }) {
   const liveNetworks = networkStatus().filter((n) => n.ready).map((n) => n.id)
   const trendDay = new Date().toISOString().slice(0, 10)
   const editor = {
-    quote: (quote) => <QuoteEditor quote={quote} tagOptions={tagOptions} themeOptions={themeOptions} posted={asResults(postsBySlug[quote.slug])} networks={liveNetworks} />,
+    quote: (quote) => <QuoteEditor quote={quote} tagOptions={tagOptions} themeOptions={themeOptions} posted={asResults(postsBySlug[quote.slug])} networks={liveNetworks} scheduleId={schedules.find((s) => s.slug === quote.slug && s.status === 'pending')?.id} />,
     ray: (item) => <RayItem item={item} />,
     trend: (item) => <TrendItem item={item} today={trendDay} />,
     short: (episode) => <WhoWinsRow episode={episode} tasks={tasks} />,
