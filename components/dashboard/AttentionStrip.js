@@ -7,6 +7,8 @@ import { formatScheduleWhen, manageQuotesHref, plural, slotStatus } from '@/libs
 import { slotOnDate } from '@/libs/social/post-slot'
 
 const calendar = manageQuotesHref({ section: 'schedules' })
+/** The one row you may skip for the day (✕); every other row has to be done. */
+const OPTIONAL = 'Trends'
 
 /** Today's to-dos, worst first. Upcoming posts live on the calendar, so only missed ones show here. `hidden`: texts crossed out today. */
 export default function AttentionStrip({
@@ -83,7 +85,7 @@ export default function AttentionStrip({
             </Badge>
             <span className="min-w-0 sm:truncate">{text}</span>
           </Link>
-          <IgnoreButton endpoint="/api/hide" body={{ text }} />
+          {label === OPTIONAL ? <IgnoreButton endpoint="/api/hide" body={{ text }} /> : null}
         </li>
       ))}
     </ul>
