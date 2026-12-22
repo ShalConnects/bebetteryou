@@ -3,7 +3,7 @@ import { postNetworks } from '@/config/social'
 import { cn } from '@/libs/cn'
 
 const labels = Object.fromEntries(postNetworks.map((n) => [n.id, n.label]))
-const chip = 'inline-flex items-center rounded-full border border-border p-1.5'
+const chip = 'inline-flex items-center rounded-full border border-border p-1'
 
 /** A card's saved posts `{ network: { ok, url } }` as the `results` list below. */
 export const asResults = (posts = {}) => Object.entries(posts).map(([id, post]) => ({ id, ...post }))
@@ -16,11 +16,11 @@ export default function SharedOn({ results = [], networks = [] }) {
   const byId = Object.fromEntries(results.map((r) => [r.id, r]))
   const ids = [...new Set([...networks, ...results.map((r) => r.id)])]
   return ids.length ? (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-1.5">
       {ids.map((id) => {
         const r = byId[id]
         const name = labels[id] || id
-        const body = <SocialIcon id={id} className="size-4" />
+        const body = <SocialIcon id={id} className="size-3" />
         return r?.ok && r.url ? (
           <a
             key={id}

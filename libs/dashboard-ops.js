@@ -101,9 +101,9 @@ export const trendBadges = {
 
 /** Badge [variant, label] per slot status — shared by the calendar and the queue. */
 export const slotBadges = {
-  scheduled: ['default', 'Scheduled'],
-  posted: ['muted', 'Posted'],
-  partial: ['warn', 'Partly failed'],
+  scheduled: ['warn', 'Scheduled'],
+  posted: ['default', 'Posted'],
+  partial: ['danger', 'Partly failed'],
   overdue: ['danger', 'Overdue'],
   failed: ['danger', 'Failed'],
   canceled: ['muted', 'Canceled'],
