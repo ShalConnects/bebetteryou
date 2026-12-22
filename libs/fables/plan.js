@@ -117,6 +117,33 @@ export function tiktokSlots(shorts, now = new Date()) {
   })
 }
 
+/** A task's results with its TikTok mark set to a scheduled time `at`, or cleared when `at` is empty. */
+export const withTiktok = (results = [], at) => [
+  ...results.filter((r) => r.id !== 'tiktok'),
+  ...(at ? [{ id: 'tiktok', ok: true, url: '', at }] : []),
+]
+
+/** The TikTok panel's rows: Shorts already marked, then the next ones to schedule with their suggested times. */
+export function tiktokBoard(data, tasks, max = 7, now = new Date()) {
+  const fable = Object.fromEntries(data.fables.map((f) => [f.n, f]))
+  const row = (s, at, marked) => ({
+    key: `short-${s.n}`,
+    n: s.n,
+    title: s.title,
+    at,
+    marked,
+    videoUrl: tasks[`short-${s.n}`]?.videoUrl || '',
+    caption: shortCaption(s, fable[s.parent]),
+  })
+  const queue = tiktokQueue(data, tasks, max)
+  const times = tiktokSlots(queue, now)
+  const marked = shortSlots(data).flatMap((s) => {
+    const r = (tasks[`short-${s.n}`]?.results || []).find((x) => x.id === 'tiktok' && x.ok)
+    return r ? [row(s, r.at, true)] : []
+  })
+  return [...marked, ...queue.map((s, i) => row(s, times[i], false))]
+}
+
 /** Fable Shorts not uploaded yet whose slot is still ahead. */
 export const shortsToUpload = (data, tasks, now = new Date()) =>
   shortSlots(data).filter((s) => !tasks[`short-${s.n}`]?.link && new Date(s.publishAt) > now)

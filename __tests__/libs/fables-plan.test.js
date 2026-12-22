@@ -1,5 +1,5 @@
 import data from '@/data/fables.json'
-import { fableDescription, fableTag, shortCaption, shortDescription, shortSlots, sharedOn, tiktokQueue, tiktokSlots } from '@/libs/fables/plan'
+import { fableDescription, fableTag, shortCaption, shortDescription, shortSlots, sharedOn, tiktokBoard, tiktokQueue, tiktokSlots, withTiktok } from '@/libs/fables/plan'
 
 const trend = data.fables.find((f) => f.series)
 const links = Object.fromEntries(data.fables.map((f) => [f.n, `https://youtu.be/${f.n}`]))
@@ -75,5 +75,25 @@ describe('tiktokSlots', () => {
     expect(new Date(slots[0]).toISOString()).toBe('2026-12-23T00:00:00.000Z')
     expect(slots[1] - slots[0]).toBe(day)
     expect(slots[2] - slots[1]).toBe(day)
+  })
+})
+
+describe('TikTok panel rows', () => {
+  const [first, second] = shortSlots(data)
+  const task = (extra = {}) => ({ link: 'l', videoUrl: 'https://blob/x.mp4', results: [], ...extra })
+
+  it('sets and clears the TikTok mark without touching other networks', () => {
+    const results = [{ id: 'x', ok: true }]
+    expect(withTiktok(results, '2027-01-02T00:00:00Z')).toEqual([{ id: 'x', ok: true }, { id: 'tiktok', ok: true, url: '', at: '2027-01-02T00:00:00Z' }])
+    expect(withTiktok(withTiktok(results, 'a'), null)).toEqual(results)
+  })
+
+  it('lists marked Shorts first, then the queue with suggested times and captions', () => {
+    const tasks = { [`short-${first.n}`]: task({ results: [{ id: 'tiktok', ok: true, at: '2027-01-02T00:00:00Z' }] }), [`short-${second.n}`]: task() }
+    const rows = tiktokBoard(data, tasks, 7, new Date('2027-01-01T00:00:00Z'))
+    expect(rows.map((r) => [r.n, r.marked])).toEqual([[first.n, true], [second.n, false]])
+    expect(rows[0].at).toBe('2027-01-02T00:00:00Z')
+    expect(rows[1].caption).toContain(second.title)
+    expect(new Date(rows[1].at) > new Date('2027-01-01T00:00:00Z')).toBe(true)
   })
 })

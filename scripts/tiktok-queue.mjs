@@ -11,7 +11,7 @@ import os from 'os'
 import path from 'path'
 import mongoose from 'mongoose'
 import { mongoUri } from '../libs/mongo-uri.js'
-import { shortCaption, tiktokQueue, tiktokSlots } from '../libs/fables/plan.js'
+import { shortCaption, tiktokQueue, tiktokSlots, withTiktok } from '../libs/fables/plan.js'
 import FableTask from '../models/FableTask.js'
 
 const dir = path.join(os.homedir(), 'Desktop', 'tiktok-queue')
@@ -27,8 +27,7 @@ if (process.argv.includes('--done')) {
   const queued = JSON.parse(fs.readFileSync(queueFile, 'utf8'))
   for (const { key, at } of queued) {
     const t = await FableTask.findOne({ key }).lean()
-    const results = [...(t?.results || []).filter((r) => r.id !== 'tiktok'), { id: 'tiktok', ok: true, url: '', at }]
-    await FableTask.updateOne({ key }, { $set: { results } })
+    await FableTask.updateOne({ key }, { $set: { results: withTiktok(t?.results, at) } })
   }
   console.log(
     `Marked ${queued.length} Shorts as scheduled on TikTok. The dashboard shows each as scheduled until its time, then as posted.`

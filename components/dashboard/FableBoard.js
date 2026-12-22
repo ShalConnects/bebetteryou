@@ -12,9 +12,9 @@ import { fieldClass } from './ui'
 const field = `w-full ${fieldClass}`
 const when = (iso, timeZone) =>
   new Date(iso).toLocaleString('en-US', { timeZone, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
-const both = (iso) => `${when(iso, 'America/New_York')} ET · ${when(iso, 'Asia/Dhaka')} BD`
+export const both = (iso) => `${when(iso, 'America/New_York')} ET · ${when(iso, 'Asia/Dhaka')} BD`
 
-async function save(key, patch) {
+export async function save(key, patch) {
   const res = await fetch('/api/fables', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, ...patch }) })
   const data = await res.json()
   if (!res.ok) throw new Error(data.error || 'Save failed')
