@@ -61,6 +61,7 @@ const nextConfig = {
     // ffmpeg Short encode — only the two Hobby bundles that need it.
     '/api/social/post': shortEncode,
     '/api/cron/social': shortEncode,
+    '/sitemap.xml': ['./data/quotes.json'],
   },
   outputFileTracingExcludes: {
     '/**': staticMedia,

@@ -8,22 +8,37 @@ import { VIDEO_POSTERS } from '@/libs/social/video-posters'
 /** Shorts per run, oldest first, so ones already live on YouTube catch up without flooding a day. */
 const SHORTS_PER_RUN = 2
 
-/** Post one video to the connected networks it hasn't reached yet, and keep every network's result. */
+// The cron is cut off at 300 s: start no new video after START_BY_MS and give each upload UPLOAD_MS, so the run ends first and nothing is lost.
+const START_BY_MS = 120_000
+const UPLOAD_MS = 150_000
+
+function withTimeout(work, ms = UPLOAD_MS) {
+  let timer
+  const limit = new Promise((_, reject) => (timer = setTimeout(() => reject(new Error('Timed out')), ms)))
+  return Promise.race([work, limit]).finally(() => clearTimeout(timer))
+}
+
+/** Post one video to the connected networks it hasn't reached yet. Each network's result is saved as soon as it finishes. */
 async function postTo(key, task, networks, ready, payload) {
-  const done = task.results.filter((r) => r.ok)
-  const todo = networks.filter((id) => ready.has(id) && !done.some((r) => r.id === id))
+  const results = task.results.filter((r) => r.ok)
+  const todo = networks.filter((id) => ready.has(id) && !results.some((r) => r.id === id))
   if (!todo.length) return null
+  let saving = Promise.resolve() // one save at a time, so results never overwrite each other
   const fresh = await Promise.all(
     todo.map(async (id) => {
+      let result
       try {
-        const posted = await retryOnce(() => VIDEO_POSTERS[id](payload))
-        return { id, ok: true, url: posted?.url || posted?.permalink || '' }
+        const posted = await withTimeout(retryOnce(() => VIDEO_POSTERS[id](payload)))
+        result = { id, ok: true, url: posted?.url || posted?.permalink || '' }
       } catch (err) {
-        return { id, ok: false, error: err.message || 'Failed' }
+        result = { id, ok: false, error: err.message || 'Failed' }
       }
+      results.push(result)
+      saving = saving.then(() => saveFableTask(key, { results: [...results] }))
+      return result
     })
   )
-  await saveFableTask(key, { results: [...done, ...fresh] })
+  await saving
   return { key, results: fresh }
 }
 
@@ -37,9 +52,11 @@ export async function crossPostFables(now = new Date()) {
   const ready = new Set((await readyNetworks()).filter((n) => n.ready).map((n) => n.id))
   const fable = Object.fromEntries(fables.fables.map((f) => [f.n, f]))
   const out = []
+  const started = Date.now()
+  const late = () => Date.now() - started > START_BY_MS
   for (const f of fables.fables) {
     const t = tasks[`fable-${f.n}`]
-    if (!t?.link || !t.videoUrl || new Date(f.liveAt) > now || f.liveAt < fables.crossPostFrom) continue
+    if (late() || !t?.link || !t.videoUrl || new Date(f.liveAt) > now || f.liveAt < fables.crossPostFrom) continue
     const caption = `${f.title}\n\n${f.body}\n\n${f.hashtags}`
     out.push(
       await postTo(`fable-${f.n}`, t, LONG_NETWORKS, ready, {
@@ -52,7 +69,7 @@ export async function crossPostFables(now = new Date()) {
   let left = SHORTS_PER_RUN
   for (const s of shortSlots(fables)) {
     const t = tasks[`short-${s.n}`]
-    if (!left || !t?.link || !t.videoUrl || new Date(s.publishAt) > now) continue
+    if (!left || late() || !t?.link || !t.videoUrl || new Date(s.publishAt) > now) continue
     const payload = {
       caption: shortCaption(s, fable[s.parent]),
       videoUrl: t.videoUrl,
