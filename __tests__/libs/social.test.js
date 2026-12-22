@@ -177,10 +177,11 @@ describe('social', () => {
   })
 
   it('appends #Shorts to the YouTube description', () => {
-    expect(youtubeDescription({ text: 'Keep going.' }, 'Keep going.\nhttps://example.com')).toBe(
-      'Keep going.\nhttps://example.com\n\n#Shorts'
-    )
-    expect(youtubeDescription({ text: 'Keep going.' }, 'Keep going. #Shorts')).toBe('Keep going. #Shorts')
+    const plain = youtubeDescription({ text: 'Keep going.' }, 'Keep going.\nhttps://example.com')
+    expect(plain.startsWith('Keep going.\nhttps://example.com\n\nOn BeBetterYou.online:')).toBe(true)
+    expect(plain.endsWith('\n\n#Shorts')).toBe(true)
+    // A caption that already has #Shorts isn't tagged twice.
+    expect(youtubeDescription({ text: 'Keep going.' }, 'Keep going. #Shorts').match(/#shorts/gi)).toHaveLength(1)
   })
 
   it('uses fade-through-black only when the Short layout changes', () => {

@@ -2,6 +2,7 @@
  * Fables plan: pure functions over data/fables.json (no '@/' imports, so scripts can use it too).
  * Long fables are already scheduled in YouTube Studio; this only works out status, copy text and Short slots.
  */
+import { siteBlock } from '../site-links.js'
 
 /** Fable Shorts go out daily at 23:00 UTC (6 pm US Eastern), never before their long video is live. */
 const SHORT_DAYS = [0, 1, 2, 3, 4, 5, 6]
@@ -76,7 +77,8 @@ export function fableDescription(fable, data, links = {}, now = new Date()) {
     fable.body,
     fable.chapters ? `Chapters:\n${fable.chapters.join('\n')}` : '',
     more.length ? `More BeBetterYou fables:\n${more.join('\n')}` : '',
-    `👉 Daily motivation and quote merch: ${data.site}\n🔔 Subscribe for the next ${fable.series ? 'story' : 'BeBetterYou fable'}.`,
+    `🔔 Subscribe for the next ${fable.series ? 'story' : 'BeBetterYou fable'}.`,
+    siteBlock(data.site),
     fable.hashtags,
   ]
     .filter(Boolean)
@@ -92,7 +94,7 @@ export const shortCaption = (short, fable) =>
 export const shortComment = (fable, link, site) => `▶ Watch the full story: ${fable.name}\n${link}\n\n👉 ${site}`
 
 export const shortDescription = (short, fable, link, site) =>
-  `${short.title}\n\n▶ Full story: ${fable.name} — ${link}\n\n👉 ${site}\n${fable.series ? `${fable.hashtags} #shorts` : '#shorts #motivation #aesopsfables'}`
+  `${short.title}\n\n▶ Full story: ${fable.name} — ${link}\n\n${siteBlock(site)}\n\n${fable.series ? `${fable.hashtags} #shorts` : '#shorts #motivation #aesopsfables'}`
 
 /** Fable Shorts not uploaded yet whose slot is still ahead. */
 export const shortsToUpload = (data, tasks, now = new Date()) =>

@@ -1,3 +1,4 @@
+import { siteBlock } from '@/libs/site-links'
 import { getSiteUrl } from '@/libs/site-url'
 import { quoteOneLine } from '@/libs/quote-text'
 import { encodeQuoteShort, quoteHook } from '@/libs/social/quote-short'
@@ -59,10 +60,11 @@ export function youtubeTitle(quote) {
   return `${hook.slice(0, 99).trimEnd()}…`
 }
 
-/** Caption (quote + link + tags) plus #Shorts for search. */
+/** Caption (quote + link + tags), what the site offers, and #Shorts for search. */
 export function youtubeDescription(quote, caption) {
   const body = String(caption || '').trim() || youtubeTitle(quote)
-  return /#shorts/i.test(body) ? body : `${body}\n\n#Shorts`
+  const withSite = `${body}\n\n${siteBlock(getSiteUrl())}`
+  return /#shorts/i.test(body) ? withSite : `${withSite}\n\n#Shorts`
 }
 
 function youtubePrivacy() {

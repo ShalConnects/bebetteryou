@@ -11,28 +11,12 @@ import mongoose from 'mongoose'
 import { mongoUri } from '../libs/mongo-uri.js'
 import { shortSlots, shortDescription } from '../libs/fables/plan.js'
 import FableTask from '../models/FableTask.js'
-import SocialAuth from '../models/SocialAuth.js'
+import { accessToken } from './youtube-token.mjs'
 
 const apply = process.argv.includes('--apply')
 const reschedule = process.argv.includes('--reschedule')
 const max = Number(process.argv[process.argv.indexOf('--max') + 1]) || 4
 const data = JSON.parse(fs.readFileSync('data/fables.json', 'utf8'))
-
-async function accessToken() {
-  const refresh = (await SocialAuth.findOne({ network: 'youtube' }).lean())?.refreshToken || process.env.YOUTUBE_REFRESH_TOKEN
-  const res = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    body: new URLSearchParams({
-      client_id: process.env.YOUTUBE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID,
-      client_secret: process.env.YOUTUBE_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET,
-      refresh_token: refresh,
-      grant_type: 'refresh_token',
-    }),
-  })
-  const json = await res.json()
-  if (!json.access_token) throw new Error(`YouTube token failed: ${json.error_description || json.error}`)
-  return json.access_token
-}
 
 async function upload(token, file, snippet, publishAt) {
   const video = fs.readFileSync(file)
