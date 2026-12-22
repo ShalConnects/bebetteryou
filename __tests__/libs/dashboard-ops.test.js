@@ -102,5 +102,6 @@ describe('calendar helpers', () => {
     const row = { slug: 'a', networks: ['x', 'y', 'z'], results: [{ id: 'x', ok: true }, { id: 'y', ok: false, error: 'token' }] }
     expect(networkStates(row).map((n) => n.state)).toEqual(['ok', 'failed', 'waiting'])
     expect(networkStates(row, { a: { y: { ok: true } } })[1].state).toBe('ok')
+    expect(networkStates(row, { a: { x: { ok: true, url: 'https://x.test/1' } } })[0].url).toBe('https://x.test/1')
   })
 })

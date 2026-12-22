@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Badge } from '@/components/ui/badge'
+import SharedOn from '@/components/dashboard/SharedOn'
 import { Button } from '@/components/ui/button'
 import { tabItem, tabList } from '@/components/ui/tabs'
 import { postNetworks } from '@/config/social'
@@ -20,7 +21,6 @@ import {
 import { toast } from '@/components/dashboard/toast'
 
 const networkLabels = Object.fromEntries(postNetworks.map((n) => [n.id, n.label]))
-const chip = { ok: 'default', failed: 'danger', waiting: 'muted' }
 const tabs = [
   ['fix', 'Needs fixing'],
   ['upcoming', 'Upcoming'],
@@ -174,13 +174,10 @@ export default function ScheduleBoard({ initial = [], postsBySlug: initialPosts 
                     </span>
                   </span>
                 </Link>
-                <span className="flex flex-wrap gap-1">
-                  {nets.map((n) => (
-                    <Badge key={n.id} variant={chip[n.state]} title={n.error || undefined}>
-                      {networkLabels[n.id] || n.id}
-                    </Badge>
-                  ))}
-                </span>
+                <SharedOn
+                  networks={row.networks}
+                  results={nets.filter((n) => n.state !== 'waiting').map((n) => ({ id: n.id, ok: n.state === 'ok', url: n.url, error: n.error }))}
+                />
                 <Badge variant={variant}>{label}</Badge>
                 {/* Fixed-width action slot keeps status badges in one column. */}
                 <span className="flex justify-end sm:w-24">

@@ -117,7 +117,7 @@ export function networkStates(row, postsBySlug = {}) {
   return (row.networks || []).map((id) => {
     const r = results[id]
     const state = posted[id]?.ok || r?.ok ? 'ok' : r?.ok === false ? 'failed' : 'waiting'
-    return { id, state, error: state === 'failed' ? r.error || 'Failed' : '' }
+    return { id, state, error: state === 'failed' ? r.error || 'Failed' : '', url: posted[id]?.url || r?.url || '' }
   })
 }
 
