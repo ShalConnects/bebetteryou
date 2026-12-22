@@ -25,3 +25,11 @@ test('add, tick and delete ideas; open ones stay on top', async () => {
   expect((await saveIdea({ id: b.id, text: 'Boards per theme', tag: 'Social' })).text).toBe('Boards per theme')
   expect(await countOpenIdeas()).toBe(0)
 })
+
+test('an ignored idea disappears from the list and the open count', async () => {
+  const a = await saveIdea({ text: 'Skip me' })
+  expect(await countOpenIdeas()).toBe(1)
+  await saveIdea({ id: a.id, ignored: true })
+  expect((await readIdeas()).map((i) => i.id)).not.toContain(a.id)
+  expect(await countOpenIdeas()).toBe(0)
+})

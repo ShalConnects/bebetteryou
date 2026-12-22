@@ -4,7 +4,7 @@ import path from 'path'
 import { mongoUri } from '@/libs/mongo-uri'
 
 const dataFile = path.join(process.cwd(), 'data/ideas.json')
-const pick = (r) => ({ id: String(r._id || r.id), text: r.text, tag: r.tag || '', done: Boolean(r.done), day: r.day || '', pinned: Boolean(r.pinned), createdAt: r.createdAt })
+const pick = (r) => ({ id: String(r._id || r.id), text: r.text, tag: r.tag || '', done: Boolean(r.done), day: r.day || '', pinned: Boolean(r.pinned), ignored: Boolean(r.ignored), createdAt: r.createdAt })
 
 async function model() {
   const { connectDB } = await import('@/libs/mongo')
@@ -22,19 +22,19 @@ function readLocal() {
 }
 const writeLocal = (rows) => fs.writeFileSync(dataFile, JSON.stringify(rows, null, 2))
 
-/** Open ideas first, newest first. Live: Mongo. This Mac without MONGODB_URI: data/ideas.json. */
-export async function readIdeas() {
+/** Open ideas first, newest first; ignored ones are left out unless `withIgnored` (so the idea finder doesn't suggest them again). Live: Mongo. This Mac without MONGODB_URI: data/ideas.json. */
+export async function readIdeas({ withIgnored = false } = {}) {
   const rows = mongoUri() ? await (await model()).find().lean() : process.env.VERCEL ? [] : readLocal()
-  return rows.map(pick).sort((a, b) => a.done - b.done || new Date(b.createdAt) - new Date(a.createdAt))
+  return rows.map(pick).filter((i) => withIgnored || !i.ignored).sort((a, b) => a.done - b.done || new Date(b.createdAt) - new Date(a.createdAt))
 }
 
 /** For Today: how many ideas are still open. */
 export async function countOpenIdeas() {
-  if (mongoUri()) return (await model()).countDocuments({ done: false })
-  return process.env.VERCEL ? 0 : readLocal().filter((r) => !r.done).length
+  if (mongoUri()) return (await model()).countDocuments({ done: false, ignored: { $ne: true } })
+  return process.env.VERCEL ? 0 : readLocal().filter((r) => !r.done && !r.ignored).length
 }
 
-/** No `id`: add `{ text, tag }`. With `id`: apply `patch` (`text`, `tag`, `done`, `day`, `pinned`) or `remove`. Returns null if the idea is gone. */
+/** No `id`: add `{ text, tag }`. With `id`: apply `patch` (`text`, `tag`, `done`, `day`, `pinned`, `ignored`) or `remove`. Returns null if the idea is gone. */
 export async function saveIdea({ id, remove, ...patch }) {
   if (mongoUri()) {
     const Idea = await model()

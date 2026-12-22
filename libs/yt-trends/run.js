@@ -42,7 +42,7 @@ async function pickChat(videos, tries = 2) {
 
 /** Find this run's best topic and put its chat on the Ideas board (tag YT). */
 export async function runYtTrends() {
-  const known = (await readIdeas()).map((i) => i.text).join('\n')
+  const known = (await readIdeas({ withIgnored: true })).map((i) => i.text).join('\n')
   const videos = await findShorts(known)
   const { n, chat } = videos.length ? await pickChat(videos) : {}
   // Nothing is saved without a finished chat, so a later run can pick the video up again.

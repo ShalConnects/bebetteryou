@@ -5,17 +5,18 @@ import { withApiLogging } from '@/libs/api-middleware'
 import { logError } from '@/libs/logger'
 import { saveIdea } from '@/libs/ideas/store'
 
-/** Ideas board: `{ text, tag? }` adds; `{ id, text?, tag?, done?, day?, pinned?, delete? }` edits, ticks or removes. */
+/** Ideas board: `{ text, tag? }` adds; `{ id, text?, tag?, done?, day?, pinned?, ignored?, delete? }` edits, ticks or removes. */
 async function handlePost(request) {
   try {
     const auth = await requireAdmin()
     if (auth instanceof NextResponse) return auth
-    const { id, text, tag, done, day, pinned, delete: remove } = (await request.json().catch(() => null)) || {}
+    const { id, text, tag, done, day, pinned, ignored, delete: remove } = (await request.json().catch(() => null)) || {}
     const patch = {
       ...(text !== undefined && { text: String(text).trim().slice(0, 500) }),
       ...(tag !== undefined && { tag: ideaTags.includes(tag) ? tag : '' }),
       ...(done !== undefined && { done: Boolean(done) }),
       ...(pinned !== undefined && { pinned: Boolean(pinned) }),
+      ...(ignored !== undefined && { ignored: Boolean(ignored) }),
       ...(day !== undefined && { day: /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : '' }),
     }
     if (!id ? !patch.text : patch.text === '') return NextResponse.json({ error: 'Write the idea first' }, { status: 400 })

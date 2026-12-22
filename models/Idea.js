@@ -8,6 +8,7 @@ const IdeaSchema = new mongoose.Schema(
     done: { type: Boolean, default: false },
     day: { type: String, default: '' }, // planned post day, "YYYY-MM-DD"
     pinned: { type: Boolean, default: false }, // the planned chat is live and its comment pinned
+    ignored: { type: Boolean, default: false }, // crossed out: hidden from every list
   },
   { timestamps: true }
 )

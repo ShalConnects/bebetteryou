@@ -1,5 +1,6 @@
 import { CircleCheck } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import IgnoreIdea from '@/components/dashboard/IgnoreIdea'
 import OpenInPanel from '@/components/dashboard/OpenInPanel'
 
 /** Today's hand-work, earliest first; each row opens its `editor` in the side panel. */
@@ -24,14 +25,17 @@ export default function TodoList({ items, editor }) {
           </span>
         )
         return (
-          <li key={id} className="py-2.5">
-            {kind ? (
-              <OpenInPanel title={text} summary={row} className="hover:text-foreground">
-                <ul>{editor[kind](item)}</ul>
-              </OpenInPanel>
-            ) : (
-              row
-            )}
+          <li key={id} className="flex items-center gap-2 py-2.5">
+            <div className="min-w-0 flex-1">
+              {kind ? (
+                <OpenInPanel title={text} summary={row} className="hover:text-foreground">
+                  <ul>{editor[kind](item)}</ul>
+                </OpenInPanel>
+              ) : (
+                row
+              )}
+            </div>
+            {kind === 'chat' ? <IgnoreIdea id={item.id} /> : null}
           </li>
         )
       })}
