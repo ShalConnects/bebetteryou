@@ -96,12 +96,25 @@ export const shortComment = (fable, link, site) => `▶ Watch the full story: ${
 export const shortDescription = (short, fable, link, site) =>
   `${short.title}\n\n▶ Full story: ${fable.name} — ${link}\n\n${siteBlock(site)}\n\n${fable.series ? `${fable.hashtags} #shorts` : '#shorts #motivation #aesopsfables'}`
 
-/** Shorts for the by-hand TikTok upload: on YouTube, file ready, not yet marked posted on TikTok, due within `days`. */
-export const tiktokQueue = (data, tasks, now = new Date(), days = 7) =>
-  shortSlots(data).filter((s) => {
-    const t = tasks[`short-${s.n}`]
-    return t?.link && t.videoUrl && !sharedOn(t).includes('tiktok') && new Date(s.publishAt) - now < days * 864e5
+/** The next `max` Shorts for the by-hand TikTok upload, oldest first: on YouTube, file ready, not yet marked posted on TikTok. */
+export const tiktokQueue = (data, tasks, max = 7) =>
+  shortSlots(data)
+    .filter((s) => {
+      const t = tasks[`short-${s.n}`]
+      return t?.link && t.videoUrl && !sharedOn(t).includes('tiktok')
+    })
+    .slice(0, max)
+
+/** One TikTok post a day, at the Short's YouTube time plus an hour; a time already past moves to the next day that is free. */
+export function tiktokSlots(shorts, now = new Date()) {
+  let free = now.getTime() + 36e5
+  return shorts.map((s) => {
+    let at = new Date(s.publishAt).getTime() + 36e5
+    if (at < free) at += Math.ceil((free - at) / 864e5) * 864e5
+    free = at + 864e5
+    return new Date(at).toISOString()
   })
+}
 
 /** Fable Shorts not uploaded yet whose slot is still ahead. */
 export const shortsToUpload = (data, tasks, now = new Date()) =>

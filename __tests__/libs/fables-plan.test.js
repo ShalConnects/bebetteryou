@@ -1,5 +1,5 @@
 import data from '@/data/fables.json'
-import { fableDescription, fableTag, shortCaption, shortDescription, shortSlots, tiktokQueue } from '@/libs/fables/plan'
+import { fableDescription, fableTag, shortCaption, shortDescription, shortSlots, tiktokQueue, tiktokSlots } from '@/libs/fables/plan'
 
 const trend = data.fables.find((f) => f.series)
 const links = Object.fromEntries(data.fables.map((f) => [f.n, `https://youtu.be/${f.n}`]))
@@ -34,20 +34,35 @@ describe('fables plan', () => {
 })
 
 describe('tiktokQueue', () => {
-  const now = new Date('2026-12-22T00:00:00Z')
-  const first = shortSlots(data)[0]
+  const [first, second] = shortSlots(data)
   const task = (extra = {}) => ({ link: 'https://youtu.be/x', videoUrl: 'https://blob/x.mp4', results: [], ...extra })
+  const tasks = (extra) => ({ [`short-${first.n}`]: task(extra), [`short-${second.n}`]: task() })
 
-  it('lists Shorts that are on YouTube with a file, until marked posted on TikTok', () => {
-    const key = `short-${first.n}`
-    expect(tiktokQueue(data, { [key]: task() }, new Date('2030-01-01'), 7).map((s) => s.n)).toEqual([first.n])
-    expect(tiktokQueue(data, { [key]: task({ results: [{ id: 'tiktok', ok: true }] }) }, new Date('2030-01-01'), 7)).toEqual([])
+  it('lists Shorts that are on YouTube with a file, oldest first, until marked posted on TikTok', () => {
+    expect(tiktokQueue(data, tasks()).map((s) => s.n)).toEqual([first.n, second.n])
+    expect(tiktokQueue(data, tasks({ results: [{ id: 'tiktok', ok: true }] })).map((s) => s.n)).toEqual([second.n])
   })
 
-  it('skips Shorts with no YouTube link or file, and ones further ahead than the window', () => {
-    const key = `short-${first.n}`
-    expect(tiktokQueue(data, { [key]: task({ link: '' }) }, now, 7)).toEqual([])
-    expect(tiktokQueue(data, { [key]: task({ videoUrl: '' }) }, now, 7)).toEqual([])
-    expect(tiktokQueue(data, { [key]: task() }, new Date('2020-01-01'), 7)).toEqual([])
+  it('skips Shorts with no YouTube link or file, and stops at the cap', () => {
+    expect(tiktokQueue(data, tasks({ link: '' })).map((s) => s.n)).toEqual([second.n])
+    expect(tiktokQueue(data, tasks({ videoUrl: '' })).map((s) => s.n)).toEqual([second.n])
+    expect(tiktokQueue(data, tasks(), 1)).toHaveLength(1)
+  })
+})
+
+describe('tiktokSlots', () => {
+  const day = 864e5
+
+  it('posts one a day, an hour after the Short is live on YouTube', () => {
+    const shorts = [{ publishAt: '2027-01-10T23:00:00Z' }, { publishAt: '2027-01-11T23:00:00Z' }]
+    expect(tiktokSlots(shorts, new Date('2027-01-01T00:00:00Z'))).toEqual(['2027-01-11T00:00:00.000Z', '2027-01-12T00:00:00.000Z'])
+  })
+
+  it('moves times already past onto the next free days, keeping the time of day', () => {
+    const shorts = [{ publishAt: '2026-12-01T23:00:00Z' }, { publishAt: '2026-12-02T23:00:00Z' }, { publishAt: '2026-12-03T23:00:00Z' }]
+    const slots = tiktokSlots(shorts, new Date('2026-12-22T10:00:00Z')).map((t) => new Date(t).getTime())
+    expect(new Date(slots[0]).toISOString()).toBe('2026-12-23T00:00:00.000Z')
+    expect(slots[1] - slots[0]).toBe(day)
+    expect(slots[2] - slots[1]).toBe(day)
   })
 })
