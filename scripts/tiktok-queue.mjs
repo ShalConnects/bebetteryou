@@ -2,7 +2,7 @@
  * TikTok won't approve our app, so Shorts go up by hand. This gets the week ready:
  *   npm run tiktok-queue                → downloads the next 7 Shorts to ~/Desktop/tiktok-queue (in posting order, with captions.txt)
  *                                          and opens TikTok Studio's upload page
- *   npm run tiktok-queue -- --done      → after you uploaded them: marks those Shorts as posted on TikTok in the dashboard
+ *   npm run tiktok-queue -- --done      → after you scheduled them: marks those Shorts on TikTok in the dashboard (scheduled until their time, then posted)
  *   npm run tiktok-queue -- --max 14    → a different number of Shorts (default 7)
  */
 import { exec } from 'child_process'
@@ -24,13 +24,15 @@ if (!uri) throw new Error('MONGODB_URI is needed to read the Shorts and mark the
 await mongoose.connect(uri)
 
 if (process.argv.includes('--done')) {
-  const keys = JSON.parse(fs.readFileSync(queueFile, 'utf8')).map((q) => q.key)
-  for (const key of keys) {
+  const queued = JSON.parse(fs.readFileSync(queueFile, 'utf8'))
+  for (const { key, at } of queued) {
     const t = await FableTask.findOne({ key }).lean()
-    const results = [...(t?.results || []).filter((r) => r.id !== 'tiktok'), { id: 'tiktok', ok: true, url: '' }]
+    const results = [...(t?.results || []).filter((r) => r.id !== 'tiktok'), { id: 'tiktok', ok: true, url: '', at }]
     await FableTask.updateOne({ key }, { $set: { results } })
   }
-  console.log(`Marked ${keys.length} Shorts as posted on TikTok. The dashboard shows it now.`)
+  console.log(
+    `Marked ${queued.length} Shorts as scheduled on TikTok. The dashboard shows each as scheduled until its time, then as posted.`
+  )
 } else {
   const tasks = Object.fromEntries((await FableTask.find().lean()).map((t) => [t.key, t]))
   const fable = Object.fromEntries(data.fables.map((f) => [f.n, f]))
@@ -56,7 +58,7 @@ if (process.argv.includes('--done')) {
   fs.writeFileSync(
     queueFile,
     JSON.stringify(
-      queue.map((s) => ({ key: `short-${s.n}` })),
+      queue.map((s, i) => ({ key: `short-${s.n}`, at: times[i] })),
       null,
       2
     )

@@ -32,14 +32,15 @@ export const destinations = (kind, live) => ['youtube', ...(live ? (kind === 'sh
 /** A row's saved YouTube link plus its cross-post results, as the "Shared on" strip wants them. */
 export const taskResults = (task) => [...(task?.link ? [{ id: 'youtube', ok: true, url: task.link }] : []), ...(task?.results || [])]
 
-/** Networks a fable video or Short has been cross-posted to (after YouTube). */
-export const sharedOn = (task) => (task?.results || []).filter((r) => r.ok).map((r) => r.id)
+/** Networks a fable video or Short has reached (after YouTube). A post set for later (`at`) counts once that time has passed. */
+export const sharedOn = (task, now = new Date()) =>
+  (task?.results || []).filter((r) => r.ok && (!r.at || new Date(r.at) <= now)).map((r) => r.id)
 
 /** A fable Short's badge: not on YouTube yet, scheduled there, live, or live and shared elsewhere too. */
 export function shortStatus(short, task, now = new Date()) {
   if (!task?.link) return ['warn', 'Not uploaded']
   if (!isLive(short.publishAt, now)) return ['muted', 'Scheduled']
-  const on = sharedOn(task).length
+  const on = sharedOn(task, now).length
   return ['default', on ? `Live · shared on ${on}` : 'Live']
 }
 
@@ -101,7 +102,7 @@ export const tiktokQueue = (data, tasks, max = 7) =>
   shortSlots(data)
     .filter((s) => {
       const t = tasks[`short-${s.n}`]
-      return t?.link && t.videoUrl && !sharedOn(t).includes('tiktok')
+      return t?.link && t.videoUrl && !(t.results || []).some((r) => r.id === 'tiktok' && r.ok)
     })
     .slice(0, max)
 

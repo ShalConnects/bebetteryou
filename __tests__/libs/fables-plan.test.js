@@ -1,5 +1,5 @@
 import data from '@/data/fables.json'
-import { fableDescription, fableTag, shortCaption, shortDescription, shortSlots, tiktokQueue, tiktokSlots } from '@/libs/fables/plan'
+import { fableDescription, fableTag, shortCaption, shortDescription, shortSlots, sharedOn, tiktokQueue, tiktokSlots } from '@/libs/fables/plan'
 
 const trend = data.fables.find((f) => f.series)
 const links = Object.fromEntries(data.fables.map((f) => [f.n, `https://youtu.be/${f.n}`]))
@@ -47,6 +47,17 @@ describe('tiktokQueue', () => {
     expect(tiktokQueue(data, tasks({ link: '' })).map((s) => s.n)).toEqual([second.n])
     expect(tiktokQueue(data, tasks({ videoUrl: '' })).map((s) => s.n)).toEqual([second.n])
     expect(tiktokQueue(data, tasks(), 1)).toHaveLength(1)
+  })
+})
+
+describe('a TikTok post set for later', () => {
+  const task = { results: [{ id: 'tiktok', ok: true, at: '2027-01-02T00:00:00Z' }, { id: 'x', ok: true }] }
+
+  it('counts as shared only once its time has passed, but is never queued again', () => {
+    expect(sharedOn(task, new Date('2027-01-01T00:00:00Z'))).toEqual(['x'])
+    expect(sharedOn(task, new Date('2027-01-03T00:00:00Z'))).toEqual(['tiktok', 'x'])
+    const [first] = shortSlots(data)
+    expect(tiktokQueue(data, { [`short-${first.n}`]: { link: 'l', videoUrl: 'v', ...task } }).map((s) => s.n)).not.toContain(first.n)
   })
 })
 
