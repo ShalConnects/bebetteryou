@@ -1,5 +1,5 @@
 import data from '@/data/fables.json'
-import { fableDescription, fableTag, shortCaption, shortDescription, shortSlots } from '@/libs/fables/plan'
+import { fableDescription, fableTag, shortCaption, shortDescription, shortSlots, tiktokQueue } from '@/libs/fables/plan'
 
 const trend = data.fables.find((f) => f.series)
 const links = Object.fromEntries(data.fables.map((f) => [f.n, `https://youtu.be/${f.n}`]))
@@ -30,5 +30,24 @@ describe('fables plan', () => {
     const [short] = data.shorts.filter((s) => s.parent === trend.n)
     expect(shortCaption(short, trend)).not.toMatch(/Aesop/)
     expect(shortDescription(short, trend, 'https://youtu.be/x', data.site)).toContain('#discipline')
+  })
+})
+
+describe('tiktokQueue', () => {
+  const now = new Date('2026-12-22T00:00:00Z')
+  const first = shortSlots(data)[0]
+  const task = (extra = {}) => ({ link: 'https://youtu.be/x', videoUrl: 'https://blob/x.mp4', results: [], ...extra })
+
+  it('lists Shorts that are on YouTube with a file, until marked posted on TikTok', () => {
+    const key = `short-${first.n}`
+    expect(tiktokQueue(data, { [key]: task() }, new Date('2030-01-01'), 7).map((s) => s.n)).toEqual([first.n])
+    expect(tiktokQueue(data, { [key]: task({ results: [{ id: 'tiktok', ok: true }] }) }, new Date('2030-01-01'), 7)).toEqual([])
+  })
+
+  it('skips Shorts with no YouTube link or file, and ones further ahead than the window', () => {
+    const key = `short-${first.n}`
+    expect(tiktokQueue(data, { [key]: task({ link: '' }) }, now, 7)).toEqual([])
+    expect(tiktokQueue(data, { [key]: task({ videoUrl: '' }) }, now, 7)).toEqual([])
+    expect(tiktokQueue(data, { [key]: task() }, new Date('2020-01-01'), 7)).toEqual([])
   })
 })

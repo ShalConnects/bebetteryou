@@ -96,6 +96,13 @@ export const shortComment = (fable, link, site) => `▶ Watch the full story: ${
 export const shortDescription = (short, fable, link, site) =>
   `${short.title}\n\n▶ Full story: ${fable.name} — ${link}\n\n${siteBlock(site)}\n\n${fable.series ? `${fable.hashtags} #shorts` : '#shorts #motivation #aesopsfables'}`
 
+/** Shorts for the by-hand TikTok upload: on YouTube, file ready, not yet marked posted on TikTok, due within `days`. */
+export const tiktokQueue = (data, tasks, now = new Date(), days = 7) =>
+  shortSlots(data).filter((s) => {
+    const t = tasks[`short-${s.n}`]
+    return t?.link && t.videoUrl && !sharedOn(t).includes('tiktok') && new Date(s.publishAt) - now < days * 864e5
+  })
+
 /** Fable Shorts not uploaded yet whose slot is still ahead. */
 export const shortsToUpload = (data, tasks, now = new Date()) =>
   shortSlots(data).filter((s) => !tasks[`short-${s.n}`]?.link && new Date(s.publishAt) > now)
