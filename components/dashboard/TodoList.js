@@ -1,6 +1,6 @@
 import { CircleCheck } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import IgnoreIdea from '@/components/dashboard/IgnoreIdea'
+import IgnoreButton from '@/components/dashboard/IgnoreButton'
 import OpenInPanel from '@/components/dashboard/OpenInPanel'
 
 /** Today's hand-work, earliest first; each row opens its `editor` in the side panel. */
@@ -35,7 +35,7 @@ export default function TodoList({ items, editor }) {
                 row
               )}
             </div>
-            {kind === 'chat' ? <IgnoreIdea id={item.id} /> : null}
+            {kind === 'chat' ? <IgnoreButton endpoint="/api/ideas" body={{ id: item.id, ignored: true }} /> : null}
           </li>
         )
       })}

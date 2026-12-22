@@ -4,12 +4,12 @@ import { X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { toast } from '@/components/dashboard/toast'
 
-/** ✕ beside a to-do row: the idea is hidden from every list (it stays in the database). */
-export default function IgnoreIdea({ id }) {
+/** ✕ beside a row: POSTs `body` to `endpoint` (which hides it), then refreshes. */
+export default function IgnoreButton({ endpoint, body }) {
   const router = useRouter()
 
   async function ignore() {
-    const res = await fetch('/api/ideas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ignored: true }) })
+    const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     toast(res.ok ? 'Ignored' : 'Save failed')
     if (res.ok) router.refresh()
   }

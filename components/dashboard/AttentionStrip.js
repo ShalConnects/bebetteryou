@@ -1,13 +1,14 @@
 import Link from 'next/link'
 import { CircleCheck } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import IgnoreButton from '@/components/dashboard/IgnoreButton'
 import { formatStatus } from '@/libs/print-format'
 import { formatScheduleWhen, manageQuotesHref, plural, slotStatus } from '@/libs/dashboard-ops'
 import { slotOnDate } from '@/libs/social/post-slot'
 
 const calendar = manageQuotesHref({ section: 'schedules' })
 
-/** Today's to-dos, worst first. Upcoming posts live on the calendar, so only missed ones show here. */
+/** Today's to-dos, worst first. Upcoming posts live on the calendar, so only missed ones show here. `hidden`: texts crossed out today. */
 export default function AttentionStrip({
   failures = [],
   orders = [],
@@ -21,6 +22,7 @@ export default function AttentionStrip({
   trendDraft = null,
   trendMisses = [],
   openIdeas = 0,
+  hidden = [],
 }) {
   const trendTab = manageQuotesHref({ section: 'schedules' })
   const overdue = upcoming.filter((row) => slotStatus(row) === 'overdue')
@@ -61,7 +63,7 @@ export default function AttentionStrip({
       o.href,
     ]),
     openIdeas && ['muted', 'Ideas', `💡 ${plural(openIdeas, 'open idea')}`, '/dashboard/ideas'],
-  ].filter(Boolean)
+  ].filter((item) => item && !hidden.includes(item[2]))
 
   if (!items.length) {
     return (
@@ -74,13 +76,14 @@ export default function AttentionStrip({
   return (
     <ul className="divide-y divide-border">
       {items.map(([variant, label, text, href]) => (
-        <li key={text}>
-          <Link href={href} className="flex items-center gap-3 py-2.5 hover:text-foreground">
+        <li key={text} className="flex items-center gap-2">
+          <Link href={href} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 hover:text-foreground">
             <Badge variant={variant} className="w-16 justify-center">
               {label}
             </Badge>
             <span className="min-w-0 sm:truncate">{text}</span>
           </Link>
+          <IgnoreButton endpoint="/api/hide" body={{ text }} />
         </li>
       ))}
     </ul>

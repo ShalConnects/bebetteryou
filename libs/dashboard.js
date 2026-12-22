@@ -27,6 +27,7 @@ import { whoWinsAlerts } from '@/libs/fables/whowins'
 import { chatAlerts, researchAlerts } from '@/libs/yt-trends/plan'
 import whoWins from '@/data/whowins.json'
 import { readFableTasks } from '@/libs/fables/store'
+import { hiddenToday } from '@/libs/dashboard-hidden'
 import { countOpenIdeas, readIdeas } from '@/libs/ideas/store'
 import { nextQuoteN } from './quotes-store'
 import { isThought } from './thought'
@@ -61,7 +62,7 @@ const fableAlertList = async () => {
 }
 
 export async function adminOverview(quotes) {
-  const [stats, social, schedules, orders, subscribers, visitors, shal, fable, openIdeas, trend] = await Promise.all([
+  const [stats, social, schedules, orders, subscribers, visitors, shal, fable, openIdeas, trend, hidden] = await Promise.all([
     { total: quotes.length, next: nextQuoteN(quotes.filter((q) => !isThought(q))) },
     settle('social networks', cachedReadyNetworks, []),
     listAllSchedules({ limit: 100 }),
@@ -72,6 +73,7 @@ export async function adminOverview(quotes) {
     settle('Fable alerts', fableAlertList, []),
     settle('Ideas', countOpenIdeas, 0),
     settle('Trends', trendAttention, { trendDraft: null, trendMisses: [] }),
+    settle('Hidden rows', hiddenToday, []),
   ])
   const scheduleSlugs = schedules.map((s) => s.slug)
   const quoteSlugs = quotes.map((q) => q.slug).filter(Boolean)
@@ -95,6 +97,7 @@ export async function adminOverview(quotes) {
       shalAlerts: shal,
       fableAlerts: fable,
       openIdeas,
+      hidden,
       weekReviewMisses: weekMisses.map(([id]) => social.find((n) => n.id === id)?.label || id),
       emptyDays: emptyPostDays(schedules, 3),
       shortsBacklog: countYoutubeShortsBacklog(quotes, postsBySlug),
