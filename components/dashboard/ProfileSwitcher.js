@@ -6,6 +6,10 @@ import { cn } from '@/libs/cn'
 import { isShalPath } from '@/config/dashboard'
 
 const COOKIE = 'dash_profile'
+const PROFILES = [
+  { id: 'bebetteryou', href: '/dashboard', short: 'BBY', name: 'BeBetterYou' },
+  { id: 'shalconnects', href: '/dashboard/shal', short: 'SC', name: 'ShalConnects' },
+]
 
 function setProfile(id) {
   try {
@@ -26,26 +30,21 @@ export default function ProfileSwitcher() {
       role="group"
       aria-label="Dashboard profile"
     >
-      <Link
-        href="/dashboard"
-        onClick={() => setProfile('bebetteryou')}
-        className={cn(
-          'rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
-          !shal ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
-        )}
-      >
-        BeBetterYou
-      </Link>
-      <Link
-        href="/dashboard/shal"
-        onClick={() => setProfile('shalconnects')}
-        className={cn(
-          'rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
-          shal ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
-        )}
-      >
-        ShalConnects
-      </Link>
+      {PROFILES.map(({ id, href, short, name }) => (
+        <Link
+          key={id}
+          href={href}
+          title={name}
+          aria-label={name}
+          onClick={() => setProfile(id)}
+          className={cn(
+            'rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
+            (id === 'shalconnects') === shal ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+          )}
+        >
+          {short}
+        </Link>
+      ))}
     </div>
   )
 }
