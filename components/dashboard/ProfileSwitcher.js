@@ -38,11 +38,12 @@ export default function ProfileSwitcher() {
           aria-label={name}
           onClick={() => setProfile(id)}
           className={cn(
-            'rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
-            (id === 'shalconnects') === shal ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+            'flex-1 rounded-md px-2.5 py-1 text-center text-xs font-medium transition-colors',
+            (id === 'shalconnects') === shal ? 'bg-background text-foreground shadow-sm ring-1 ring-border' : 'text-muted-foreground hover:text-foreground'
           )}
         >
-          {short}
+          <span className="md:hidden">{short}</span>
+          <span className="hidden md:inline">{name}</span>
         </Link>
       ))}
     </div>
