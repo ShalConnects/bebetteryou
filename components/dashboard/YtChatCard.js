@@ -8,7 +8,7 @@ import SharedOn from '@/components/dashboard/SharedOn'
 import { toast } from '@/components/dashboard/toast'
 import { ytTrends } from '@/config/yt-trends'
 import { adminDay } from '@/libs/dashboard-ops'
-import { nextFreeDay, uploadKit } from '@/libs/yt-trends/plan'
+import { nextFreeDay, UNPLAN, uploadKit } from '@/libs/yt-trends/plan'
 
 const dayLabel = (day) =>
   new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
@@ -27,7 +27,7 @@ function NextSteps({ kit }) {
           <Button size="sm" variant="outline" onClick={() => copy(value, label)}>Copy {label.toLowerCase()}</Button>
         </li>
       ))}
-      <li>Once it is live, post the comment and pin it.</li>
+      <li>Press “Scheduled in YouTube” once it is set up, and once it is live, post the comment, pin it and press “Comment pinned”.</li>
     </ol>
   )
 }
@@ -67,7 +67,7 @@ export default function YtChatCard({ idea, taken = [] }) {
       <p className="whitespace-pre-line break-words text-sm text-muted-foreground">{idea.text}</p>
       {idea.day ? (
         <p className="text-sm text-paper">
-          {idea.pinned ? 'Posted' : 'Planned'}: {dayLabel(idea.day)}, {ytTrends.time}
+          {idea.pinned ? 'Posted' : idea.scheduled ? 'Scheduled' : 'Planned'}: {dayLabel(idea.day)}, {ytTrends.time}
         </p>
       ) : null}
       {idea.day ? <SharedOn results={idea.pinned ? [{ id: 'youtube', ok: true }] : []} networks={['youtube']} /> : null}
@@ -78,8 +78,9 @@ export default function YtChatCard({ idea, taken = [] }) {
         <Button size="sm" variant="outline" onClick={onCopy}>Copy chat</Button>
         {idea.day && !idea.pinned ? (
           <>
+            {idea.scheduled ? null : <Button size="sm" variant="outline" onClick={() => save({ scheduled: true })}>Scheduled in YouTube</Button>}
             <Button size="sm" onClick={() => save({ pinned: true })}>Comment pinned</Button>
-            <Button size="sm" variant="ghost" onClick={() => save({ day: '', done: false })}>Remove</Button>
+            <Button size="sm" variant="ghost" onClick={() => save(UNPLAN)}>Remove</Button>
           </>
         ) : null}
       </div>

@@ -2,6 +2,7 @@ import { CircleCheck } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import IgnoreButton from '@/components/dashboard/IgnoreButton'
 import OpenInPanel from '@/components/dashboard/OpenInPanel'
+import { UNPLAN } from '@/libs/yt-trends/plan'
 
 /** Today's hand-work, earliest first; each row opens its `editor` in the side panel. */
 export default function TodoList({ items, editor }) {
@@ -35,7 +36,7 @@ export default function TodoList({ items, editor }) {
                 row
               )}
             </div>
-            {kind === 'chat' ? <IgnoreButton endpoint="/api/ideas" body={{ id: item.id, ignored: true }} /> : null}
+            {kind === 'chat' ? <IgnoreButton endpoint="/api/ideas" body={{ id: item.id, ...UNPLAN }} label="Take off the plan" /> : null}
           </li>
         )
       })}

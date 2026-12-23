@@ -77,7 +77,7 @@ export function laneChips({ rays = [], trends: rows = [], fables, shorts = [], w
       editor: 'chat',
       day: i.day,
       text: `${chatName(i.text)} · ${ytTrends.time}`,
-      badge: i.pinned ? ['default', 'Posted'] : chatDue(i.day, now) ? ['warn', 'Pin comment due'] : ['muted', 'Planned'],
+      badge: i.pinned ? ['default', 'Posted'] : chatDue(i.day, now) ? ['warn', 'Pin comment due'] : i.scheduled ? ['default', 'Scheduled'] : ['muted', 'Planned'],
       item: i,
     })),
   ]
@@ -108,11 +108,11 @@ export function todoItems({ fables, whoWins = [], chats = [], trends: rows = [],
         return { id: `whowins-${e.n}`, at: e.liveAt, text: `Discipline vs ${e.name}: ${todo}`, editor: 'short', item: e }
       }),
     ...chats
-      .filter((i) => i.day <= today && !i.pinned)
+      .filter((i) => i.day <= today && !i.pinned && (!i.scheduled || chatDue(i.day, now)))
       .map((i) => ({
         id: `chat-${i.id}`,
         at: `${i.day}T23:00:00+06:00`,
-        text: `${uploadKit(i.text).title}: make the video, post it, pin the comment`,
+        text: `${uploadKit(i.text).title}: ${i.scheduled ? 'pin the comment' : 'make the video, schedule it, pin the comment'}`,
         editor: 'chat',
         item: i,
       })),

@@ -18,6 +18,7 @@
     "threads:me": "node scripts/threads-me.mjs",
     "pinterest:auth": "node scripts/pinterest-auth.mjs",
     "tiktok-queue": "node --env-file=.env.local scripts/tiktok-queue.mjs",
+    "yt-chat-restore": "node --env-file=.env.local scripts/yt-chat-restore.mjs",
     "fable-shorts": "node --env-file=.env.local scripts/upload-fable-shorts.mjs",
     "fable-assets": "node --env-file=.env.local scripts/upload-fable-assets.mjs",
     "yt-descriptions": "node --env-file=.env.local scripts/update-youtube-descriptions.mjs"

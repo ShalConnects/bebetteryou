@@ -84,6 +84,9 @@ export function nextFreeDay(taken, from) {
   return day
 }
 
+/** Takes a chat off the calendar again (it stays in the list). */
+export const UNPLAN = { day: '', done: false, scheduled: false }
+
 /** A planned chat's post time (11 pm Bangladesh) has passed. */
 export const chatDue = (day, now = new Date()) => new Date(`${day}T23:00:00+06:00`) <= now
 
