@@ -123,10 +123,10 @@ export function tiktokSlots(shorts, now = new Date(), after = 0) {
   })
 }
 
-/** A task's results with its TikTok mark set to a scheduled time `at`, or cleared when `at` is empty. */
-export const withTiktok = (results = [], at) => [
+/** A task's results with its TikTok mark set to a scheduled time `at` (and the Zernio `postId` when it posts itself), or cleared when `at` is empty. */
+export const withTiktok = (results = [], at, postId = '') => [
   ...results.filter((r) => r.id !== 'tiktok'),
-  ...(at ? [{ id: 'tiktok', ok: true, url: '', at }] : []),
+  ...(at ? [{ id: 'tiktok', ok: true, url: '', at, ...(postId && { postId }) }] : []),
 ]
 
 /** The TikTok panel's rows: Shorts already marked, then the next ones to schedule with their suggested times. */

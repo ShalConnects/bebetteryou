@@ -86,6 +86,7 @@ describe('TikTok panel rows', () => {
     const results = [{ id: 'x', ok: true }]
     expect(withTiktok(results, '2027-01-02T00:00:00Z')).toEqual([{ id: 'x', ok: true }, { id: 'tiktok', ok: true, url: '', at: '2027-01-02T00:00:00Z' }])
     expect(withTiktok(withTiktok(results, 'a'), null)).toEqual(results)
+    expect(withTiktok([], '2027-01-02T00:00:00Z', 'zp1')).toEqual([{ id: 'tiktok', ok: true, url: '', at: '2027-01-02T00:00:00Z', postId: 'zp1' }])
   })
 
   it('lists marked Shorts first, then the queue with suggested times and captions', () => {

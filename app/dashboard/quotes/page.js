@@ -17,6 +17,7 @@ import WeekReview from '@/components/dashboard/WeekReview'
 import YtTrendGuide from '@/components/dashboard/YtTrendGuide'
 import YtChatCard from '@/components/dashboard/YtChatCard'
 import TikTokPanel from '@/components/dashboard/TikTokPanel'
+import { zernioReady } from '@/libs/social/providers/zernio'
 import QuoteForm from '@/components/site/QuoteForm'
 import { DashPage, DashPanel } from '@/components/dashboard/ui'
 import PanelButton from '@/components/dashboard/PanelButton'
@@ -121,7 +122,7 @@ export default async function AdminQuotesPage({ searchParams }) {
     ),
     panel('week', 'Week review', <WeekReview quotes={week.quotes} range={publicRange(fridayWeekRange())} mode={week.mode} />),
     panel('yt', 'YT trend', <YtTrendGuide ideas={ytIdeas} taken={chats.map((i) => i.day)} />),
-    panel('tiktok', 'TikTok', <TikTokPanel rows={tiktokBoard(fables, tasks)} />),
+    panel('tiktok', 'TikTok', <TikTokPanel rows={tiktokBoard(fables, tasks)} auto={zernioReady()} />),
   ]
 
   return (
