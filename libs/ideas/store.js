@@ -1,6 +1,7 @@
 import crypto from 'crypto'
 import fs from 'fs'
 import path from 'path'
+import { ytTrends } from '@/config/yt-trends'
 import { mongoUri } from '@/libs/mongo-uri'
 
 const dataFile = path.join(process.cwd(), 'data/ideas.json')
@@ -28,10 +29,10 @@ export async function readIdeas({ withIgnored = false } = {}) {
   return rows.map(pick).filter((i) => withIgnored || !i.ignored).sort((a, b) => a.done - b.done || new Date(b.createdAt) - new Date(a.createdAt))
 }
 
-/** For Today: how many ideas are still open. */
+/** For Today: how many of your own notes are still open (YT trend chats have their own panel). */
 export async function countOpenIdeas() {
-  if (mongoUri()) return (await model()).countDocuments({ done: false, ignored: { $ne: true } })
-  return process.env.VERCEL ? 0 : readLocal().filter((r) => !r.done && !r.ignored).length
+  if (mongoUri()) return (await model()).countDocuments({ done: false, ignored: { $ne: true }, tag: { $ne: ytTrends.tag } })
+  return process.env.VERCEL ? 0 : readLocal().filter((r) => !r.done && !r.ignored && r.tag !== ytTrends.tag).length
 }
 
 /** No `id`: add `{ text, tag }`. With `id`: apply `patch` (`text`, `tag`, `done`, `day`, `pinned`, `ignored`) or `remove`. Returns null if the idea is gone. */

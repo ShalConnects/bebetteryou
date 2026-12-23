@@ -88,6 +88,9 @@ export function nextFreeDay(taken, from) {
 export const chatDue = (day, now = new Date()) => new Date(`${day}T23:00:00+06:00`) <= now
 
 /** Today-page items: planned chats whose time has passed and whose comment isn't pinned yet. */
+/** The ideas that are YT trend chats (as opposed to plain notes). */
+export const ytChatIdeas = (ideas) => ideas.filter((i) => i.tag === ytTrends.tag && hasChat(i.text))
+
 export const chatAlerts = (ideas, now = new Date()) =>
   ideas
     .filter((i) => i.day && !i.pinned && chatDue(i.day, now))

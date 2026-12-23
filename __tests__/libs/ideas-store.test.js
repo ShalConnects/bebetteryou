@@ -33,3 +33,9 @@ test('an ignored idea disappears from the list and the open count', async () => 
   expect((await readIdeas()).map((i) => i.id)).not.toContain(a.id)
   expect(await countOpenIdeas()).toBe(0)
 })
+
+test('YT trend chats are not counted as open notes', async () => {
+  const before = await countOpenIdeas()
+  await saveIdea({ text: 'A trend chat', tag: require('@/config/yt-trends').ytTrends.tag })
+  expect(await countOpenIdeas()).toBe(before)
+})

@@ -12,19 +12,18 @@ import { listAllSchedules } from '@/libs/social/schedule-store'
 import { emptyPostDays } from '@/libs/social/post-slot'
 import { lastWeekReviewSlug } from '@/libs/week-review'
 import { verseKeys } from '@/libs/social/verse-short'
-import { trends as trendConfig } from '@/config/trends'
 import { readTrends } from '@/libs/trends/store'
 import {
   networkLastActivity,
-  openTrendDraft,
   scheduleFailures,
   upcomingPending,
 } from '@/libs/dashboard-ops'
 import { shalAlerts } from '@/libs/shal-social/alerts'
 import fables from '@/data/fables.json'
 import { fableAlerts } from '@/libs/fables/plan'
+import { todoItems } from '@/libs/content-calendar'
 import { whoWinsAlerts } from '@/libs/fables/whowins'
-import { chatAlerts, researchAlerts } from '@/libs/yt-trends/plan'
+import { researchAlerts, ytChatIdeas } from '@/libs/yt-trends/plan'
 import whoWins from '@/data/whowins.json'
 import { readFableTasks } from '@/libs/fables/store'
 import { hiddenToday } from '@/libs/dashboard-hidden'
@@ -56,13 +55,18 @@ async function weekVisitors() {
 }
 
 
-const fableAlertList = async () => {
-  const tasks = await readFableTasks()
-  return [...researchAlerts(), ...fableAlerts(fables, tasks), ...whoWinsAlerts(whoWins, tasks), ...chatAlerts(await readIdeas())]
+/** The YT-trend reminder, plus any Shorts warning the Content to-do has no row for. Everything else due is counted by `contentTodoCount`. */
+const contentAlerts = async () => [...researchAlerts(), ...fableAlerts(fables, await readFableTasks()).filter((a) => a.label === 'Shorts' && a.variant !== 'danger')]
+
+/** How many rows the Content page's "Your to-do" shows right now (same function, so both pages agree). */
+async function contentTodoCount() {
+  const [tasks, ideas, trends] = await Promise.all([readFableTasks(), readIdeas(), readTrends()])
+  const chats = ytChatIdeas(ideas).filter((i) => i.day)
+  return todoItems({ fables, whoWins: whoWins.episodes, chats, trends, tasks }).length
 }
 
 export async function adminOverview(quotes) {
-  const [stats, social, schedules, orders, subscribers, visitors, shal, fable, openIdeas, trend, hidden] = await Promise.all([
+  const [stats, social, schedules, orders, subscribers, visitors, shal, fable, contentTodos, openIdeas, trend, hidden] = await Promise.all([
     { total: quotes.length, next: nextQuoteN(quotes.filter((q) => !isThought(q))) },
     settle('social networks', cachedReadyNetworks, []),
     listAllSchedules({ limit: 100 }),
@@ -70,9 +74,10 @@ export async function adminOverview(quotes) {
     settle('subscribers', subscriberCounts, null),
     settle('analytics', weekVisitors, null),
     settle('ShalConnects alerts', shalAlerts, []),
-    settle('Fable alerts', fableAlertList, []),
+    settle('Content alerts', contentAlerts, []),
+    settle('Content to-dos', contentTodoCount, 0),
     settle('Ideas', countOpenIdeas, 0),
-    settle('Trends', trendAttention, { trendDraft: null, trendMisses: [] }),
+    settle('Trends', trendAttention, { trendMisses: [] }),
     settle('Hidden rows', hiddenToday, []),
   ])
   const scheduleSlugs = schedules.map((s) => s.slug)
@@ -96,6 +101,7 @@ export async function adminOverview(quotes) {
       brokenSocial: social.filter((n) => n.lastError),
       shalAlerts: shal,
       fableAlerts: fable,
+      contentTodos,
       openIdeas,
       hidden,
       weekReviewMisses: weekMisses.map(([id]) => social.find((n) => n.id === id)?.label || id),
@@ -106,16 +112,14 @@ export async function adminOverview(quotes) {
   }
 }
 
-/** Today's trend draft while it can still be approved, and trend cards from the last 7 days that missed a network. */
+/** Trend cards from the last 7 days that missed a network. */
 async function trendAttention(now = new Date()) {
   const today = now.toISOString().slice(0, 10)
   const since = new Date(now - 6 * 864e5).toISOString().slice(0, 10)
   const rows = (await readTrends()).filter((r) => r.date >= since && r.date <= today)
-  const draft = openTrendDraft(rows, trendConfig.postHourUtc, now)
   /** Networks still waiting on approval (e.g. TikTok) aren't misses. */
   const pending = new Set((await cachedReadyNetworks()).filter((n) => n.pending).map((n) => n.id))
   return {
-    trendDraft: draft ? draft.topic : null,
     trendMisses: rows.filter((r) => r.status === 'posted').flatMap((r) => (r.results || []).filter((x) => !x.ok && !pending.has(x.id)).map((x) => `${r.topic}: ${x.id}`)),
   }
 }

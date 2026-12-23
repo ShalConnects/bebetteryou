@@ -30,7 +30,7 @@ import { nextQuoteN, readQuotes } from '@/libs/quotes-store'
 import { readTags, tagNames } from '@/libs/tags-store'
 import { ytTrends } from '@/config/yt-trends'
 import { readIdeas } from '@/libs/ideas/store'
-import { hasChat } from '@/libs/yt-trends/plan'
+import { ytChatIdeas } from '@/libs/yt-trends/plan'
 import { fridayWeekRange, pickWeekReviewQuotes, publicRange } from '@/libs/week-review'
 import { rayBoard } from '@/libs/ray/plan'
 import { readTrends } from '@/libs/trends/store'
@@ -68,7 +68,7 @@ export default async function AdminQuotesPage({ searchParams }) {
     scriptureThemeOptions(),
     pickWeekReviewQuotes(quotes, fridayWeekRange()),
   ])
-  const yt = (await readIdeas()).filter((i) => i.tag === ytTrends.tag && hasChat(i.text))
+  const yt = ytChatIdeas(await readIdeas())
   const chats = yt.filter((i) => i.day)
   // Planned chats stay in the list until pinned; `count` limits only the unused ones.
   let fresh = 0
