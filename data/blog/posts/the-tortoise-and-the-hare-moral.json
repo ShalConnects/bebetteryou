@@ -1,0 +1,81 @@
+{
+  "slug": "the-tortoise-and-the-hare-moral",
+  "topic": "stories",
+  "tag": "Growth",
+  "title": "The Tortoise and the Hare: The Story, the Moral, and What It Means Now",
+  "description": "The full story of the tortoise and the hare, its moral, and how to use it when your own progress feels slow. The hare didn't lose because he was slow. He lost because he stopped.",
+  "excerpt": "The hare didn't lose because he was slow. He lost because he stopped.",
+  "image": "/blog/the-tortoise-and-the-hare-moral.jpg",
+  "date": "2026-12-06",
+  "status": "published",
+  "video": 1,
+  "blocks": [
+    {
+      "type": "p",
+      "text": "The moral of The Tortoise and the Hare is usually given as \"slow and steady wins the race.\" That's true, but it hides the useful part. The hare was faster on every step he took. He lost on the steps he didn't take."
+    },
+    {
+      "type": "section",
+      "heading": "The story",
+      "text": "There was once a hare, the fastest animal in the forest, and he knew it. One day he laughed at a tortoise. \"You're so slow, you'll never get anywhere.\""
+    },
+    {
+      "type": "p",
+      "text": "The tortoise said, \"Let's race.\" The whole forest laughed."
+    },
+    {
+      "type": "p",
+      "text": "The race began and the hare shot ahead. He was soon so far in front that he couldn't see the tortoise at all. \"I'll take a nap,\" he thought. \"I've got time.\""
+    },
+    {
+      "type": "p",
+      "text": "Behind him the tortoise kept walking. Step, step, step. He didn't speed up when he was laughed at and he didn't slow down when he was alone."
+    },
+    {
+      "type": "p",
+      "text": "When the hare woke, he sprinted for the finish line. The tortoise was already there."
+    },
+    {
+      "type": "section",
+      "heading": "The real moral",
+      "text": "Speed only counts while you're moving. The hare had every advantage except one: he believed his lead would wait for him. Talent, a good start and a head full of plans all do the same thing to people. They make a break feel free."
+    },
+    {
+      "type": "section",
+      "heading": "Where you're probably the hare",
+      "items": [
+        "The skill you were good at, so you stopped practising.",
+        "The savings you began in January and paused \"for a month.\"",
+        "The business that had one good quarter and then got left alone.",
+        "The diet that worked, until it had worked enough."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "How to be the tortoise this week",
+      "text": "Pick one thing you've paused. Find the pace you could keep on a bad day, and restart at that pace rather than your best one. Ten minutes counts. If you can keep it going next Tuesday when you're tired, it's the right size."
+    },
+    {
+      "type": "quotes",
+      "heading": "Cards for slow progress"
+    },
+    {
+      "type": "faq",
+      "heading": "Common questions",
+      "items": [
+        {
+          "q": "What is the moral of The Tortoise and the Hare?",
+          "a": "Steady effort beats talent that stops. The tortoise wins because he never pauses, not because he is quick."
+        },
+        {
+          "q": "Who wrote The Tortoise and the Hare?",
+          "a": "It's one of the fables credited to Aesop, a storyteller from ancient Greece. The stories were passed on by word of mouth long before they were written down, so many versions exist."
+        },
+        {
+          "q": "Does it mean being fast is bad?",
+          "a": "No. A hare who kept running would have won easily. The warning is about stopping because you feel safe."
+        }
+      ]
+    }
+  ]
+}

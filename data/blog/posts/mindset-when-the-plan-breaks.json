@@ -36,6 +36,25 @@
     },
     {
       "type": "section",
+      "heading": "A worked example",
+      "text": "Say you planned to train four times a week, and then your mother went into hospital. Fact: evenings are gone for a month. Story: \"I never stick to anything.\" What still works: twenty minutes at lunch, twice a week, near the ward. That isn't the plan you had. It's a plan that fits the month you've actually got, and it keeps the thread in your hand until the evenings come back."
+    },
+    {
+      "type": "section",
+      "heading": "Three questions for the evening it falls apart",
+      "items": [
+        "What do I know for certain tonight?",
+        "What can wait until I’ve slept?",
+        "What’s the one call, message or small job that would make tomorrow easier?"
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "Build the next plan to bend",
+      "text": "Give the next plan a full version, a half version and a bad-week version before you need them. Then a hard week changes which version you're doing, not whether you're doing it."
+    },
+    {
+      "type": "section",
       "heading": "The mindset shift that matters",
       "text": "You're not trying to feel positive about the setback. You're trying to stay useful inside it. That sounds simple, but it's the difference between restarting every month and adjusting in the middle without losing the plot."
     },
@@ -53,5 +72,6 @@
         }
       ]
     }
-  ]
+  ],
+  "updated": "2026-12-23"
 }

@@ -670,3 +670,14 @@
     font-family: var(--font-quranic), serif;
   }
 }
+
+/* A page with a tracker prints only the tracker, black on white, on one page. */
+@media print {
+  body:has(.print-sheet) *:not(:has(.print-sheet), .print-sheet, .print-sheet *) {
+    display: none;
+  }
+  .print-sheet * {
+    color: #000 !important;
+    opacity: 1 !important;
+  }
+}

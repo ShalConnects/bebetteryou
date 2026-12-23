@@ -1,0 +1,87 @@
+{
+  "slug": "how-to-start-over",
+  "topic": "motivation-when-stuck",
+  "tag": "Motivation",
+  "title": "How to Start Over When You Feel Behind",
+  "description": "Starting over isn't starting from zero. A calm guide to a fresh start: what to keep, what to drop, and the first seven days, for anyone who feels behind.",
+  "excerpt": "You're not starting from zero. You're starting from experience.",
+  "image": "/blog/how-to-start-over.jpg",
+  "date": "2027-01-01",
+  "status": "published",
+  "blocks": [
+    {
+      "type": "p",
+      "text": "Starting over is mostly a job of sorting. Work out what's still true, drop what isn't, and do one small thing today that belongs to the new version. You don't need a new personality or a clean Monday."
+    },
+    {
+      "type": "section",
+      "heading": "\"Behind\" compared with what?",
+      "text": "Behind needs a finish line, so ask whose it is. Often it's a schedule you picked up at eighteen, or a school friend's photos. You can be disappointed about where you are and still notice that the timetable was never yours."
+    },
+    {
+      "type": "section",
+      "heading": "What to keep",
+      "text": "People who start over tend to throw everything out, including the useful parts. Make a short list before you do.",
+      "items": [
+        "Skills you still have, even rusty ones.",
+        "People who'd answer if you called.",
+        "Things you now know you don't want. That's expensive knowledge, and you've already paid for it.",
+        "Anything that worked for even two weeks last time."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "What to put down",
+      "items": [
+        "The plan that needed you to be somebody else.",
+        "The habit of explaining the past to everybody you meet.",
+        "Debts of guilt you can't repay. If there's an apology to make, make it. If there isn't, stop paying interest."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "The first seven days",
+      "items": [
+        "Day 1: write down what's true today. Money, health, work, people. Facts only, no verdicts.",
+        "Day 2: choose the one area where a small change would help the others.",
+        "Day 3: do ten minutes on it.",
+        "Day 4: tell one person what you're doing.",
+        "Day 5: do ten minutes again.",
+        "Day 6: remove one thing that pulls you back, such as an app, a route home, or a standing order.",
+        "Day 7: rest, then decide whether next week is the same size. It probably should be."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "When it doesn't feel like a fresh start",
+      "text": "It often won't. The feeling of a new beginning is lovely, and it lasts about a week. What replaces it is less exciting and more useful: you begin to believe yourself again, because you've done the small thing several times in a row."
+    },
+    {
+      "type": "section",
+      "heading": "If starting over follows a loss",
+      "text": "After a death, a divorce, an illness or losing a job, being productive isn't the first task. Eating, sleeping and letting people near you is. Go more slowly than any article tells you to. If the days stay very dark, please talk to a doctor or someone you trust."
+    },
+    {
+      "type": "quotes",
+      "heading": "Cards for a first day"
+    },
+    {
+      "type": "faq",
+      "heading": "Common questions",
+      "items": [
+        {
+          "q": "Am I too old to start over?",
+          "a": "The years pass either way. Start with something small enough to test, so you find out quickly whether you want the new thing or only the idea of it."
+        },
+        {
+          "q": "How do I start over with no money?",
+          "a": "Start with what costs nothing: skills, people, sleep and a clear list of what you owe. If debt is the hard part, look for a free, independent debt advice service in your country."
+        },
+        {
+          "q": "How do I stop thinking about wasted time?",
+          "a": "Ask what you learned in it, and write down one thing. Then give your attention something to do today. Regret shrinks when it has competition."
+        }
+      ]
+    }
+  ]
+}

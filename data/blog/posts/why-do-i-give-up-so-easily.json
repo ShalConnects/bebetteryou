@@ -1,0 +1,80 @@
+{
+  "slug": "why-do-i-give-up-so-easily",
+  "topic": "consistency",
+  "tag": "Growth",
+  "title": "Why Do I Give Up So Easily? The Two-Week Wall and How to Get Past It",
+  "description": "Most people quit at around the same point: when the novelty has gone and the results haven't come. Why the two-week wall happens, and how to plan for it before you hit it.",
+  "excerpt": "You don't quit because it's hard. You quit because it's hard and nothing seems to be happening.",
+  "image": "/blog/why-do-i-give-up-so-easily.jpg",
+  "date": "2027-01-12",
+  "status": "published",
+  "blocks": [
+    {
+      "type": "p",
+      "text": "You probably don't give up easily. You give up at a predictable place, once the excitement has worn off and before the results show up. If you know where the wall is, you can build a door in it."
+    },
+    {
+      "type": "section",
+      "heading": "What the wall feels like",
+      "text": "The first few days carry themselves. New shoes, new notebook, new you. Somewhere in the second or third week it turns into an ordinary Tuesday. You're tired, it's raining, and the mirror looks the same. A reasonable-sounding voice says, \"This isn't working.\" It's early, though. Nothing has had time to work."
+    },
+    {
+      "type": "section",
+      "heading": "Check which kind of quitting it is",
+      "items": [
+        "Too big: you dread it every time. Cut it in half.",
+        "Too vague: you're never sure whether you've done it. Define done.",
+        "Too lonely: nobody would notice if you stopped. Tell one person.",
+        "Not yours: you'd be relieved if it disappeared. Let it go, and don't call that failing."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "Build the door before you get there",
+      "items": [
+        "Put a mark on day 14 in your calendar and write next to it: \"This is the boring bit. It's supposed to be here.\"",
+        "Set a date before which you're not allowed to judge results. Six weeks is fair for most things.",
+        "Count what you did, not what you got. Twelve walks is a fact. \"No difference\" is a feeling.",
+        "Plan one easy week. A lighter week you chose is very different from a week you skipped."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "What to say to the voice",
+      "text": "Don't argue with it. Say, \"Maybe. I'll decide on the twenty-eighth.\" You're not promising to continue forever. You're only refusing to decide on a bad day. Plenty of things get rescued by postponing the quitting until after breakfast."
+    },
+    {
+      "type": "section",
+      "heading": "When giving up is right",
+      "text": "Some things should be dropped. If it's making you ill, if the reason you began has gone, or if you've given it a fair season and it's still wrong, stop on purpose. Write down why. Quitting well is a skill as well."
+    },
+    {
+      "type": "link",
+      "text": "The crow who nearly quit at pebble twenty",
+      "href": "/blog/the-crow-and-the-pitcher-moral",
+      "note": "A short fable about the middle of things."
+    },
+    {
+      "type": "quotes",
+      "heading": "Cards for week three"
+    },
+    {
+      "type": "faq",
+      "heading": "Common questions",
+      "items": [
+        {
+          "q": "Why do I lose motivation after two weeks?",
+          "a": "Newness gives you energy for free, and it runs out. That's normal. It means the easy part has ended, not that you've picked the wrong thing."
+        },
+        {
+          "q": "How do I finish what I start?",
+          "a": "Start fewer things. Then make the finish smaller, and give yourself a date to check in, not a feeling to wait for."
+        },
+        {
+          "q": "Does giving up make me weak?",
+          "a": "No. It makes you like nearly everybody else. What helps is noticing where you usually stop and planning for that spot."
+        }
+      ]
+    }
+  ]
+}

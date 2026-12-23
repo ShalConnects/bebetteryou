@@ -1,0 +1,81 @@
+{
+  "slug": "never-miss-twice",
+  "topic": "consistency",
+  "tag": "Growth",
+  "title": "The \"Never Miss Twice\" Rule: How to Get Back on Track After a Bad Day",
+  "description": "One missed day does almost no harm. The second is where habits die. How the never miss twice rule works, a five-minute comeback plan, and what to do after a missed week or month.",
+  "excerpt": "The first miss is an accident. The second is a decision.",
+  "image": "/blog/never-miss-twice.jpg",
+  "date": "2027-02-02",
+  "status": "published",
+  "blocks": [
+    {
+      "type": "p",
+      "text": "Never miss twice is a simple rule: you're allowed to miss a day of your habit, but you do some version of it the next day, however small. It takes the drama out of the first miss and puts your attention on the second."
+    },
+    {
+      "type": "section",
+      "heading": "Why one miss doesn't matter",
+      "text": "The University College London study that followed people building new habits found that missing a single day made no real difference to how the habit formed. What people do to themselves afterwards is another story: the guilt, the \"I've ruined it,\" the wait for Monday. That's what turns a day into a month."
+    },
+    {
+      "type": "section",
+      "heading": "The five-minute comeback",
+      "items": [
+        "Don't make up for it. No double session, no skipped meals, no punishment.",
+        "Do the smallest version, as early in the day as you can.",
+        "Mark it down. The empty box can stay empty.",
+        "Ask one question: what got in the way? Not \"what's wrong with me?\"",
+        "If the answer is likely to happen again, change one thing tonight."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "If you've missed a week",
+      "text": "Start as though you were a beginner, at about half the size. Your old level will come back faster than it did the first time. Pride is what makes people begin again at full speed and stop again by Thursday."
+    },
+    {
+      "type": "section",
+      "heading": "If you've missed a month",
+      "text": "Ask first whether you still want it. If you do, choose a new moment in the day for it, because the old one has filled up with something else. If you don't, cross it out and stop carrying it around."
+    },
+    {
+      "type": "section",
+      "heading": "When the rule doesn't fit",
+      "text": "It's meant for habits, not for illness. If you're sick, injured or grieving, or you've got a newborn, rest is the habit. The rule can wait for you. And if missing a day fills you with real panic, loosen the rule. A habit is supposed to serve you."
+    },
+    {
+      "type": "section",
+      "heading": "Make the small version now",
+      "items": [
+        "Running: put your shoes on and walk round the block.",
+        "Reading: one page.",
+        "Writing: one sentence.",
+        "Tidying: one surface.",
+        "Saving: the smallest amount your bank lets you move."
+      ]
+    },
+    {
+      "type": "quotes",
+      "heading": "Cards for the day after"
+    },
+    {
+      "type": "faq",
+      "heading": "Common questions",
+      "items": [
+        {
+          "q": "What does \"never miss twice\" mean?",
+          "a": "If you miss a day of a habit, make sure you do at least a tiny version the following day."
+        },
+        {
+          "q": "Does missing one day ruin a habit?",
+          "a": "No. A single gap makes very little difference. Several in a row is what weakens it."
+        },
+        {
+          "q": "Is it better to have a perfect streak?",
+          "a": "Streaks are fun until they break. A record that says \"most days, for a long time\" is worth more than forty perfect days and then nothing."
+        }
+      ]
+    }
+  ]
+}

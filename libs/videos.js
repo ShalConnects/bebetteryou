@@ -1,5 +1,7 @@
 import fables from '@/data/fables.json'
 import whoWins from '@/data/whowins.json'
+import { postForVideo } from '@/libs/blog'
+import { postHref } from '@/libs/blog-url'
 import { isLive, shortSlots } from '@/libs/fables/plan'
 import { readFableTasks } from '@/libs/fables/store'
 import { readIdeas } from '@/libs/ideas/store'
@@ -32,6 +34,14 @@ export function videosTitle({ type, sort, page }) {
 
 const videoId = (link = '') => link.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)?.[1]
 
+/** YouTube id of a long video by its number in data/fables.json, or null until it's live with a saved link. */
+export async function longVideoId(n, now = new Date()) {
+  const video = fables.fables.find((f) => f.n === n)
+  if (!video || !isLive(video.liveAt, now)) return null
+  const tasks = await readFableTasks().catch(() => ({}))
+  return videoId(tasks[`fable-${n}`]?.link) || null
+}
+
 /** One tile, or null while it has no YouTube link yet or isn't live. `kind` is 'video' (16:9) or 'short' (9:16). */
 function tile(kind, title, at, link, now) {
   const id = videoId(link)
@@ -43,7 +53,11 @@ export async function listVideos(kind, now = new Date()) {
   const [tasks, rays, ideas] = await Promise.all([readFableTasks(), postedRays(), readIdeas()])
   const byN = Object.fromEntries(fables.fables.map((f) => [f.n, f]))
   const all = [
-    ...fables.fables.map((f) => tile('video', f.name, f.liveAt, tasks[`fable-${f.n}`]?.link, now)),
+    ...fables.fables.map((f) => {
+      const v = tile('video', f.name, f.liveAt, tasks[`fable-${f.n}`]?.link, now)
+      const post = v && postForVideo(f.n)
+      return post ? { ...v, story: postHref(post.slug) } : v
+    }),
     ...shortSlots(fables).map((s) => tile('short', s.title, s.publishAt, tasks[`short-${s.n}`]?.link, now)),
     ...whoWins.episodes.map((e) => tile('short', `Who Wins? ${e.name}`, e.liveAt, tasks[`whowins-${e.n}`]?.link || e.link, now)),
     ...ytChatIdeas(ideas)

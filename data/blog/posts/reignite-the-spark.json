@@ -34,6 +34,22 @@
     },
     {
       "type": "section",
+      "heading": "A ten-minute check for a goal that’s gone cold",
+      "items": [
+        "Write the goal at the top of a page.",
+        "Under it, finish the sentence \"I wanted this because...\" five times. The last answers are usually the true ones.",
+        "Cross out every reason that belongs to somebody else.",
+        "If something is left, write the next action and when you’ll do it.",
+        "If nothing is left, write \"finished\" across the page and be glad you found out."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "Borrow some heat",
+      "text": "Interest spreads. Spend an hour near somebody who is still excited about the thing you've gone cold on: a class, a workshop, an old friend from the same field, a good book by someone obsessed with it. You're not looking for advice. You're reminding yourself what it felt like."
+    },
+    {
+      "type": "section",
       "heading": "Expect the dip, plan for it",
       "text": "Every worthwhile pursuit has a middle stretch where the novelty is gone and the results haven't arrived. That's not a sign you chose wrong. It's the normal shape of the thing. Decide now what you'll do during that stretch. Deciding during it is how people quit."
     },
@@ -51,5 +67,6 @@
         }
       ]
     }
-  ]
+  ],
+  "updated": "2026-12-23"
 }

@@ -1,0 +1,89 @@
+{
+  "slug": "how-to-stop-procrastinating",
+  "topic": "focus",
+  "tag": "Mindset",
+  "title": "How to Stop Procrastinating: Find the Feeling, Then Shrink the First Step",
+  "description": "Procrastination is usually about avoiding a feeling, not avoiding work. How to spot which feeling it is, and a five-minute method to start the thing you keep putting off.",
+  "excerpt": "You're not avoiding the task. You're avoiding how it makes you feel.",
+  "image": "/blog/how-to-stop-procrastinating.jpg",
+  "date": "2027-01-08",
+  "status": "published",
+  "blocks": [
+    {
+      "type": "p",
+      "text": "To stop procrastinating, find the feeling the task gives you, make the first step so small that the feeling can't argue, and start a timer for five minutes. Better planning helps far less than people hope, because a poor plan usually isn't what's stopping you."
+    },
+    {
+      "type": "section",
+      "heading": "Why you put things off",
+      "text": "You already know the task matters. You might even like it. But when you think about it something unpleasant turns up, and your brain offers you a quick way out. The relief is real, and that's the trap. Each time avoiding it works, it gets easier to do again."
+    },
+    {
+      "type": "section",
+      "heading": "Which feeling is it?",
+      "items": [
+        "Boredom: the task is dull. Pair it with something pleasant, or race a timer.",
+        "Confusion: you don't know the next step. Your task is now \"find out the next step.\"",
+        "Fear of doing it badly: aim for a deliberately bad first version.",
+        "Resentment: you never agreed to this. Renegotiate it, or say it out loud and then choose.",
+        "Overwhelm: it isn't one task. It's eleven in a coat."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "The five-minute start",
+      "items": [
+        "Write the very next physical action. Not \"do taxes.\" \"Open the folder and find last year's letter.\"",
+        "Put your phone in another room.",
+        "Set a timer for five minutes.",
+        "Work until it rings. You're allowed to stop then.",
+        "If you carry on, fine. If you stop, write the next physical action before you get up."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "The last line matters most. Tomorrow's version of you will find a door that's already open."
+    },
+    {
+      "type": "section",
+      "heading": "Three traps that look like work",
+      "items": [
+        "Researching long after you know enough to begin.",
+        "Tidying, colour-coding and choosing the perfect app.",
+        "Doing nine easy jobs so that you can feel busy near the hard one."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "When the deadline is today",
+      "text": "Forget the system. Ask what the smallest version is that would be acceptable, and make that first. Improve it only if there's time left. If you're going to be late, tell the person now. The message takes a minute, and it removes half the dread."
+    },
+    {
+      "type": "section",
+      "heading": "Forgive yesterday",
+      "text": "Being harsh with yourself about procrastinating tends to make the task feel worse, and that makes you avoid it more. You lost some time. Close that account, and open the folder."
+    },
+    {
+      "type": "quotes",
+      "heading": "Cards for getting started"
+    },
+    {
+      "type": "faq",
+      "heading": "Common questions",
+      "items": [
+        {
+          "q": "Is procrastination laziness?",
+          "a": "Usually not. Lazy people are comfortable. Procrastinators are often miserable the whole time they're not doing the thing."
+        },
+        {
+          "q": "Why do I only work under pressure?",
+          "a": "Because at the last minute the fear of missing the deadline finally beats the feeling you were avoiding. It works, but it's expensive. A small early deadline with another person can do the same job."
+        },
+        {
+          "q": "What if I procrastinate on everything?",
+          "a": "If it's constant and it's hurting your work or relationships, it's worth asking a doctor or therapist about. Anxiety, low mood and ADHD can all show up this way."
+        }
+      ]
+    }
+  ]
+}

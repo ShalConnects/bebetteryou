@@ -1,0 +1,84 @@
+{
+  "slug": "how-to-wake-up-early",
+  "topic": "morning-motivation",
+  "tag": "Motivation",
+  "title": "How to Wake Up Early When You've Failed Before: The 15-Minute Method",
+  "description": "Omar tried to wake up at 5 AM eleven times and quit every time. Then he moved his alarm 15 minutes at a time. How the method works, what to do after a late night, and whether you need 5 AM at all.",
+  "excerpt": "The problem was never five o'clock. It was how he got there.",
+  "image": "/blog/how-to-wake-up-early.jpg",
+  "date": "2026-12-26",
+  "status": "published",
+  "video": 105,
+  "blocks": [
+    {
+      "type": "p",
+      "text": "The simplest way to wake up early is to stop jumping. Move your alarm fifteen minutes earlier every few days, move your bedtime with it, and hold still whenever it gets hard."
+    },
+    {
+      "type": "section",
+      "heading": "Omar's eleven failures",
+      "text": "Omar was tired of being tired. His alarm was set for seven, he snoozed until seven-forty, and he was behind before the day began. So he did what everybody does: alarm at five, straight out of bed. By day four he was a zombie. By day six he'd quit. He did this eleven times."
+    },
+    {
+      "type": "p",
+      "text": "Then he noticed that the problem wasn't five o'clock. It was the two-hour jump. So he made a new plan: just fifteen minutes earlier, every few days."
+    },
+    {
+      "type": "section",
+      "heading": "The method, week by week",
+      "items": [
+        "Week one: 6:45. Use the extra time for a glass of water and open the curtains. Nothing heroic.",
+        "Week two: 6:30, then 6:15. Go to bed earlier by the same amount, without the phone.",
+        "Week three: 6:00. Omar used it to walk round the block before work.",
+        "Week four: 5:30 and then 5:00, but only if you want it. You can stop at any step."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "The bedtime half",
+      "text": "You can't take the time out of your sleep and expect to feel better for it. Most adults need at least seven hours, so work backwards. If you want to be up at six, lights out at eleven is already the latest. Moving the alarm without moving bedtime is how the zombie week happens."
+    },
+    {
+      "type": "section",
+      "heading": "What to do after a late night",
+      "text": "On day nineteen Omar stayed out with friends and woke at seven-thirty. The old Omar would have quit. This one set the alarm for the next morning as usual and carried on. A late night is one late night. Don't pay for it with the whole month."
+    },
+    {
+      "type": "section",
+      "heading": "The surprising part",
+      "text": "Omar's friend woke at eight every day and was just as happy. The magic wasn't five o'clock. It was waking at the same time every day, weekends included, or close to it. Pick a time you can keep. If that's seven-thirty, it's a good time."
+    },
+    {
+      "type": "section",
+      "heading": "Make tomorrow easier tonight",
+      "items": [
+        "Put the alarm across the room.",
+        "Lay out your clothes, so there's one less decision.",
+        "Have one small thing to get up for: good coffee, a quiet chair, a walk.",
+        "Get light on your face early. Open the curtains before you look at a screen."
+      ]
+    },
+    {
+      "type": "quotes",
+      "heading": "Cards for early mornings"
+    },
+    {
+      "type": "faq",
+      "heading": "Common questions",
+      "items": [
+        {
+          "q": "How long does it take to get used to waking up early?",
+          "a": "Moving fifteen minutes every few days, most of an hour takes roughly two weeks. Go slower if you feel worse, not better."
+        },
+        {
+          "q": "Do I have to wake up at 5 AM to be successful?",
+          "a": "No. A regular time and enough sleep matter more than the number on the clock."
+        },
+        {
+          "q": "Why am I still exhausted when I sleep enough?",
+          "a": "There can be many reasons, including medical ones. If it goes on for weeks, talk to a doctor instead of setting a harsher alarm."
+        }
+      ]
+    }
+  ]
+}

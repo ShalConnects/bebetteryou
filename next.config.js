@@ -49,6 +49,8 @@ const nextConfig = {
       // Ideas and Lab moved into Settings → Experiment (redirects here cost no function; Hobby allows 12).
       ['/dashboard/ideas', '/dashboard/integrations?panel=experiment'],
       ['/dashboard/motivation', '/dashboard/integrations?panel=experiment'],
+      // Short address for videos and bios to point at.
+      ['/challenge', '/blog/30-day-better-challenge'],
       // Folded API paths (Hobby function limit) — bookmarks / old clients.
       ['/api/cron/newsletter', '/api/cron/social?emailOnly=1'],
       ['/api/social/preview', '/api/social/post?preview=1'],
@@ -64,7 +66,9 @@ const nextConfig = {
     // ffmpeg Short encode — only the two Hobby bundles that need it.
     '/api/social/post': shortEncode,
     '/api/cron/social': shortEncode,
-    '/sitemap.xml': ['./data/quotes.json'],
+    '/sitemap.xml': ['./data/quotes.json', './data/blog/**/*'],
+    // Posts dated ahead are read when their day comes, not only at build time.
+    '/blog/**': ['./data/blog/**/*'],
   },
   outputFileTracingExcludes: {
     '/**': staticMedia,

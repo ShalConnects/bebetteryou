@@ -5,7 +5,8 @@ import { hybridPick } from '@/libs/hybrid-pick'
 import { paginate } from '@/libs/paging'
 import { seedFromKey } from '@/libs/scripture-core'
 
-const isLive = (p) => p.status !== 'draft'
+/** A post dated in the future waits for its day (UTC), so guides can be written ahead. */
+const isLive = (p) => p.status !== 'draft' && !(p.date > new Date().toISOString().slice(0, 10))
 const byNewest = (a, b) => String(b.date).localeCompare(String(a.date))
 
 export function findTopic(id) {
@@ -36,6 +37,9 @@ export function postTopics() {
   const used = new Set(listPosts().map((p) => p.topic))
   return readGrid().topics.filter((t) => used.has(t.id))
 }
+
+/** The post that tells a long video's story (`video` is its number in data/fables.json). */
+export const postForVideo = (n) => listPosts().find((p) => p.video === n)
 
 /** Same topic, then shared tag, then modifier — skip unrelated. */
 export function relatedPosts(post, count = relatedCount) {

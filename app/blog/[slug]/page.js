@@ -7,6 +7,10 @@ import { getPost, listPosts, postQuotes, postTag, relatedPosts } from '@/libs/bl
 import { postHref } from '@/libs/blog-url'
 import { relatedForPost } from '@/libs/related'
 import { buildMetadata, noIndex, postJsonLd } from '@/libs/seo'
+import { longVideoId } from '@/libs/videos'
+
+/** Hourly, so a post dated ahead opens on its day without a deploy. */
+export const revalidate = 3600
 
 export function generateStaticParams() {
   return listPosts().map(({ slug }) => ({ slug }))
@@ -35,6 +39,7 @@ export default async function PostPage({ params }) {
   const tag = postTag(post)
   const quotes = await postQuotes(post)
   const books = appConfig.features.enableBooks ? relatedForPost(post).books : []
+  const videoId = post.video ? await longVideoId(post.video) : null
   const url = getUrl(postHref(post.slug))
 
   return (
@@ -45,8 +50,9 @@ export default async function PostPage({ params }) {
         related={relatedPosts(post)}
         books={books}
         tag={tag}
+        videoId={videoId}
       />
-      <JsonLd data={postJsonLd(post, url)} />
+      <JsonLd data={postJsonLd(post, url, videoId)} />
     </Page>
   )
 }

@@ -39,6 +39,21 @@
     },
     {
       "type": "section",
+      "heading": "A plan for a flat afternoon",
+      "items": [
+        "Stand up and drink a glass of water.",
+        "Walk to the end of the street and back.",
+        "Set a timer for ten minutes and do the smallest useful job you can see.",
+        "When it rings, decide again. Another ten, or stop and count it as a win."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "When flat goes on too long",
+      "text": "A flat week is ordinary. If it's been most days for more than two weeks, and the things you normally enjoy don't reach you, please talk to a doctor. That isn't a motivation problem, and you shouldn't have to push through it alone."
+    },
+    {
+      "type": "section",
       "heading": "Then let it be unimpressive",
       "text": "The first day back won't feel like a blaze. It feels like a spark you have to protect. Do the small thing. Notice that you did it. Do it again tomorrow. The fire comes from repetition, not from the first match."
     },
@@ -56,5 +71,6 @@
         }
       ]
     }
-  ]
+  ],
+  "updated": "2026-12-23"
 }

@@ -4,7 +4,9 @@ import NewsletterForm from '@/components/site/NewsletterForm'
 import QuoteCard from '@/components/site/QuoteCard'
 import TryThis from '@/components/practice/TryThis'
 import { RelatedBooks } from '@/components/site/RelatedContent'
+import ChallengeTracker from '@/components/site/ChallengeTracker'
 import TraditionPassage from '@/components/site/TraditionPassage'
+import VideoEmbed from '@/components/site/VideoEmbed'
 import { appConfig } from '@/config/app'
 import { blogCta } from '@/config/blog'
 import { copy } from '@/config/site'
@@ -91,12 +93,20 @@ function Block({ block, quotes, tag, topic, slug }) {
 
   if (type === 'scripture') return <Scripture tag={tag} slug={slug} heading={heading} />
 
+  if (type === 'challenge') {
+    return (
+      <section>
+        <Heading>{heading}</Heading>
+        <ChallengeTracker id={slug} days={items} />
+      </section>
+    )
+  }
+
   if (type === 'link' && block.href && block.text) {
     return (
       <a
         href={block.href}
-        target="_blank"
-        rel="noopener noreferrer"
+        {...(block.href.startsWith('/') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
         className="mt-6 flex items-start gap-4 border border-line p-4 transition-colors hover:border-paper/30 md:p-5"
       >
         {block.icon ? (
@@ -131,7 +141,7 @@ function Block({ block, quotes, tag, topic, slug }) {
   return null
 }
 
-export default function BlogArticle({ post, quotes = [], related = [], books = [], tag, minutes }) {
+export default function BlogArticle({ post, quotes = [], related = [], books = [], tag, minutes, videoId }) {
   const hasScripture = post.blocks?.some((b) => b.type === 'scripture')
 
   return (
@@ -146,7 +156,9 @@ export default function BlogArticle({ post, quotes = [], related = [], books = [
           {post.excerpt ? <p className="lede">{post.excerpt}</p> : null}
         </header>
 
-        {post.image ? (
+        {videoId ? (
+          <VideoEmbed id={videoId} title={post.title} poster={post.image} />
+        ) : post.image ? (
           <div className="relative mt-8 aspect-[16/9] w-full overflow-hidden bg-ink">
             <Image
               src={post.image}

@@ -1,0 +1,84 @@
+{
+  "slug": "how-to-exercise-when-you-hate-the-gym",
+  "topic": "workout-motivation",
+  "tag": "Motivation",
+  "title": "How to Exercise Regularly When You Hate the Gym",
+  "description": "You don't have to like the gym to be active. How to find movement you'll repeat, a gentle four-week start, and how to keep going when you don't feel like it.",
+  "excerpt": "The best workout is the one you'll do again on Thursday.",
+  "image": "/blog/how-to-exercise-when-you-hate-the-gym.jpg",
+  "date": "2027-01-15",
+  "status": "published",
+  "blocks": [
+    {
+      "type": "p",
+      "text": "If you hate the gym, don't go to the gym. Regular exercise only has two requirements: it moves your body, and you'll do it again this week. Everything else is taste."
+    },
+    {
+      "type": "section",
+      "heading": "Work out what you actually hate",
+      "items": [
+        "The travel: choose something that starts at your front door.",
+        "Being watched: train at home, outdoors, or at a quiet hour.",
+        "The boredom: pick something with a ball, a view, music or a friend in it.",
+        "The feeling of being bad at it: walk first. You already know how.",
+        "School: many people are still avoiding a PE lesson from long ago. That teacher isn't here."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "What counts",
+      "text": "More than you think. Brisk walking, dancing in the kitchen, cycling to work, gardening, football with your children, carrying shopping up the stairs. The usual public-health advice for adults is about 150 minutes of moderate activity a week, plus something that strengthens your muscles on two days. You don't have to begin there. Some is better than none."
+    },
+    {
+      "type": "section",
+      "heading": "A gentle four-week start",
+      "items": [
+        "Week 1: walk for ten minutes, three times. Stop while you still feel good.",
+        "Week 2: ten minutes, four times. Add five squats to a chair on two of those days.",
+        "Week 3: fifteen minutes, four times. Add five wall push-ups.",
+        "Week 4: keep the same amount, and choose which part you enjoyed most. That's your sport now."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "On days you don't feel like it",
+      "text": "Put the shoes on and go outside for five minutes. If you want to come back in after that, come back in. You've kept the appointment, which is the habit. The walk is a bonus."
+    },
+    {
+      "type": "section",
+      "heading": "Two ways to make it stick",
+      "items": [
+        "Never let it depend on the weather or one other person. Have an indoor version.",
+        "Measure something other than weight: how you slept, how the stairs felt, your mood afterwards. Those tend to change sooner."
+      ]
+    },
+    {
+      "type": "link",
+      "text": "What if you did one push-up a day?",
+      "href": "/blog/one-push-up-a-day-for-365-days",
+      "note": "Lena's year with the smallest workout there is."
+    },
+    {
+      "type": "quotes",
+      "heading": "Cards for moving anyway"
+    },
+    {
+      "type": "faq",
+      "heading": "Common questions",
+      "items": [
+        {
+          "q": "Can I get fit without a gym?",
+          "a": "Yes. Walking, cycling, swimming, home strength work and sport can cover everything most people need."
+        },
+        {
+          "q": "How many days a week should a beginner exercise?",
+          "a": "Three short sessions are a good start. Leave them feeling you could have done more."
+        },
+        {
+          "q": "Is it safe for me to start?",
+          "a": "Gentle walking suits most people. If you have a heart condition, chest pain, an injury, are pregnant, or haven't been active for a long time, check with a doctor first."
+        }
+      ]
+    }
+  ]
+}

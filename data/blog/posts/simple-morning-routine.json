@@ -1,0 +1,92 @@
+{
+  "slug": "simple-morning-routine",
+  "topic": "morning-motivation",
+  "tag": "Motivation",
+  "title": "A Simple Morning Routine for People Who Aren't Morning People",
+  "description": "You don't need 5 AM, an ice bath or two free hours. A morning routine in three small steps that works in 10, 20 or 40 minutes, including for parents and shift workers.",
+  "excerpt": "A good morning routine has three parts and no audience.",
+  "image": "/blog/simple-morning-routine.jpg",
+  "date": "2027-01-19",
+  "status": "published",
+  "blocks": [
+    {
+      "type": "p",
+      "text": "A morning routine only has to do three things: wake your body, clear your head, and point you at one task. You can do that in ten minutes. The rest is decoration."
+    },
+    {
+      "type": "section",
+      "heading": "Why most routines collapse",
+      "text": "They're borrowed from somebody with a different life. If your routine needs silence, ninety minutes and a garden, one bad night or one small child ends it. Build yours from the shortest version up."
+    },
+    {
+      "type": "section",
+      "heading": "The three parts",
+      "items": [
+        "Wake: light, water, movement. Open the curtains, drink a glass, stretch or walk to the end of the road.",
+        "Clear: get what's in your head onto paper. Three lines are enough.",
+        "Point: write down the one thing that would make today feel worthwhile."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "The 10-minute version",
+      "items": [
+        "2 minutes: curtains and water.",
+        "3 minutes: stretch, or step outside.",
+        "3 minutes: write three lines.",
+        "2 minutes: choose the one thing."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "The 20-minute version",
+      "text": "Everything above, plus ten minutes on the one thing before you open any messages. This is the version that changes days, because something that matters to you happens before anybody else's plans arrive."
+    },
+    {
+      "type": "section",
+      "heading": "The 40-minute version",
+      "text": "Add a proper walk or a short workout. Only go here when the 20-minute version has survived a month."
+    },
+    {
+      "type": "section",
+      "heading": "If your mornings aren't your own",
+      "items": [
+        "With small children: do \"wake\" together, and move \"clear\" and \"point\" to the evening before.",
+        "On shifts: attach the routine to waking up, whatever the clock says.",
+        "If you commute: \"clear\" and \"point\" fit on a bus."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "Protect the first ten minutes from your phone",
+      "text": "If you do only one thing from this page, do this. Messages and news give you other people's priorities before you've had any of your own. Charge the phone outside the bedroom, or at least keep it face down until the water's finished."
+    },
+    {
+      "type": "section",
+      "heading": "A good morning starts the night before",
+      "text": "Clothes out, cup out, one thing written down. Morning-you isn't good at decisions, so don't leave any."
+    },
+    {
+      "type": "quotes",
+      "heading": "Cards for the first hour"
+    },
+    {
+      "type": "faq",
+      "heading": "Common questions",
+      "items": [
+        {
+          "q": "What is the best morning routine?",
+          "a": "The one you'll still be doing in March. Start with light, water and one written priority."
+        },
+        {
+          "q": "Do I need to wake up at 5 AM?",
+          "a": "No. Waking at a steady time and getting enough sleep matter more."
+        },
+        {
+          "q": "What if I skip a morning?",
+          "a": "Do the two-minute part at lunch: a glass of water and one written priority. The routine is there for you, not the other way round."
+        }
+      ]
+    }
+  ]
+}

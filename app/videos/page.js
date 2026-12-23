@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import FilterMenu from '@/components/site/FilterMenu'
 import VideoTile from '@/components/site/VideoTile'
 import { Page, PageIntro, Pager } from '@/components/site/ui'
@@ -58,6 +59,11 @@ export default async function VideosPage({ searchParams }) {
           {rows.map((v, i) => (
             <li key={v.href}>
               <VideoTile v={v} i={i} />
+              {v.story ? (
+                <Link href={v.story} className="tag mt-2 inline-flex">
+                  Read the story
+                </Link>
+              ) : null}
             </li>
           ))}
         </ul>

@@ -1,0 +1,90 @@
+{
+  "slug": "the-boy-who-cried-wolf-moral",
+  "topic": "stories",
+  "tag": "Yourself",
+  "title": "The Boy Who Cried Wolf: Story, Moral, and How Trust Runs Out",
+  "description": "The boy who cried wolf story and its moral. He told the truth and nobody came. How small lies empty the trust account, and how to refill it one kept promise at a time.",
+  "excerpt": "Not because nobody heard him. Because nobody believed him.",
+  "image": "/blog/the-boy-who-cried-wolf-moral.jpg",
+  "date": "2026-12-20",
+  "status": "published",
+  "video": 7,
+  "blocks": [
+    {
+      "type": "p",
+      "text": "The moral of The Boy Who Cried Wolf is that a liar isn't believed even when he tells the truth. The village wasn't punishing him that evening. They had simply learned what his word was worth."
+    },
+    {
+      "type": "section",
+      "heading": "The story",
+      "text": "There was once a young shepherd boy who watched the village sheep from a hill. Every day he was bored. One afternoon he stood up and shouted as loudly as he could, \"Wolf! Wolf! A wolf is eating the sheep!\""
+    },
+    {
+      "type": "p",
+      "text": "Down in the village everyone dropped what they were doing. They grabbed sticks and tools and ran up the hill. There was no wolf. Just a boy, laughing. \"Don't do that again,\" they said."
+    },
+    {
+      "type": "p",
+      "text": "A few days later he did it again. Again they came running, and again he laughed."
+    },
+    {
+      "type": "p",
+      "text": "Then one evening, as the sun went down, something moved in the trees. Grey fur. Yellow eyes. \"Wolf! Please, a real wolf!\" In the village people heard him and shook their heads. \"Not again.\" And nobody came."
+    },
+    {
+      "type": "p",
+      "text": "That night the wolf took the sheep."
+    },
+    {
+      "type": "section",
+      "heading": "Trust works like a bank account",
+      "text": "Every time you keep your word, you pay something in. Every time you exaggerate, cancel late or say what's convenient, you take something out. No single withdrawal feels important. You only find out the balance on the day you need it."
+    },
+    {
+      "type": "section",
+      "heading": "Small lies that empty it",
+      "items": [
+        "\"I'm five minutes away,\" when you haven't left.",
+        "\"I'll send it today,\" when you know you won't.",
+        "\"I'm fine,\" to someone who asked properly.",
+        "\"This will change your life,\" about something that won't."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "How to rebuild trust after you've lost it",
+      "text": "Speeches don't help much, because words are the thing that lost its value. Make smaller promises and keep every one. Give a time you can beat. If you're going to miss it, say so before the deadline, not after. It's slow, and it's the only way that works."
+    },
+    {
+      "type": "section",
+      "heading": "Three lessons",
+      "items": [
+        "Trust takes years to build and seconds to spend.",
+        "Small lies aren't small. They add up.",
+        "Say less, and do what you say."
+      ]
+    },
+    {
+      "type": "quotes",
+      "heading": "Cards for keeping your word"
+    },
+    {
+      "type": "faq",
+      "heading": "Common questions",
+      "items": [
+        {
+          "q": "What is the moral of The Boy Who Cried Wolf?",
+          "a": "If you lie often, people won't believe you when you tell the truth."
+        },
+        {
+          "q": "What does \"cry wolf\" mean?",
+          "a": "To raise a false alarm. Do it often enough and real warnings get ignored too."
+        },
+        {
+          "q": "Were the villagers wrong not to come?",
+          "a": "They made a reasonable guess from what he'd taught them. That's the uncomfortable part of the story: he trained them not to come."
+        }
+      ]
+    }
+  ]
+}

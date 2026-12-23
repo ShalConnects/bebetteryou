@@ -156,7 +156,7 @@ export function quoteJsonLd(quote, url) {
 }
 
 /** Article (+ FAQ when the row has one) structured data for a generated post. */
-export function postJsonLd(post, url) {
+export function postJsonLd(post, url, videoId) {
   const faq = post.blocks?.find((b) => b.type === 'faq' && b.items?.length)
   const article = {
     '@context': 'https://schema.org',
@@ -171,6 +171,16 @@ export function postJsonLd(post, url) {
   }
   if (post.image) {
     article.image = absolute(post.image)
+  }
+  if (videoId) {
+    article.video = {
+      '@type': 'VideoObject',
+      name: post.title,
+      description: post.description,
+      thumbnailUrl: article.image,
+      uploadDate: post.date,
+      embedUrl: `https://www.youtube.com/embed/${videoId}`,
+    }
   }
   if (!faq) return article
   return [

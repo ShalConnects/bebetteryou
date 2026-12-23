@@ -35,6 +35,32 @@
     },
     {
       "type": "section",
+      "heading": "Sentences that are easier than you think",
+      "items": [
+        "\"I’ve had a hard week. Could we talk for ten minutes? You don’t need to fix it.\"",
+        "\"I’ve been quiet because I didn’t know what to say. I’m sorry about that.\"",
+        "\"I miss you. Are you free on Sunday?\"",
+        "\"That comment stayed with me. Can I tell you how I heard it?\""
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "If you’ve been gone a while",
+      "text": "Long silences grow their own story: they must be angry, it's been too long, it would be strange now. Usually the other person has the same story running. You don't need to explain the whole gap. \"I've been thinking about you, and I should have written sooner\" is enough to open the door. Then let them take their time."
+    },
+    {
+      "type": "section",
+      "heading": "Choose who gets the honest version",
+      "text": "Not everybody has earned it. Look for people who keep small confidences, who don't turn your bad news into their own, and who are still there the week after. One or two is plenty."
+    },
+    {
+      "type": "link",
+      "text": "Read next: the north wind and the sun",
+      "href": "/blog/the-north-wind-and-the-sun-moral",
+      "note": "An old story about why warmth gets further than pressure."
+    },
+    {
+      "type": "section",
       "heading": "What this is not",
       "text": "This is not dumping every feeling on someone who didn't ask. It's not making them responsible for your whole inner life. It's choosing connection over armor in moments that matter, knowing it might feel uncomfortable for a bit. That discomfort is usually the doorway, not the danger sign."
     },
@@ -52,5 +78,6 @@
         }
       ]
     }
-  ]
+  ],
+  "updated": "2026-12-23"
 }

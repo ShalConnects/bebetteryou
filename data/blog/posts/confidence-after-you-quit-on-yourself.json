@@ -36,6 +36,21 @@
     },
     {
       "type": "section",
+      "heading": "Look at why you stopped, once",
+      "text": "Before you start again, give the last attempt ten honest minutes. Not to punish yourself, only to learn one thing from it. Was the plan too big, too vague, or somebody else's idea? Write the answer in one line and carry that line into the new plan. Then close the file. Going over it every night isn't reflection. It's another way of not starting."
+    },
+    {
+      "type": "section",
+      "heading": "What the first week looks like",
+      "items": [
+        "Day 1: choose a promise that takes less than ten minutes, such as one page, one walk round the block, or one drawer.",
+        "Day 2: do it at the same time. It will feel too easy. Leave it that way.",
+        "Day 4: expect the voice that says it’s pointless. It turns up on time for nearly everyone.",
+        "Day 7: count the ticks. Five out of seven is a good week, not a failed one."
+      ]
+    },
+    {
+      "type": "section",
       "heading": "What this is not",
       "text": "This is not pretending the past didn't happen. It's refusing to let the past run the next week. Confidence isn't swagger. It's the quiet sense that if you say you'll do the small thing, you probably will."
     },
@@ -53,5 +68,6 @@
         }
       ]
     }
-  ]
+  ],
+  "updated": "2026-12-23"
 }

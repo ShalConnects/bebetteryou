@@ -1,0 +1,77 @@
+{
+  "slug": "slow-progress-is-still-progress",
+  "topic": "consistency",
+  "tag": "Growth",
+  "title": "Slow Progress Is Still Progress: How to Stay Motivated When Nothing Seems to Change",
+  "description": "When you're working hard and can't see results, motivation drains fast. How to find proof that it's working, how to tell slow from stuck, and what to do in each case.",
+  "excerpt": "Slow and stuck feel the same from the inside. They aren't.",
+  "image": "/blog/slow-progress-is-still-progress.jpg",
+  "date": "2027-01-26",
+  "status": "published",
+  "blocks": [
+    {
+      "type": "p",
+      "text": "When nothing seems to change, look for a smaller sign, compare yourself with a longer time ago, and check whether you're slow or actually stuck. Slow needs patience. Stuck needs a change. Most people treat one as if it were the other."
+    },
+    {
+      "type": "section",
+      "heading": "Why progress hides",
+      "text": "You see yourself every day, so you're the last person to notice. And much of the early gain is underneath: a stronger habit, fewer mistakes, less dread. It's real, and it doesn't photograph well."
+    },
+    {
+      "type": "section",
+      "heading": "Three places to look for proof",
+      "items": [
+        "Look back three months, not three days. Old photos, old work, an old bank statement.",
+        "Look at what's become easy. The thing you now do without thinking was hard once.",
+        "Look at your bad days. If a bad day now is better than an average day last year, that's the clearest sign there is."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "Slow or stuck?",
+      "text": "You're slow if small things are improving, however little. You're stuck if you've done the same thing in the same way for a couple of months and nothing at all has moved.",
+      "items": [
+        "If you're slow: change nothing. Protect your sleep and keep the appointment.",
+        "If you're stuck: change one thing only. The time of day, the difficulty, the method, or who you ask for feedback. Give that one change a few weeks."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "Keep a \"done\" list",
+      "text": "A to-do list shows you what's missing. A done list shows you what happened. Write one line each evening for a month. On the day you feel you've got nowhere, read it. It's hard to argue with thirty lines in your own handwriting."
+    },
+    {
+      "type": "section",
+      "heading": "Be careful whose speed you copy",
+      "text": "You're comparing your week three with somebody else's year six, edited. Use other people for ideas, not for timing."
+    },
+    {
+      "type": "section",
+      "heading": "Give yourself a smaller finish line",
+      "text": "If the goal is a year away, put something in this month that you can complete. A finished small thing gives you more energy than an unfinished large one."
+    },
+    {
+      "type": "quotes",
+      "heading": "Cards for the slow weeks"
+    },
+    {
+      "type": "faq",
+      "heading": "Common questions",
+      "items": [
+        {
+          "q": "How do I stay motivated when I don't see results?",
+          "a": "Stop measuring results for a set time and measure whether you turned up. Then check results on one fixed date each month."
+        },
+        {
+          "q": "Is slow progress better than fast progress?",
+          "a": "Not always, but it's often easier to keep. What comes from a pace you can live with tends to stay."
+        },
+        {
+          "q": "When should I give up?",
+          "a": "When you've changed your approach more than once, given each change a fair run, and no longer want the result enough to try another."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "slug": "how-to-keep-new-years-resolutions",
+  "topic": "consistency",
+  "tag": "Growth",
+  "title": "How to Keep Your New Year's Resolutions Past February",
+  "description": "Most resolutions fail for the same few reasons: too many, too big, and no plan for a bad day. Here's how to set one that lasts, with a ten-minute worksheet you can do tonight.",
+  "excerpt": "Write it for the tired version of you, not the one on New Year's Eve.",
+  "image": "/blog/how-to-keep-new-years-resolutions.jpg",
+  "date": "2026-12-29",
+  "status": "published",
+  "blocks": [
+    {
+      "type": "p",
+      "text": "Resolutions are usually written by the most hopeful version of you, on a day off, for a person who will have to carry them out in the rain in February. To keep one, write it for the second person. Make it small, tie it to a moment in your day, and decide now what happens when you miss."
+    },
+    {
+      "type": "section",
+      "heading": "Why resolutions fail",
+      "text": "It's rarely laziness. Look at the ones that died and you'll usually find one of these.",
+      "items": [
+        "Too many at once. Every change costs attention, and you don't have ten lots of it.",
+        "They describe a result, not an action. \"Lose ten kilos\" gives you nothing to do on Tuesday.",
+        "They only work on good days.",
+        "One miss feels like the end."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "Step 1: Turn the wish into an action",
+      "text": "Ask what somebody could film you doing. Nobody can film \"get healthier.\" They can film you walking for fifteen minutes after lunch. Keep rewriting until a camera could catch it."
+    },
+    {
+      "type": "section",
+      "heading": "Step 2: Give it a moment, not just a day",
+      "text": "Psychologists call this an implementation intention: a plan in the form \"when X happens, I will do Y.\" A large review by Peter Gollwitzer and Paschal Sheeran found that plans like this clearly help people reach their goals compared with only intending to. So write: \"When I put my lunch plate in the sink, I put my shoes on.\""
+    },
+    {
+      "type": "section",
+      "heading": "Step 3: Write the bad-day version",
+      "text": "This is the step almost everybody skips. Decide now what the smallest version is that still counts.",
+      "items": [
+        "Walk for fifteen minutes becomes walk to the end of the street.",
+        "Write for half an hour becomes write one sentence.",
+        "Cook at home becomes eggs on toast."
+      ]
+    },
+    {
+      "type": "section",
+      "heading": "Step 4: Decide what a miss means",
+      "text": "You will miss a day. Write the rule before it happens: \"If I miss, I do the small version the next day. I don't make up for it.\" Making up for it turns one missed day into a punishment, and people avoid punishments."
+    },
+    {
+      "type": "section",
+      "heading": "Step 5: Check in once a month, not every night",
+      "text": "On the last day of the month, ask three questions. Did I do it more often than not? Is it still what I want? Should it get smaller, stay the same, or grow? Making it smaller isn't failing. It's what keeps it alive until March."
+    },
+    {
+      "type": "section",
+      "heading": "The ten-minute worksheet",
+      "items": [
+        "My one thing is:",
+        "When ______ happens, I will ______.",
+        "My bad-day version is:",
+        "When I miss, I will:",
+        "I'll check in on:"
+      ]
+    },
+    {
+      "type": "link",
+      "text": "Or start with the 30 day challenge",
+      "href": "/blog/30-day-better-challenge",
+      "note": "One small task a day, if you'd like to try a few habits before choosing one."
+    },
+    {
+      "type": "quotes",
+      "heading": "Cards for January"
+    },
+    {
+      "type": "faq",
+      "heading": "Common questions",
+      "items": [
+        {
+          "q": "How long does it take for a resolution to become a habit?",
+          "a": "Longer than 21 days for most people. In a well-known University College London study it took 66 days on average, and anywhere from 18 to 254 depending on the person and the habit."
+        },
+        {
+          "q": "Should I tell people about my resolution?",
+          "a": "Tell one person who'll ask how it's going. Announcing it to everybody can feel like progress before there is any."
+        },
+        {
+          "q": "Is it too late to start in the middle of January?",
+          "a": "No. The date only matters because it feels like a clean page. Any Monday, birthday or first of the month does the same job."
+        }
+      ]
+    }
+  ]
+}
