@@ -110,6 +110,14 @@ export default async function Dashboard({ searchParams }) {
             <SocialStatus social={social} activity={networkActivity} />
           </DashPanel>
         </div>
+
+        <DashPanel title="Milestones" description="The numbers that tell you it is working. Each step you pass is saved with its day, and you get a Telegram message.">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {milestones.map((m) => (
+              <MilestoneCard key={m.id} {...m} />
+            ))}
+          </div>
+        </DashPanel>
       </DashPage>
     )
   }
