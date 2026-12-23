@@ -63,6 +63,7 @@ const nextConfig = {
   outputFileTracingIncludes: {
     '/api/quotes/**': renderAssets,
     '/api/print/**': ['./assets/fonts/**/*'],
+    '/predict/card': ['./assets/fonts/**/*', './public/predict/**/*'],
     // ffmpeg Short encode — only the two Hobby bundles that need it.
     '/api/social/post': shortEncode,
     '/api/cron/social': shortEncode,

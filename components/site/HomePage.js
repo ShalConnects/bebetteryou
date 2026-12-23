@@ -10,9 +10,11 @@ import WearIt from '@/components/site/WearIt'
 import JsonLd from '@/components/site/JsonLd'
 import { appConfig } from '@/config/app'
 import { practiceCopy, practiceDiscoverable } from '@/config/practice'
+import { predictTeaser } from '@/config/predict'
 import { copy, heroVideo, shop } from '@/config/site'
 import { homeQuoteCount } from '@/libs/content'
 import { readingMinutes } from '@/libs/blog'
+import { isLive } from '@/libs/fables/plan'
 import { homeData, readersLabel } from '@/libs/home-data'
 import { siteJsonLd } from '@/libs/seo'
 import { trendDay, trendPath } from '@/libs/trends/url'
@@ -58,6 +60,14 @@ export default async function HomePage() {
     <>
       <JsonLd data={siteJsonLd()} />
       <Hero quotes={pool} moods={moods} video={heroVideo} />
+      {isLive(predictTeaser.until) ? null : (
+        <p className="inset-x-page border-t border-line py-4 text-center text-body">
+          {predictTeaser.text}{' '}
+          <Link href="/predict" className="whitespace-nowrap text-accent underline-offset-4 hover:underline">
+            {predictTeaser.cta}
+          </Link>
+        </p>
+      )}
 
       <div className="home-bands">
         {order.map((k) => s[k])}

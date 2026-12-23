@@ -4,10 +4,15 @@ import SectionHead from '@/components/site/SectionHead'
 import StatRow from '@/components/site/StatRow'
 import { Page, PageIntro } from '@/components/site/ui'
 import { copy, founder, socials } from '@/config/site'
+import { listBooks } from '@/libs/books'
 import { listQuotes, listThoughts } from '@/libs/content'
 import { readerCount, readersLabel } from '@/libs/home-data'
+import { youtubeStats } from '@/libs/milestones'
 import { buildMetadata } from '@/libs/seo'
 import { cachedReadyNetworks } from '@/libs/social/status-cache'
+import { postedRays } from '@/libs/ray/store'
+import { readTrends } from '@/libs/trends/store'
+import { listVideos } from '@/libs/videos'
 
 export const revalidate = 3600
 
@@ -26,12 +31,30 @@ const linkCompany = (text, { name, href }) =>
 
 /** About: who's behind it, why, what we make, live numbers, and the latest of Shal's Thoughts. */
 export default async function AboutPage() {
-  const [cards, readers, latest, networks] = await Promise.all([listQuotes(), readerCount(), listThoughts(), cachedReadyNetworks().catch(() => [])])
+  const [cards, readers, latest, networks, youtube, videos, rays, trends] = await Promise.all([
+    listQuotes(),
+    readerCount(),
+    listThoughts(),
+    cachedReadyNetworks().catch(() => []),
+    youtubeStats(),
+    listVideos('video'),
+    postedRays(),
+    readTrends({ status: 'posted' }),
+  ])
   const stats = [
     [cards.length.toLocaleString('en-US'), 'cards so far'],
+    [Number(youtube?.videoCount || 0), 'videos on YouTube'],
     [readersLabel(readers), 'readers by email'],
     [networks.filter((n) => n.ready).length || '', 'places we post every day'],
   ]
+  /** Live count on a "What we make" tile, by its link: [number, unit]. None shows while it's zero. */
+  const made = {
+    '/quotes': [cards.length, 'cards'],
+    '/videos': [videos.length, 'stories'],
+    '/ray': [rays.length, 'videos'],
+    '/trends': [trends.length, 'cards'],
+    '/blog': [listBooks().length, 'books'],
+  }
 
   return (
     <Page>
@@ -57,6 +80,7 @@ export default async function AboutPage() {
               <Link href={href} className="heading-sm hover:underline">
                 {title}
               </Link>
+              {made[href]?.[0] ? <p className="mt-1 font-display text-sm text-accent">{made[href].join(' ')}</p> : null}
               <p className="mt-2 text-body/80">{text}</p>
             </li>
           ))}

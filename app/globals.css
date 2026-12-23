@@ -571,7 +571,36 @@
   }
 }
 
+/* Predict: marbles drop into the jar, first row at the bottom. */
+.predict-jar {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  padding: 5%;
+  border: 3px solid rgb(var(--paper) / 0.7);
+  border-radius: 1rem 1rem 1.75rem 1.75rem;
+}
+.predict-marble {
+  width: 8%;
+  margin: 1%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  animation: predict-drop 0.45s cubic-bezier(0.3, 1.3, 0.6, 1) calc(var(--i) * 18ms) both;
+}
+@keyframes predict-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-9rem);
+  }
+}
+
+/* Quotes / Trending / Thoughts: the cards fade in when the tab changes. */
+.cards-in {
+  animation: rise 0.35s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .predict-marble,
+  .cards-in,
   .hero-rise,
   .hero-rise-delay,
   .hero-rise-late,
