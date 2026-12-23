@@ -1,13 +1,15 @@
 const under = (...roots) => (p) => roots.some((r) => p === r || p.startsWith(`${r}/`))
 
+/** Ideas and Lab (unfinished) live in Settings, in the Experiment panel. */
+export const experimentHref = '/dashboard/integrations?panel=experiment'
+
 /** Sidebar / bottom-bar sections — `icon` is a key into the Nav icon map. */
 export const adminNav = [
   { href: '/dashboard', label: 'Today', icon: 'today', match: (p) => p === '/dashboard' },
+  { href: '/dashboard/milestones', label: 'Milestones', icon: 'milestones', match: under('/dashboard/milestones') },
   { href: '/dashboard/quotes', label: 'Content', icon: 'content', match: under('/dashboard/quotes', '/dashboard/schedules') },
   { href: '/dashboard/subscribers', label: 'Audience', icon: 'audience', match: under('/dashboard/subscribers', '/dashboard/analytics') },
   { href: '/dashboard/print-orders', label: 'Shop', icon: 'shop', match: under('/dashboard/print-orders') },
-  { href: '/dashboard/ideas', label: 'Ideas', icon: 'ideas', match: under('/dashboard/ideas') },
-  { href: '/dashboard/motivation', label: 'Lab', icon: 'lab', match: under('/dashboard/motivation') },
   {
     href: '/dashboard/integrations',
     label: 'Settings',

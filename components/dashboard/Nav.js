@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ChartColumn, FlaskConical, Layers, LayoutDashboard, Lightbulb, Send, Settings, ShoppingBag, Users } from 'lucide-react'
+import { ChartColumn, FlaskConical, Layers, LayoutDashboard, Lightbulb, Send, Settings, ShoppingBag, Trophy, Users } from 'lucide-react'
 import { navForPath } from '@/config/dashboard'
 import LinkPending from './LinkPending'
 import { cn } from '@/libs/cn'
@@ -10,6 +10,7 @@ import { cn } from '@/libs/cn'
 const icons = {
   today: LayoutDashboard,
   content: Layers,
+  milestones: Trophy,
   audience: Users,
   shop: ShoppingBag,
   insights: ChartColumn,

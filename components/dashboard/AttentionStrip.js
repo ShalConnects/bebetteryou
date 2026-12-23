@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import IgnoreButton from '@/components/dashboard/IgnoreButton'
 import { formatStatus } from '@/libs/print-format'
 import { formatScheduleWhen, manageQuotesHref, plural, slotStatus } from '@/libs/dashboard-ops'
+import { experimentHref } from '@/config/dashboard'
 import { slotOnDate } from '@/libs/social/post-slot'
 
 const calendar = manageQuotesHref({ section: 'schedules' })
@@ -64,7 +65,7 @@ export default function AttentionStrip({
       `${o.orderNumber} — ${formatStatus(o.status)} · ${o.customerName || o.customerEmail}`,
       o.href,
     ]),
-    openIdeas && ['muted', 'Ideas', `💡 ${plural(openIdeas, 'open idea')}`, '/dashboard/ideas'],
+    openIdeas && ['muted', 'Ideas', `💡 ${plural(openIdeas, 'open idea')}`, experimentHref],
   ].filter((item) => item && !hidden.includes(item[2]))
 
   if (!items.length) {

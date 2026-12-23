@@ -26,6 +26,7 @@ import { runDuePosts } from '@/libs/shal-social/run'
 import { draftTrend, postTrend } from '@/libs/trends/run'
 import { sendTodayBrief } from '@/libs/shal-brief'
 import { runYtTrends } from '@/libs/yt-trends/run'
+import { checkMilestones } from '@/libs/milestones'
 
 /**
  * Daily Vercel Cron (plus the 17:00 UTC trend post):
@@ -89,6 +90,10 @@ async function handleGet(req) {
       return NextResponse.json({ ok: true, ytTrends: await step('YT trend ideas', runYtTrends) })
     }
 
+    if (url.searchParams.get('milestones') === '1') {
+      return NextResponse.json({ ok: true, milestones: await step('Milestones', checkMilestones) })
+    }
+
     if (url.searchParams.get('fablePosts') === '1') {
       return NextResponse.json({ ok: true, fablePosts: await step('Fable cross-posts', crossPostFables) })
     }
@@ -149,6 +154,7 @@ async function handleGet(req) {
     await kickCron('fableComments=1')
     await kickCron('meanings=1')
     await kickCron('ytTrends=1')
+    await kickCron('milestones=1')
     // Own run: personal posts due today (scheduled from the ShalConnects dashboard).
     await kickCron('personalPosts=1')
     // Its own run: last in this one, it was cut off when the steps above used the whole time budget.

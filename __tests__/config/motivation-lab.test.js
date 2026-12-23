@@ -1,4 +1,4 @@
-import { adminNav } from '@/config/dashboard'
+import { adminNav, experimentHref } from '@/config/dashboard'
 import lab from '@/data/motivation-lab.json'
 
 test('Motivation Lab has eight lessons, each with a valid demo, two quiz questions and a known evidence level', () => {
@@ -19,7 +19,7 @@ test('Every {placeholder} in a fields demo matches a field id', () => {
   }
 })
 
-test('Lab sits in the admin menu right before Settings', () => {
-  const labels = adminNav.map((n) => n.label)
-  expect(labels.indexOf('Lab')).toBe(labels.indexOf('Settings') - 1)
+test('Lab is no longer in the admin menu: it lives in Settings, under Experiment', () => {
+  expect(adminNav.map((n) => n.label)).not.toContain('Lab')
+  expect(experimentHref).toBe('/dashboard/integrations?panel=experiment')
 })

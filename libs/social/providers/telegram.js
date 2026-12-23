@@ -89,6 +89,12 @@ export async function alertTelegram({ caption, imageBuffer, buttons }) {
   return Promise.allSettled(alertChats.map(({ id }) => postTelegram({ caption, imageBuffer, chatId: id, buttons })))
 }
 
+/** A plain text alert to everyone on the alert list. */
+export async function alertTelegramText(text) {
+  const { alertChats } = await resolveTelegramKeys()
+  return Promise.allSettled(alertChats.map(({ id }) => messageTelegram({ chatId: id, text })))
+}
+
 /** One Bot API call; returns Telegram's `result` or throws its reason. */
 async function botCall(method, body = {}) {
   const { token } = await resolveTelegramKeys()

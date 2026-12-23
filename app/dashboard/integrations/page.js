@@ -1,11 +1,17 @@
+import IdeaBoard from '@/components/dashboard/IdeaBoard'
 import IntegrationsPanel from '@/components/dashboard/IntegrationsPanel'
+import MotivationLab from '@/components/dashboard/MotivationLab'
+import PanelTabs from '@/components/dashboard/PanelTabs'
 import PanelButton from '@/components/dashboard/PanelButton'
 import PracticeCatalog from '@/components/dashboard/PracticeCatalog'
 import ScriptureManager from '@/components/dashboard/ScriptureManager'
 import TagManager from '@/components/dashboard/TagManager'
 import { DashPage } from '@/components/dashboard/ui'
 import { appConfig } from '@/config/app'
+import { ytTrends } from '@/config/yt-trends'
+import lab from '@/data/motivation-lab.json'
 import { requireAdminPage } from '@/libs/dashboard-auth'
+import { readIdeas } from '@/libs/ideas/store'
 import { listIntegrationStatus } from '@/libs/integrations/status'
 import { listTagsWithUsage } from '@/libs/manage-tag'
 import { listScriptureEntries, scriptureThemeOptions } from '@/libs/manage-scripture'
@@ -31,12 +37,13 @@ const ytNotes = {
 export default async function IntegrationsPage({ searchParams }) {
   await requireAdminPage()
   const params = (await searchParams) || {}
-  const [{ social, email }, tags, entries, quotes, themeOptions] = await Promise.all([
+  const [{ social, email }, tags, entries, quotes, themeOptions, ideas] = await Promise.all([
     listIntegrationStatus(),
     listTagsWithUsage(),
     listScriptureEntries(),
     readQuotes().then((q) => asList(q).map(({ n, slug, tags, theme }) => ({ n, slug, tags, theme }))),
     scriptureThemeOptions(),
+    readIdeas(),
   ])
 
   let flash = ''
@@ -64,6 +71,16 @@ export default async function IntegrationsPage({ searchParams }) {
             <PracticeCatalog />
           </PanelButton>
         ) : null,
+        <PanelButton key="experiment" id="experiment" label="Experiment" opened={params.panel} wide>
+          <p className="text-sm text-muted-foreground">Unfinished things: a notes board and the Motivation Lab.</p>
+          <PanelTabs
+            tabs={[
+              // YT trend chats are managed in the Content page's YT trend panel, not jotted here.
+              ['Ideas', <IdeaBoard key="ideas" ideas={ideas.filter((i) => i.tag !== ytTrends.tag)} />],
+              ['Lab', <MotivationLab key="lab" lab={lab} />],
+            ]}
+          />
+        </PanelButton>,
       ]}
     >
       <IntegrationsPanel initialSocial={social} initialEmail={email} flash={flash} />
