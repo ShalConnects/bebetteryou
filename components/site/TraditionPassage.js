@@ -35,16 +35,7 @@ export default function TraditionPassage({ tags, slug, n, theme, className = '' 
 
   if (!ready || !quoteShowsScripture(tags, theme, tagThemesMap)) return null
 
-  if (!tradition) {
-    return (
-      <div className={`border-t border-line pt-5 ${className}`}>
-        <p className="text-sm text-body/80">Add your tradition to see a related passage.</p>
-        <button type="button" className="tag mt-3" onClick={openPicker}>Set tradition</button>
-      </div>
-    )
-  }
-
-  if (tradition === 'none' || !showPassages) return null
+  if (!tradition || tradition === 'none' || !showPassages) return null
 
   if (!entry) {
     return (

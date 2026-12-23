@@ -16,12 +16,12 @@ function Links({ onClick, className = '' }) {
   const path = usePathname()
   return (
     <nav className={className}>
-      {nav.map(({ href, label, soon }) => (
+      {nav.map(({ href, label, soon, also = [] }) => (
         <Link
           key={href}
           href={href}
           onClick={onClick}
-          className={isActive(href, path) ? 'nav-link-active' : 'nav-link'}
+          className={[href, ...also].some((h) => isActive(h, path)) ? 'nav-link-active' : 'nav-link'}
         >
           <span className="relative inline-block">
             {label}

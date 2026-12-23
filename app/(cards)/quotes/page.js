@@ -1,5 +1,5 @@
 import CatalogFilters from '@/components/site/CatalogFilters'
-import { Page, PageIntro, Pager, QuoteGrid } from '@/components/site/ui'
+import { PageIntro, Pager, QuoteGrid } from '@/components/site/ui'
 import { pageQuotes, param, quoteTags, resolveSeed, resolveSort } from '@/libs/content'
 import { formatTag, quotesHref, quotesListTitle, resolveView } from '@/libs/quotes-url'
 import { pageRange } from '@/libs/paging'
@@ -33,7 +33,7 @@ export default async function QuotesPage({ searchParams }) {
     quoteTags(),
   ])
   return (
-    <Page>
+    <>
       <PageIntro
         srTitle={tag ? formatTag(tag) : 'Quotes'}
         aside={<CatalogFilters hrefFor={quotesHref} tag={tag} sort={sort} seed={seed} view={view} tags={tags} />}
@@ -48,6 +48,6 @@ export default async function QuotesPage({ searchParams }) {
         pageSize={pageSize}
         href={(p) => quotesHref({ tag, page: p, sort, seed, view })}
       />
-    </Page>
+    </>
   )
 }

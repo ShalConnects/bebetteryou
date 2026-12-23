@@ -1,11 +1,11 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
 import { previewCopy as c, pv } from '@/config/preview'
 import { quoteLabel } from '@/libs/quote-text'
 import { sample } from '@/libs/sample'
 import { saveImage, shareOrCopy } from '@/libs/share'
+import { useStatus } from '@/components/site/useStatus'
 
 /**
  * Labelled actions under a card: Share · Save · (Wear it) · (Another like this).
@@ -13,15 +13,7 @@ import { saveImage, shareOrCopy } from '@/libs/share'
  */
 export default function CardActions({ card, wearHref, pool, className = '' }) {
   const router = useRouter()
-  const [status, setStatus] = useState('')
-
-  async function run(fn, done) {
-    try {
-      setStatus((await fn()) || done || '')
-    } catch (err) {
-      if (err?.name !== 'AbortError') setStatus('Something went wrong')
-    }
-  }
+  const [status, run] = useStatus()
 
   const share = () =>
     run(() =>

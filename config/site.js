@@ -8,14 +8,14 @@ export const shop = {
 }
 
 /** Public chrome. Copy for marketing surfaces. */
+/** `also`: other pages that keep this item highlighted. */
 export const nav = [
-  { href: '/quotes', label: 'Quotes' },
-  { href: '/trends', label: 'Trends' },
+  { href: '/quotes', label: 'Quotes', also: ['/trends', '/thoughts'] },
   { href: '/videos', label: 'Videos' },
-  ...(appConfig.features.enableBlog ? [{ href: '/blog', label: 'Blog' }] : []),
   ...(appConfig.features.enableBooks ? [{ href: '/books', label: 'Books' }] : []),
   { href: '/shop', label: 'Shop', soon: !(appConfig.features.enablePrintShop || shop.url) },
   ...(appConfig.features.enablePricing ? [{ href: '/pricing', label: 'Pricing' }] : []),
+  ...(appConfig.features.enableBlog ? [{ href: '/blog', label: 'Blog' }] : []),
 ]
 
 export const legal = [
@@ -58,6 +58,7 @@ export const founder = {
   company: { name: 'ShalConnects', href: 'https://shalconnects.com' },
   thoughtsTitle: 'Shal’s Thoughts',
   thoughtsLink: 'I also write my own: Shal’s Thoughts →',
+  thoughtsLine: 'Notes I write for myself first. Each one becomes a card.',
   thoughtsIntro: 'Notes I write for myself first: what helps on the days motivation doesn’t show up. Each one becomes a card.',
   aboutTitle: 'Hi, I’m Shal.',
   about: [
@@ -66,12 +67,20 @@ export const founder = {
   ],
   makes: [
     ['A card a day', 'One quote every evening, on the site and everywhere you follow us.', '/quotes'],
+    ['Videos', 'Animated stories about habits, discipline and starting again. Shorts too, for a quick push.', '/videos'],
     ['Ray', 'A few seconds of someone talking a card through, three times a week.', '/ray'],
     ['Trending', 'When the world is talking about something, a card for it.', '/trends'],
     ['Read deeper', 'Longer notes and the books behind the cards.', '/blog'],
     ['The shop', 'Any card on a tee or mug, printed when you order.', '/shop'],
   ],
 }
+
+/** The kinds of card: tabs on each of these pages, one "Quotes" item in the menu. */
+export const cardTabs = [
+  { href: '/quotes', label: 'All cards' },
+  { href: '/trends', label: 'Trending' },
+  { href: '/thoughts', label: founder.thoughtsTitle },
+]
 
 export const brand = {
   mark,

@@ -103,6 +103,9 @@ export function Pager({ page, pages, href, total, pageSize }) {
   )
 }
 
+/** A card on the table for the `tilted` or `straight` view: neighbours lean opposite ways. */
+export const tiltClass = (view, i) => `tilt-cover ${view === 'straight' ? 'rotate-0' : i % 2 ? 'rotate-2' : ''}`
+
 /** `view` (tilted | straight) lays cards on the table — 2 / 3 columns, numbered; classic or none = the plain grid. */
 export function QuoteGrid({ items, priorityCount = 0, view }) {
   if (!items.length) return <p className="text-center text-quiet">No quotes yet.</p>
@@ -121,7 +124,7 @@ export function QuoteGrid({ items, priorityCount = 0, view }) {
             <QuoteCard
               quote={quote}
               priority={i < priorityCount}
-              className={`tilt-cover ${view === 'straight' ? 'rotate-0' : i % 2 ? 'rotate-2' : ''}`}
+              className={tiltClass(view, i)}
             />
             <p className="mt-3 font-display text-sm text-quiet">{cardNumber(quote)}</p>
           </div>

@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache'
 import { milestones } from '@/config/milestones'
 import { countVisitors } from '@/libs/analytics-store'
 import { logError } from '@/libs/logger'
@@ -17,10 +18,16 @@ async function channelStats() {
   return items?.[0]?.statistics || {}
 }
 
+/** Asked at most once an hour: YouTube's daily quota is shared with uploads. */
+const cachedStats = unstable_cache(channelStats, ['youtube-channel-stats'], { revalidate: 3600 })
+
+/** YouTube's own channel totals, or null when it can't be reached (dashboard and About). */
+export const youtubeStats = () => safe('YouTube', cachedStats)
+
 /** Today's number for every tracked metric: `{ id: number | null }`. */
 export async function readValues() {
   const [channel, visitors, readers, quotes] = await Promise.all([
-    safe('YouTube', channelStats),
+    youtubeStats(),
     safe('visitors', () => countVisitors()),
     safe('readers', async () => (await subscriberCounts(1)).active),
     safe('quotes', async () => (await readQuotes()).filter(isQuotePublic).length),

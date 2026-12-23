@@ -6,12 +6,10 @@ import { traditionIds, translationsFor } from '@/config/traditions'
 import { quoteShowsScripture, scriptureFor } from '@/libs/scripture-core'
 
 const STORAGE = 'bby-tradition'
-const SKIP = 'bby-tradition-skip'
 const SHOW = 'bby-scripture-show'
 const TRANS = 'bby-translation'
 
 const Ctx = createContext(null)
-const WEEK = 7 * 24 * 60 * 60 * 1000
 
 /** Storage can throw (private mode, blocked cookies) — prefs then just don't persist. */
 const store = {
@@ -60,12 +58,9 @@ export function TraditionProvider({ children }) {
 
   useEffect(() => {
     const stored = store.get(STORAGE)
-    // '1' = skipped for good; a timestamp = "maybe later" until then.
-    const skip = store.get(SKIP)
     setTradition(stored && traditionIds.has(stored) ? stored : null)
     setShowPassages(store.get(SHOW) !== '0')
     setTranslation(store.get(TRANS) || 'niv')
-    setPromptOpen(!stored && skip !== '1' && !(Number(skip) > Date.now()))
     setReady(true)
   }, [])
 
@@ -128,7 +123,6 @@ export function TraditionProvider({ children }) {
     (id) => {
       if (!traditionIds.has(id)) return
       store.set(STORAGE, id)
-      store.set(SKIP, '1')
       setTradition(id)
       // Changing an existing choice keeps the dialog open to adjust the rest.
       if (!tradition) setPromptOpen(false)
@@ -137,12 +131,7 @@ export function TraditionProvider({ children }) {
     [sync, tradition]
   )
 
-  /** forever = "Skip"; otherwise ask again in a week. */
-  const dismiss = useCallback((forever = true) => {
-    store.set(SKIP, forever ? '1' : String(Date.now() + WEEK))
-    setPromptOpen(false)
-  }, [])
-
+  const dismiss = useCallback(() => setPromptOpen(false), [])
   const openPicker = useCallback(() => setPromptOpen(true), [])
 
   const togglePassages = useCallback(() => {
