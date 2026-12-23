@@ -13,6 +13,9 @@ export const serialNetworks = ['x']
 export const serialPerDay = 2
 
 /** Networks we can publish quote cards to. Enabled when all env keys exist. */
+/** Hashtags for TikTok captions (#shorts is a YouTube tag); edit this line to follow what is trending. */
+export const tiktokTags = '#fyp #storytime #motivation'
+
 export const postNetworks = [
   {
     id: 'instagram',

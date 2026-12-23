@@ -2,6 +2,7 @@
  * Fables plan: pure functions over data/fables.json (no '@/' imports, so scripts can use it too).
  * Long fables are already scheduled in YouTube Studio; this only works out status, copy text and Short slots.
  */
+import { tiktokTags } from '../../config/social.js'
 import { siteBlock } from '../site-links.js'
 
 /** Fable Shorts go out daily at 23:00 UTC (6 pm US Eastern), never before their long video is live. */
@@ -90,8 +91,8 @@ export function fableDescription(fable, data, links = {}, now = new Date()) {
 
 /** Description for a fable Short: hook line and a link to the full story. */
 /** A fable Short's caption on the other networks: stands on its own, no YouTube mention (it costs reach there). */
-export const shortCaption = (short, fable) =>
-  `${short.title}\n\nFrom ${fable.name}, ${fable.series ? 'a short animated story' : 'an Aesop fable retold for adults'}.\n\n${fable.hashtags} #shorts`
+export const shortCaption = (short, fable, tag = '#shorts') =>
+  `${short.title}\n\nFrom ${fable.name}, ${fable.series ? 'a short animated story' : 'an Aesop fable retold for adults'}.\n\n${fable.hashtags} ${tag}`
 
 /** First comment on a live fable Short: the full story it comes from. */
 export const shortComment = (fable, link, site) => `▶ Watch the full story: ${fable.name}\n${link}\n\n👉 ${site}`
@@ -139,7 +140,7 @@ export function tiktokBoard(data, tasks, max = 7, now = new Date()) {
     at,
     marked,
     videoUrl: tasks[`short-${s.n}`]?.videoUrl || '',
-    caption: shortCaption(s, fable[s.parent]),
+    caption: shortCaption(s, fable[s.parent], tiktokTags),
   })
   const queue = tiktokQueue(data, tasks, max)
   const times = tiktokSlots(queue, now, tiktokAfter(tasks))

@@ -95,6 +95,8 @@ describe('TikTok panel rows', () => {
     expect(rows.map((r) => [r.n, r.marked])).toEqual([[first.n, true], [second.n, false]])
     expect(rows[0].at).toBe('2027-01-02T00:00:00Z')
     expect(rows[1].caption).toContain(second.title)
+    expect(rows[1].caption).toContain('#fyp')
+    expect(rows[1].caption).not.toContain('#shorts')
     expect(new Date(rows[1].at) > new Date('2027-01-01T00:00:00Z')).toBe(true)
   })
 })
