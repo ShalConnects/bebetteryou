@@ -1,5 +1,6 @@
 import { postNetworks } from '@/config/social'
 import { getIntegration } from '@/libs/integrations/store'
+import { zernioReady } from '@/libs/social/providers/zernio'
 import { youtubeClient } from '@/libs/social/youtube-oauth'
 import { probeYoutubeRefreshToken, resolveYoutubeRefreshToken } from '@/libs/social/youtube-store'
 
@@ -219,10 +220,13 @@ export async function listIntegrationStatus() {
       row.connectable = Boolean(process.env.TIKTOK_CLIENT_KEY && process.env.TIKTOK_CLIENT_SECRET)
       const name = stored?.extras?.name || 'your TikTok account'
       row.reconnect = row.connectable && Boolean(stored?.refreshToken)
-      /** Until TikTok approves the app, only manual test posts: automatic posting waits for TIKTOK_LIVE=1. */
-      row.pending = row.reconnect && !envTruthy('TIKTOK_LIVE')
-      row.ready = row.reconnect && !row.pending
-      row.detail = row.pending
+      /** Zernio posts for us (its app is approved). Our own app only does manual test posts until TikTok approves it: then TIKTOK_LIVE=1. */
+      const viaZernio = zernioReady()
+      row.pending = !viaZernio && row.reconnect && !envTruthy('TIKTOK_LIVE')
+      row.ready = viaZernio || (row.reconnect && !row.pending)
+      row.detail = viaZernio
+        ? 'Posting through Zernio'
+        : row.pending
         ? `Connected as ${name} for testing. Automatic posts start once TikTok approves the app and TIKTOK_LIVE=1 is set.`
         : row.ready ? `Posting as ${name}` : row.connectable ? 'Use Connect TikTok while signed in to the account that should post' : 'Not configured'
       row.connectHref = row.connectable ? '/api/social/tiktok/callback' : null

@@ -27,8 +27,9 @@ async function tiktokAccountId() {
   return id
 }
 
-/** Schedules a public video for `at` (an ISO time with Z, in the future: a past time would post at once). Returns Zernio's post id. */
+/** Posts a public https video: at `at` (an ISO time, in the future: a past time would post at once), or now when `at` is left out. Returns Zernio's post id. */
 export async function scheduleTiktok({ videoUrl, caption, at }) {
+  if (!/^https:\/\//.test(videoUrl)) throw new Error('Zernio needs a public https video link')
   const { post } = await call('/posts', {
     method: 'POST',
     body: {
@@ -43,12 +44,15 @@ export async function scheduleTiktok({ videoUrl, caption, at }) {
         content_preview_confirmed: true,
         express_consent_given: true,
       },
-      scheduledFor: new Date(at).toISOString(),
+      ...(at ? { scheduledFor: new Date(at).toISOString() } : { publishNow: true }),
     },
   })
   if (!post?._id) throw new Error('Zernio: no post id came back')
   return post._id
 }
+
+/** The poster the daily jobs use (Ray, quote Shorts): sends the video to TikTok right away. */
+export const postTiktokVideo = async ({ caption, videoUrl }) => ({ url: null, postId: await scheduleTiktok({ videoUrl, caption: String(caption || '').slice(0, 2200) }) })
 
 /** Cancels a scheduled post; one Zernio no longer has counts as cancelled. */
 export const cancelTiktok = (postId) => call(`/posts/${encodeURIComponent(postId)}`, { method: 'DELETE' }).catch((e) => {

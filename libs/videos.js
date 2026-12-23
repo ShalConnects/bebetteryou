@@ -2,7 +2,9 @@ import fables from '@/data/fables.json'
 import whoWins from '@/data/whowins.json'
 import { isLive, shortSlots } from '@/libs/fables/plan'
 import { readFableTasks } from '@/libs/fables/store'
+import { readIdeas } from '@/libs/ideas/store'
 import { postedRays } from '@/libs/ray/store'
+import { uploadKit, ytChatIdeas } from '@/libs/yt-trends/plan'
 
 export const videoPageSize = 15
 
@@ -36,14 +38,17 @@ function tile(kind, title, at, link, now) {
   return id && isLive(at, now) ? { kind, title, at, href: link, thumb: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` } : null
 }
 
-/** Every live video and Short on YouTube, newest first: fables and trend stories, their Shorts, Who Wins and Ray. */
+/** Every live video and Short on YouTube, newest first: fables and trend stories, their Shorts, Who Wins, Ray and the YT chat Shorts (11 pm Bangladesh). */
 export async function listVideos(kind, now = new Date()) {
-  const [tasks, rays] = await Promise.all([readFableTasks(), postedRays()])
+  const [tasks, rays, ideas] = await Promise.all([readFableTasks(), postedRays(), readIdeas()])
   const byN = Object.fromEntries(fables.fables.map((f) => [f.n, f]))
   const all = [
     ...fables.fables.map((f) => tile('video', f.name, f.liveAt, tasks[`fable-${f.n}`]?.link, now)),
     ...shortSlots(fables).map((s) => tile('short', s.title, s.publishAt, tasks[`short-${s.n}`]?.link, now)),
     ...whoWins.episodes.map((e) => tile('short', `Who Wins? ${e.name}`, e.liveAt, tasks[`whowins-${e.n}`]?.link || e.link, now)),
+    ...ytChatIdeas(ideas)
+      .filter((i) => i.day)
+      .map((i) => tile('short', uploadKit(i.text).title, `${i.day}T17:00:00Z`, i.link, now)),
     ...rays.map((r) =>
       tile('short', r.hook || r.script, r.postAt, (r.results || []).find((x) => x.id === 'youtube' && x.ok)?.url, now)
     ),

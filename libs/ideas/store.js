@@ -5,7 +5,7 @@ import { ytTrends } from '@/config/yt-trends'
 import { mongoUri } from '@/libs/mongo-uri'
 
 const dataFile = path.join(process.cwd(), 'data/ideas.json')
-const pick = (r) => ({ id: String(r._id || r.id), text: r.text, tag: r.tag || '', done: Boolean(r.done), day: r.day || '', scheduled: Boolean(r.scheduled), pinned: Boolean(r.pinned), ignored: Boolean(r.ignored), createdAt: r.createdAt })
+const pick = (r) => ({ id: String(r._id || r.id), text: r.text, tag: r.tag || '', done: Boolean(r.done), day: r.day || '', link: r.link || '', scheduled: Boolean(r.scheduled), pinned: Boolean(r.pinned), ignored: Boolean(r.ignored), createdAt: r.createdAt })
 
 async function model() {
   const { connectDB } = await import('@/libs/mongo')
@@ -35,7 +35,7 @@ export async function countOpenIdeas() {
   return process.env.VERCEL ? 0 : readLocal().filter((r) => !r.done && !r.ignored && r.tag !== ytTrends.tag).length
 }
 
-/** No `id`: add `{ text, tag }`. With `id`: apply `patch` (`text`, `tag`, `done`, `day`, `scheduled`, `pinned`, `ignored`) or `remove`. Returns null if the idea is gone. */
+/** No `id`: add `{ text, tag }`. With `id`: apply `patch` (`text`, `tag`, `done`, `day`, `link`, `scheduled`, `pinned`, `ignored`) or `remove`. Returns null if the idea is gone. */
 export async function saveIdea({ id, remove, ...patch }) {
   if (mongoUri()) {
     const Idea = await model()

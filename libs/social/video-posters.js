@@ -5,6 +5,7 @@ import { postLinkedIn } from '@/libs/social/providers/linkedin'
 import { postPinterest } from '@/libs/social/providers/pinterest'
 import { postThreads } from '@/libs/social/providers/threads'
 import { postTiktok } from '@/libs/social/providers/tiktok'
+import { postTiktokVideo, zernioReady } from '@/libs/social/providers/zernio'
 import { postX } from '@/libs/social/providers/x'
 import { postYouTube } from '@/libs/social/providers/youtube'
 
@@ -21,7 +22,8 @@ export const VIDEO_POSTERS = {
   facebook: ({ caption, videoUrl, comment }) => postFacebook({ videoUrl, caption, comment }),
   threads: ({ caption, videoUrl }) => postThreads({ videoUrl, caption }),
   linkedin: async ({ caption, videoUrl, comment }) => postLinkedIn({ caption, video: await fetchBuffer(videoUrl), comment }),
-  tiktok: async ({ caption, videoUrl }) => postTiktok({ caption, video: await fetchBuffer(videoUrl), aigc: true }),
+  tiktok: async ({ caption, videoUrl }) =>
+    zernioReady() ? postTiktokVideo({ caption, videoUrl }) : postTiktok({ caption, video: await fetchBuffer(videoUrl), aigc: true }),
   pinterest: async ({ quote, caption, videoUrl, posterUrl, title, link }) =>
     postPinterest({ quote, caption, title, link, video: await fetchBuffer(videoUrl), coverUrl: posterUrl }),
   x: async ({ caption, videoUrl }) => postX({ caption, video: await fetchBuffer(videoUrl) }),

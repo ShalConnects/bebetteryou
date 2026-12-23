@@ -32,6 +32,27 @@ function NextSteps({ kit }) {
   )
 }
 
+/** The made video's YouTube link: saved here, it shows on the site's Videos page. */
+function LinkField({ link, onSave }) {
+  const [value, setValue] = useState(link || '')
+  return (
+    <div className="flex gap-2">
+      <input
+        aria-label="YouTube link"
+        placeholder="YouTube link, once it is live"
+        className="min-w-0 flex-1 border border-line bg-transparent px-2 py-1 text-sm text-paper"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+      />
+      {value.trim() !== (link || '') ? (
+        <Button size="sm" variant="outline" onClick={() => onSave(value.trim())}>
+          Save link
+        </Button>
+      ) : null}
+    </div>
+  )
+}
+
 /** One YT idea. "Copy chat" also ticks it on the Ideas page and plans it on the picked day (default: the first one not in `taken`). */
 export default function YtChatCard({ idea, taken = [] }) {
   const router = useRouter()
@@ -70,6 +91,7 @@ export default function YtChatCard({ idea, taken = [] }) {
           {idea.pinned ? 'Posted' : idea.scheduled ? 'Scheduled' : 'Planned'}: {dayLabel(idea.day)}, {ytTrends.time}
         </p>
       ) : null}
+      {idea.day ? <LinkField link={idea.link} onSave={(link) => save({ link })} /> : null}
       {idea.day ? <SharedOn results={idea.pinned ? [{ id: 'youtube', ok: true }] : []} networks={['youtube']} /> : null}
       <div className="flex flex-wrap gap-2">
         {kit ? (

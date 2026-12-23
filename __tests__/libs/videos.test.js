@@ -8,6 +8,12 @@ jest.mock('@/libs/fables/store', () => ({
     'whowins-1': { link: 'https://youtube.com/shorts/ccccccccccc' },
   }),
 }))
+jest.mock('@/libs/ideas/store', () => ({
+  readIdeas: async () => [
+    { tag: 'YT', day: '2026-12-23', link: 'https://youtube.com/shorts/eeeeeeeeeee', text: 'title: Level Up Your Life\nlesson: go\nask: you' },
+    { tag: 'YT', day: '2026-12-24', link: '', text: 'title: No link yet\nlesson: go\nask: you' },
+  ],
+}))
 jest.mock('@/libs/ray/store', () => ({
   postedRays: async () => [
     {
@@ -36,8 +42,10 @@ describe('listVideos', () => {
         'https://youtube.com/shorts/bbbbbbbbbbb',
         'https://youtube.com/shorts/ccccccccccc',
         'https://youtube.com/shorts/ddddddddddd',
+        'https://youtube.com/shorts/eeeeeeeeeee',
       ])
     )
+    expect(shorts.map((v) => v.title)).not.toContain('No link yet')
     expect(shorts.every((v) => v.kind === 'short')).toBe(true)
   })
 

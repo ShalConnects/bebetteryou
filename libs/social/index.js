@@ -17,9 +17,19 @@ import { postThreads } from './providers/threads'
 import { postBluesky } from './providers/bluesky'
 import { postTelegram } from './providers/telegram'
 import { postTiktok } from './providers/tiktok'
+import { postTiktokVideo, zernioReady } from './providers/zernio'
+import { saveAsset } from '@/libs/asset-store'
 import { isThought } from '@/libs/thought'
 import { encodeQuoteShort } from '@/libs/social/quote-short'
 import { recordPost } from './post-store'
+
+/** A card's Short on TikTok: through Zernio (it needs a public link, so the encoded video is saved first), else our own app. The by-hand test post keeps its own options. */
+async function postTiktokCard({ caption, imageBuffer, quote, options }) {
+  if (!zernioReady() || options) return postTiktok({ caption, imageBuffer, quote, options })
+  const { video } = await encodeQuoteShort(imageBuffer, quote)
+  const videoUrl = await saveAsset({ dir: 'tiktok', filename: `${quote.slug}.mp4`, buffer: video, contentType: 'video/mp4' })
+  return postTiktokVideo({ caption, videoUrl })
+}
 
 const providers = {
   instagram: postInstagram,
@@ -31,7 +41,7 @@ const providers = {
   threads: postThreads,
   bluesky: postBluesky,
   telegram: postTelegram,
-  tiktok: postTiktok,
+  tiktok: postTiktokCard,
 }
 
 /** Env + Integrations store; YouTube probes refresh; Pinterest may be OAuth-connected. */
