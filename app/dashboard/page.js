@@ -16,6 +16,8 @@ import { postDaysLabel } from '@/config/social'
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import AttentionStrip from '@/components/dashboard/AttentionStrip'
+import MilestoneCard from '@/components/dashboard/MilestoneCard'
+import { milestoneBoard } from '@/libs/milestones'
 import ScheduleCalendar from '@/components/dashboard/ScheduleCalendar'
 import SocialStatus from '@/components/dashboard/SocialStatus'
 import { DashPage, DashPanel, Stat } from '@/components/dashboard/ui'
@@ -47,7 +49,7 @@ export default async function Dashboard({ searchParams }) {
     /** Analytics now lives on Audience — keep old `?range=` links working. */
     if (params.range) redirect(`/dashboard/subscribers?range=${encodeURIComponent(params.range)}`)
     const quotes = await readQuotes()
-    const { stats, social, schedules, attention, networkActivity } = await adminOverview(quotes)
+    const [{ stats, social, schedules, attention, networkActivity }, milestones] = await Promise.all([adminOverview(quotes), milestoneBoard()])
     const ready = social.filter((n) => n.ready).length
 
     return (

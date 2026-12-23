@@ -6,7 +6,6 @@ export const experimentHref = '/dashboard/integrations?panel=experiment'
 /** Sidebar / bottom-bar sections — `icon` is a key into the Nav icon map. */
 export const adminNav = [
   { href: '/dashboard', label: 'Today', icon: 'today', match: (p) => p === '/dashboard' },
-  { href: '/dashboard/milestones', label: 'Milestones', icon: 'milestones', match: under('/dashboard/milestones') },
   { href: '/dashboard/quotes', label: 'Content', icon: 'content', match: under('/dashboard/quotes', '/dashboard/schedules') },
   { href: '/dashboard/subscribers', label: 'Audience', icon: 'audience', match: under('/dashboard/subscribers', '/dashboard/analytics') },
   { href: '/dashboard/print-orders', label: 'Shop', icon: 'shop', match: under('/dashboard/print-orders') },
