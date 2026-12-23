@@ -46,6 +46,9 @@ const nextConfig = {
       ['/dashboard/schedules', '/dashboard/quotes?section=schedules'],
       ['/dashboard/quotes/new', '/dashboard/quotes?section=new'],
       ['/dashboard/scripture', '/dashboard/tags?section=scripture'],
+      // Ideas and Lab moved into Settings → Experiment (redirects here cost no function; Hobby allows 12).
+      ['/dashboard/ideas', '/dashboard/integrations?panel=experiment'],
+      ['/dashboard/motivation', '/dashboard/integrations?panel=experiment'],
       // Folded API paths (Hobby function limit) — bookmarks / old clients.
       ['/api/cron/newsletter', '/api/cron/social?emailOnly=1'],
       ['/api/social/preview', '/api/social/post?preview=1'],
