@@ -106,6 +106,7 @@ export async function sendTodayBatch({ force = false } = {}) {
   let failures = []
   let attempted = 0
   let finalPhase = 'done'
+  let verifyNote = ''
   try {
     await updateSendProgress(owner, {
       phase: 'preparing',
@@ -134,7 +135,11 @@ export async function sendTodayBatch({ force = false } = {}) {
     let fresh = ready().sort((a, b) => (b.track === 'agency') - (a.track === 'agency'))
     // With a Reoon key, only addresses it marked safe get mailed: earlier passes first, then today's free checks.
     if (verifyOn()) await updateSendProgress(owner, { currentEmail: 'checking emails with Reoon…' })
-    if (verifyOn()) fresh = [...fresh.filter((p) => p.verified === 'safe'), ...(await verifyPeople(fresh.filter((p) => !p.verified)))]
+    if (verifyOn()) {
+      const checked = await verifyPeople(fresh.filter((p) => !p.verified))
+      verifyNote = checked.note
+      fresh = [...fresh.filter((p) => p.verified === 'safe'), ...checked.safe]
+    }
     // Over-select so dropping dead domains still fills the day.
     const candidates = selectBatch(fresh, [...sent.map((s) => s.email), ...stopped], Math.ceil(room * 1.5))
     const batch = (await mailable(candidates)).slice(0, room)
@@ -234,7 +239,7 @@ export async function sendTodayBatch({ force = false } = {}) {
       finishedAt: new Date(),
       etaSeconds: 0,
       currentEmail: '',
-      lastError: failures[0]?.error || '',
+      lastError: failures[0]?.error || (attempted ? '' : verifyNote),
     }).catch(() => null)
   }
 }
