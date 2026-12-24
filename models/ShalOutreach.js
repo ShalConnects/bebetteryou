@@ -11,6 +11,8 @@ const ContactSchema = new mongoose.Schema(
     track: { type: String, default: undefined },
     /** Set by the Reoon check: `{ status: 'safe' | 'invalid' | 'catch_all' | …, day }`. Only 'safe' gets mailed. */
     verified: { type: mongoose.Schema.Types.Mixed, default: undefined },
+    /** Address shown on their own website: `{ result: 'same' | 'different' | 'none' | 'closed', email, day }`. */
+    siteEmail: { type: mongoose.Schema.Types.Mixed, default: undefined },
   },
   { timestamps: { createdAt: true, updatedAt: true } }
 )

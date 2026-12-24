@@ -27,6 +27,23 @@ function TryOnSite({ busy, run }) {
   )
 }
 
+/** Looks for a current address on each waiting business's own website, 200 at a time. */
+function FindSiteEmails({ busy, run }) {
+  const [found, setFound] = useState(null)
+  return (
+    <DashPanel title="Find emails on their websites" description="Opens the next 200 waiting businesses' websites and looks for an email address there. Only saves what it finds; nothing is sent. Takes up to 4 minutes.">
+      <button type="button" disabled={Boolean(busy)} onClick={async () => setFound(await run('find-emails'))} className="btn btn-outline">
+        {busy === 'find-emails' ? 'Reading websites…' : 'Check the next 200'}
+      </button>
+      {found?.results ? (
+        <p className="mt-3 text-sm">
+          {found.same} same as ours · {found.different} different · {found.none} no email shown · {found.closed} would not open · {found.left.toLocaleString()} left
+        </p>
+      ) : null}
+    </DashPanel>
+  )
+}
+
 export default function ToolsTab({ busy, confirmedOptIn, contacts, csv, error, fileName, importMode, load, onFile, run, sendProgress, setConfirmedOptIn, setCsv, setError, setImportMode, setUnsubEmail, status, unsubEmail }) {
   return (
         <>
@@ -128,6 +145,8 @@ export default function ToolsTab({ busy, confirmedOptIn, contacts, csv, error, f
               {busy === 'scan' ? 'Starting…' : 'Check all websites'}
             </button>
           </DashPanel>
+
+          <FindSiteEmails busy={busy} run={run} />
 
           <TryOnSite busy={busy} run={run} />
 
