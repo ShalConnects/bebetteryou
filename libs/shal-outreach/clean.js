@@ -15,6 +15,7 @@ const PERSONAL = new Set(
   btopenworld sky talktalk virginmedia virgin ntlworld blueyonder orange wanadoo free sfr laposte neuf
   libero alice tin virgilio tiscalinet interia wp o2 onet seznam centrum t-online freenet arcor
   suddenlink optimum midco mymts uwclub pipex amis citromail italymail op poczta gamil gmial hotmial
+  163 126 qq foxmail sina naver hanmail abv walla rediffmail y7mail icould gmaiil gmsil gmil gmai gmaiol gmailc hotmal yhaoo yaoo outlok outloo ootlook
   frontiernet qwest mindspring prodigy adelphia insightbb peoplepc netcom erols worldnet bellatlantic`.split(/\s+/)
 )
 const DISPOSABLE = /^(mailinator|guerrillamail|10minutemail|tempmail|temp-mail|yopmail|trashmail|sharklasers|getnada|dispostable|maildrop|throwawaymail|fakeinbox)\./
@@ -37,7 +38,7 @@ export function cleanReason(email) {
 export const fixTypoDomain = (email) => email.replace(BAD_TLD, '.com')
 
 /** Stop reasons set by cleaning (and the send-time mail-server check), not by the person. */
-export const CLEAN_REASONS = ['invalid', 'typo-domain', 'disposable', 'personal-mailbox', 'institution', 'no-mail-server', 'site-down', 'email-invalid']
+export const CLEAN_REASONS = ['invalid', 'typo-domain', 'disposable', 'personal-mailbox', 'institution', 'no-mail-server', 'site-down', 'email-invalid', 'replaced', 'poor-fit']
 
 /** Pulls the address out of pasted text such as "<a@b.com>", "mailto:a@b.com" or "Name <a@b.com>". */
 export const extractEmail = (text) => (String(text || '').match(/[^\s<>"'(),;:]+@[^\s<>"'(),;:]+/)?.[0] || '').replace(/[.]+$/, '').toLowerCase()

@@ -2,7 +2,9 @@
 
 export const WORK_URL = 'https://www.shalconnects.com/work'
 export const FROM_ADDRESS = 'hello@shalconnects.com'
-export const DAILY_CAP = 100
+export const DAILY_CAP = 20
+/** No sends before this day (offices are closed over Christmas). */
+export const START_DAY = '2026-12-28'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i
 const BAD_LOCAL = /^(noreply|no-reply|donotreply|do-not-reply|mailer-daemon|postmaster)$/i

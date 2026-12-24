@@ -1,4 +1,4 @@
-import { FROM_ADDRESS, outreachLetter, selectBatch } from './letter.js'
+import { FROM_ADDRESS, START_DAY, outreachLetter, selectBatch } from './letter.js'
 import { deliverEmail } from './deliver.js'
 import {
   acquireSendLock,
@@ -100,6 +100,7 @@ export async function sendTodayBatch({ force = false } = {}) {
     logInfo('ShalConnects outreach paused: bounce rate too high', health)
     return { sent: 0, attempted: 0, failures: [], paused: true, health }
   }
+  if (day() < START_DAY && !force) return { sent: 0, attempted: 0, failures: [], waitingUntil: START_DAY }
   const owner = await acquireSendLock()
   const started = Date.now()
   let ok = 0
@@ -134,11 +135,16 @@ export async function sendTodayBatch({ force = false } = {}) {
     // Agencies first: one yes from them can mean steady overflow work.
     let fresh = ready().sort((a, b) => (b.track === 'agency') - (a.track === 'agency'))
     // With a Reoon key, only addresses it marked safe get mailed: earlier passes first, then today's free checks.
-    if (verifyOn()) await updateSendProgress(owner, { currentEmail: 'checking emails with Reoon…' })
     if (verifyOn()) {
-      const checked = await verifyPeople(fresh.filter((p) => !p.verified))
-      verifyNote = checked.note
-      fresh = [...fresh.filter((p) => p.verified === 'safe'), ...checked.safe]
+      const unchecked = fresh.filter((p) => !p.verified)
+      fresh = fresh.filter((p) => p.verified === 'safe')
+      // Reoon only fills in when the safe ones don't cover today.
+      if (fresh.length < room * 1.5) {
+        await updateSendProgress(owner, { currentEmail: 'checking emails with Reoon…' })
+        const checked = await verifyPeople(unchecked)
+        verifyNote = checked.note
+        fresh.push(...checked.safe)
+      }
     }
     // Over-select so dropping dead domains still fills the day.
     const candidates = selectBatch(fresh, [...sent.map((s) => s.email), ...stopped], Math.ceil(room * 1.5))

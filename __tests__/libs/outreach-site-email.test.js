@@ -8,11 +8,11 @@ jest.mock('@/libs/shal-outreach/store.js', () => ({}))
 import { emailsIn, siteEmails } from '@/libs/shal-outreach/site-email'
 
 test('keeps only useful addresses on the business domain, general inbox first', () => {
-  const html = 'bob@shop.com <a href="mailto:info&#64;shop.com">x</a> \\u003ehello@shop.com careers@shop.com me@gmail.com dev@theme.io logo@2x.png'
-  expect(emailsIn(html, ['shop.com'])).toEqual(['info@shop.com', 'hello@shop.com', 'bob@shop.com'])
+  const html = 'bob@shop.com <a href="mailto:info&#64;shop.com">x</a> \\u003ehello@shop.com careers@shop.com talent@shop.com firstname@shop.com me@gmail.com dev@theme.io logo@2x.png'
+  expect(emailsIn(html, 'shop.com')).toEqual(['info@shop.com', 'hello@shop.com', 'bob@shop.com'])
   // 'a@b.co' hidden by Cloudflare with key 0x10
   const hex = '10' + [...'a@b.co'].map((c) => (c.charCodeAt(0) ^ 0x10).toString(16).padStart(2, '0')).join('')
-  expect(emailsIn(`<span data-cfemail="${hex}">`, ['b.co'])).toEqual(['a@b.co'])
+  expect(emailsIn(`<span data-cfemail="${hex}">`, 'b.co')).toEqual(['a@b.co'])
 })
 
 test('opens the contact page when the homepage shows no address, and reports a closed site', async () => {

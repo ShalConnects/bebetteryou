@@ -138,6 +138,8 @@ export default function OutreachBoard({ initialStatus, initialPreview }) {
         toast(
           data.paused
             ? 'Paused: bounce rate too high — nothing sent.'
+            : data.waitingUntil
+            ? `Nothing sent: sending starts on ${data.waitingUntil}.`
             : `Finished: sent ${data.sent} of ${data.attempted}` +
             (data.failures?.length ? ` · stopped after ${data.failures.length} failure(s)` : '') +
             (secs != null ? ` · ${formatDuration(secs)}` : '')
@@ -155,7 +157,7 @@ export default function OutreachBoard({ initialStatus, initialPreview }) {
       }
       if (action === 'try') toast(`Test sent to ${data.to}${data.personal ? '' : ' (plain version: the site could not be read)'}`)
       if (action === 'scan') toast('Website check started. It runs in the background; refresh in a few minutes to see progress.')
-      if (action === 'resume') toast('Sending resumed: the daily run sends again, starting at 30 a day.')
+      if (action === 'resume') toast('Sending resumed: the daily run sends again.')
       if (action === 'clean') {
         const parts = Object.entries(data.byReason)
           .filter(([, n]) => n)
