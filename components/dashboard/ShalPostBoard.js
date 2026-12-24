@@ -80,6 +80,14 @@ export default function ShalPostBoard() {
     }
   }, [load])
 
+  // From the Content calendar: `?date=` starts a post for that day, `?edit=` opens a scheduled one.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    if (q.get('date')) pickDay(q.get('date'))
+    else if (q.get('edit')) openDraft(q.get('edit'))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
 
   const drafts = (data?.posts || []).filter((p) => p.status === 'draft')
   const history = (data?.posts || []).filter((p) => p.status !== 'draft')

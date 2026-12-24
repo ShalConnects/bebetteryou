@@ -131,6 +131,12 @@ export async function listPosts() {
   return [...(await find('draft')), ...history].map(publicPost)
 }
 
+/** Everything scheduled, posted or failed that history still holds (90 days), oldest first, for the content calendar. */
+export async function calendarPosts() {
+  await connectDB()
+  return (await ShalSocialPost.find({ status: { $ne: 'draft' } }, { image: 0 }).sort({ runAt: 1 }).lean()).map(publicPost)
+}
+
 /** Posts now, or saves for the daily 14:00 UTC run when `runAt` is given. */
 /** Drafts and not-yet-run scheduled posts can be opened and changed. */
 const EDITABLE = { $in: ['draft', 'pending'] }

@@ -1,0 +1,72 @@
+import Link from 'next/link'
+import PanelButton from '@/components/dashboard/PanelButton'
+import TodoList from '@/components/dashboard/TodoList'
+import ContentCalendar, { ContentRow } from '@/components/dashboard/shal/ContentCalendar'
+import PostDetail from '@/components/dashboard/shal/PostDetail'
+import VideoForm from '@/components/dashboard/shal/VideoForm'
+import { DashError, DashPage, DashPanel } from '@/components/dashboard/ui'
+import { Button } from '@/components/ui/button'
+import { requireAdminPage } from '@/libs/dashboard-auth'
+import { formatScheduleWhen } from '@/libs/dashboard-ops'
+import { calendarDays, contentByDay, contentTodos, videoBadge } from '@/libs/shal-content/plan'
+import { listVideos } from '@/libs/shal-content/store'
+import { calendarPosts } from '@/libs/shal-social/run'
+
+export const metadata = { title: 'ShalConnects Content' }
+export const dynamic = 'force-dynamic'
+
+const editor = {
+  video: (video) => <VideoForm video={video} />,
+  post: (post) => <PostDetail post={post} />,
+}
+
+/** Every ShalConnects post and video on one calendar, with what needs a hand above it. */
+export default async function ShalContent({ searchParams }) {
+  await requireAdminPage()
+  const past = Boolean((await searchParams)?.past)
+  let content
+  try {
+    const [videos, posts] = await Promise.all([listVideos(), calendarPosts()])
+    content = { videos, posts }
+  } catch (error) {
+    return (
+      <DashPage title="Content">
+        <DashError>{error.message}</DashError>
+      </DashPage>
+    )
+  }
+  const byDay = contentByDay(content)
+
+  return (
+    <DashPage title="Content" description="All your posts and videos in one place.">
+      <DashPanel title="Your to-do" description="Only what needs your hand. Scheduled posts go out by themselves.">
+        <TodoList items={contentTodos(content)} editor={editor} />
+      </DashPanel>
+      <DashPanel
+        title="Calendar"
+        description="Click anything to open it."
+        action={
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link href={past ? '/dashboard/shal/content' : '/dashboard/shal/content?past=1'}>{past ? 'Hide past days' : '◀ Last 14 days'}</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/dashboard/shal/post">New post</Link>
+            </Button>
+            <PanelButton id="video" label="Add video">
+              <VideoForm />
+            </PanelButton>
+          </div>
+        }
+      >
+        <ContentCalendar days={calendarDays(byDay, past)} byDay={byDay} editor={editor} />
+      </DashPanel>
+      <DashPanel title="All videos" description="Videos without a date come first.">
+        {content.videos.map((v) => (
+          <ContentRow key={v.id} kind="video" text={v.title} note={v.publishAt ? formatScheduleWhen(v.publishAt) : 'Not scheduled'} badge={videoBadge(v)} item={v} editor={editor} />
+        ))}
+        {content.videos.length ? null : <p className="text-muted-foreground">No videos yet. Add the first one above.</p>}
+      </DashPanel>
+    </DashPage>
+  )
+}

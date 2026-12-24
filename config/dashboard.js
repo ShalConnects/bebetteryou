@@ -23,6 +23,7 @@ export const isShalPath = under('/dashboard/shal', '/dashboard/outreach')
 export const shalConnectsNav = [
   { href: '/dashboard/shal', label: 'Today', icon: 'today', match: (p) => p === '/dashboard/shal' },
   { href: '/dashboard/outreach', label: 'Outreach', icon: 'audience', match: under('/dashboard/outreach') },
+  { href: '/dashboard/shal/content', label: 'Content', icon: 'content', match: under('/dashboard/shal/content') },
   { href: '/dashboard/shal/post', label: 'Post', icon: 'post', match: under('/dashboard/shal/post') },
 ]
 
