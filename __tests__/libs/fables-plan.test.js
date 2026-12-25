@@ -33,6 +33,12 @@ describe('fables plan', () => {
     expect(shortCaption(short, trend)).not.toMatch(/Aesop/)
     expect(shortDescription(short, trend, 'https://youtu.be/x', data.site)).toContain('#discipline')
   })
+
+  it('names the day of a full story that is not out yet, instead of linking it', () => {
+    const early = shortDescription({ title: 'x', publishAt: '2027-01-06T23:00:00.000Z' }, { ...trend, liveAt: '2027-01-27T15:00:00Z' }, 'https://youtu.be/x', data.site)
+    expect(early).toContain('from 27 January')
+    expect(early).not.toContain('youtu.be/x')
+  })
 })
 
 describe('tiktokQueue', () => {

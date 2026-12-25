@@ -17,7 +17,7 @@ export async function commentLiveShorts(now = new Date()) {
       const link = tasks[`fable-${s.parent}`]?.link
       return {
         key: `short-${s.n}`,
-        at: s.publishAt,
+        at: [s.publishAt, fable[s.parent].liveAt].sort().pop(), // the link must work: wait for the full story
         link: tasks[`short-${s.n}`]?.link,
         text: link && shortComment(fable[s.parent], link, fables.site),
       }

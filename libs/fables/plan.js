@@ -56,7 +56,7 @@ export function shareStatus(task) {
 /** Each Short gets the first free slot after its parent fable is live; one with its own `at` time keeps it. */
 export function shortSlots(data) {
   const parentAt = Object.fromEntries(data.fables.map((f) => [f.n, new Date(f.liveAt).getTime()]))
-  const taken = new Set()
+  const taken = new Set(data.shorts.filter((s) => s.at).map((s) => Date.parse(s.at)))
   const slotted = data.shorts
     .filter((s) => !s.at)
     .sort((a, b) => parentAt[a.parent] - parentAt[b.parent] || a.n - b.n)
@@ -97,8 +97,14 @@ export const shortCaption = (short, fable, tag = '#shorts') =>
 /** First comment on a live fable Short: the full story it comes from. */
 export const shortComment = (fable, link, site) => `▶ Watch the full story: ${fable.name}\n${link}\n\n👉 ${site}`
 
+/** A Short that comes out before its full story names the day instead of a link nobody can open yet. */
+const fullStory = (short, fable, link) =>
+  short.publishAt < fable.liveAt
+    ? `▶ Full story on this channel from ${new Date(fable.liveAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}: ${fable.name}`
+    : `▶ Full story: ${fable.name} — ${link}`
+
 export const shortDescription = (short, fable, link, site) =>
-  `${short.title}\n\n▶ Full story: ${fable.name} — ${link}\n\n${siteBlock(site)}\n\n${fable.series ? `${fable.hashtags} #shorts` : '#shorts #motivation #aesopsfables'}`
+  `${short.title}\n\n${fullStory(short, fable, link)}\n\n${siteBlock(site)}\n\n${fable.series ? `${fable.hashtags} #shorts` : '#shorts #motivation #aesopsfables'}`
 
 /** The next `max` Shorts for the by-hand TikTok upload, oldest first: on YouTube, file ready, not yet marked posted on TikTok. */
 export const tiktokQueue = (data, tasks, max = 7) =>
