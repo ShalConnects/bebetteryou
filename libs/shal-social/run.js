@@ -156,12 +156,14 @@ export async function createPost({ text, posts, image, videoUrl = '', runAt, dra
   if (runAt && !(when > new Date())) throw bad('Pick a future date.')
 
   await connectDB()
+  // The board can't show a post's video, so an edit keeps it unless a new image takes its place.
+  const kept = draftId && !image && !videoUrl ? await ShalSocialPost.findOne({ _id: draftId, status: EDITABLE }).lean() : null
   const doc = await ShalSocialPost.create({
     text: String(text).trim(),
     posts: Object.fromEntries(nets.map((n) => [n, { text: posts[n].text, comment: posts[n].comment || '' }])),
     image: image ? image.split(',')[1] : '',
     hasImage: Boolean(image),
-    videoUrl,
+    videoUrl: kept?.videoUrl || videoUrl,
     runAt: when,
   })
   if (draftId) await ShalSocialPost.deleteOne({ _id: draftId, status: EDITABLE })

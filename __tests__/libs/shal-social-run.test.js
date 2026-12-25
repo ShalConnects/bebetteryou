@@ -29,7 +29,8 @@ jest.mock('@/models/ShalSocialPost', () => ({
     updateOne: async ({ _id }, { $set }) => {
       for (const [k, v] of Object.entries($set)) keep(_id).results[k.replace('results.', '')] = v
     },
-    findOne: ({ _id, status }) => ({ lean: async () => (keep(_id)?.status === status ? { ...keep(_id) } : null) }),
+    findOne: ({ _id, status }) => ({ lean: async () => ([status.$in || status].flat().includes(keep(_id)?.status) ? { ...keep(_id) } : null) }),
+    deleteOne: async () => ({ deletedCount: 1 }),
     findByIdAndUpdate: (id, { $set }) => ({ lean: async () => Object.assign(keep(id), $set) }),
   },
 }))
@@ -63,6 +64,13 @@ describe('personal posts', () => {
     expect(mockPost.linkedin.mock.calls[0][0].video).toEqual(Buffer.from('mp4'))
     expect(mockPost.facebook.mock.calls[0][0].videoUrl).toBe(videoUrl)
     await expect(createPost({ text: 'hi', posts, videoUrl: 'http://x/a.mov' })).rejects.toThrow(/mp4/)
+  })
+
+  it('keeps the video when a scheduled post is moved to another day', async () => {
+    const videoUrl = 'https://x/a.mp4'
+    const { id } = await createPost({ text: 'hello', posts, videoUrl, runAt: '2099-01-01T14:00:00Z' })
+    await createPost({ text: 'hello', posts, runAt: '2099-01-02T14:00:00Z', draftId: id })
+    expect(mockDocs.p1).toMatchObject({ videoUrl, runAt: new Date('2099-01-02T14:00:00Z') })
   })
 
   it('retries only the networks that failed', async () => {
