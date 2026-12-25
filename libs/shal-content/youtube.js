@@ -1,6 +1,6 @@
 import { logError } from '@/libs/logger'
 import { getIntegration, markIntegrationError, markIntegrationOk } from '@/libs/integrations/store'
-import { youtubeGet } from '@/libs/social/providers/youtube'
+import { youtubeGet } from '@/libs/social/providers/youtube-api'
 import { videoId } from '@/libs/videos'
 import { withYoutube } from './plan'
 

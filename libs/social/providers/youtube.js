@@ -2,13 +2,11 @@ import { siteBlock } from '@/libs/site-links'
 import { getSiteUrl } from '@/libs/site-url'
 import { quoteOneLine } from '@/libs/quote-text'
 import { encodeQuoteShort, quoteHook } from '@/libs/social/quote-short'
-import { youtubeClient } from '@/libs/social/youtube-oauth'
-import { getIntegration } from '@/libs/integrations/store'
-import { resolveYoutubeRefreshToken } from '@/libs/social/youtube-store'
+import { API, accessToken, hasYoutubeKeys, youtubeError, youtubeGet, youtubeKeys } from './youtube-api'
 
-const TOKEN_URL = 'https://oauth2.googleapis.com/token'
+export { hasYoutubeKeys, youtubeGet, youtubeKeys }
+
 const UPLOAD_URL = 'https://www.googleapis.com/upload/youtube/v3/videos'
-const API = 'https://www.googleapis.com/youtube/v3'
 const PLAYLIST_TITLE = process.env.YOUTUBE_PLAYLIST_TITLE || 'BeBetterYou Daily'
 
 const TITLE_PATTERNS = [
@@ -25,31 +23,6 @@ function titleSeed(quote) {
   let h = 0
   for (let i = 0; i < seed.length; i++) h = (h + seed.charCodeAt(i) * (i + 1)) % 997
   return h
-}
-
-/** `ns` ('shal-') reads the personal channel's login instead of BeBetterYou's. */
-export async function youtubeKeys(ns = '') {
-  const { clientId, clientSecret } = youtubeClient()
-  return {
-    clientId,
-    clientSecret,
-    refreshToken: ns ? (await getIntegration(`${ns}youtube`))?.refreshToken : await resolveYoutubeRefreshToken(),
-  }
-}
-
-export function hasYoutubeKeys(keys) {
-  return Boolean(keys?.clientId && keys?.clientSecret && keys?.refreshToken)
-}
-
-/** Signed GET against the Data API. */
-export async function youtubeGet(path, params, ns) {
-  const keys = await youtubeKeys(ns)
-  if (!hasYoutubeKeys(keys)) throw new Error('YouTube not connected')
-  const res = await fetch(`${API}/${path}?${new URLSearchParams(params)}`, {
-    headers: { Authorization: `Bearer ${await accessToken(keys)}` },
-  })
-  if (!res.ok) throw new Error(await youtubeError(res))
-  return res.json()
 }
 
 /** Hook-based feed title with a seeded pattern wrapper (≤100 chars). */
@@ -79,29 +52,6 @@ function youtubeTags(quote, { weekReview = false } = {}) {
     ? ['BeBetterYou', 'motivation', 'Shorts', 'WeekInReview']
     : ['BeBetterYou', 'motivation', 'Shorts']
   return [...base, ...(quote?.tags || [])].slice(0, 15)
-}
-
-async function accessToken(keys) {
-  const res = await fetch(TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: keys.clientId,
-      client_secret: keys.clientSecret,
-      refresh_token: keys.refreshToken,
-      grant_type: 'refresh_token',
-    }),
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok || !data.access_token) {
-    throw new Error(data.error_description || data.error || 'YouTube token refresh failed')
-  }
-  return data.access_token
-}
-
-async function youtubeError(res) {
-  const data = await res.json().catch(() => ({}))
-  return data.error?.message || data.error?.errors?.[0]?.message || `YouTube upload failed (${res.status})`
 }
 
 async function setThumbnail(token, videoId, jpeg) {
