@@ -15,12 +15,12 @@ export async function shalAlerts(now = Date.now()) {
   const linkedin = await getIntegration('shal-linkedin')
   const days = linkedin?.extras?.expiresAt ? Math.ceil((Date.parse(linkedin.extras.expiresAt) - now) / 864e5) : null
   if (linkedin?.accessToken && days !== null && days <= 7) {
-    out.push({ variant: days > 0 ? 'warn' : 'danger', label: 'LinkedIn', text: days > 0 ? `Your LinkedIn sign-in ends in ${days} day${days === 1 ? '' : 's'}. Press Reconnect` : 'Your LinkedIn sign-in has expired. Press Reconnect', href: POST })
+    out.push({ variant: days > 0 ? 'warn' : 'danger', label: 'LinkedIn', text: days > 0 ? `Your LinkedIn sign-in ends in ${days} day${days === 1 ? '' : 's'}. Press Reconnect` : 'Your LinkedIn sign-in has expired. Press Reconnect', href: `${POST}#accounts` })
   }
 
   await connectDB()
   const failed = await ShalSocialPost.countDocuments({ status: 'failed', createdAt: { $gte: new Date(now - 7 * 864e5) } })
-  if (failed) out.push({ variant: 'danger', label: 'Post', text: `${failed} personal post${failed === 1 ? '' : 's'} failed. Retry from the Post page`, href: POST })
+  if (failed) out.push({ variant: 'danger', label: 'Post', text: `${failed} personal post${failed === 1 ? '' : 's'} failed. Open it to retry`, href: '/dashboard/shal/content' })
 
   // A post every day: 24 hours ahead, flag tomorrow's 8 pm run if nothing is scheduled for it.
   const tomorrow = runAtFor(bdDate(new Date(now + 864e5)))

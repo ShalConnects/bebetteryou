@@ -20,6 +20,7 @@ const editor = {
   post: (post) => <PostDetail post={post} />,
 }
 
+const POST_LINKS = { 'New post': '/dashboard/shal/post', Drafts: '/dashboard/shal/post#drafts', Accounts: '/dashboard/shal/post#accounts' }
 const HISTORY_SHOWN = 10
 const historyRow = (row) => <ContentRow key={row.item.id} {...row} note={formatScheduleWhen(row.at)} editor={editor} />
 
@@ -55,9 +56,11 @@ export default async function ShalContent({ searchParams }) {
             <Button asChild variant="outline" size="sm">
               <Link href={past ? '/dashboard/shal/content' : '/dashboard/shal/content?past=1'}>{past ? 'Hide past days' : '◀ Last 14 days'}</Link>
             </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/dashboard/shal/post">New post</Link>
-            </Button>
+            {Object.entries(POST_LINKS).map(([label, href]) => (
+              <Button key={label} asChild variant="outline" size="sm">
+                <Link href={href}>{label}</Link>
+              </Button>
+            ))}
             <PanelButton id="video" label="Add video">
               <VideoForm />
             </PanelButton>

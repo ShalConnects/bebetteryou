@@ -97,7 +97,7 @@ export default async function ShalToday() {
             )}
           </DashPanel>
 
-          <DashPanel title="Posting" description="Latest personal posts." action={open('/dashboard/shal/post')}>
+          <DashPanel title="Posting" description="Latest personal posts." action={open('/dashboard/shal/content')}>
             {posts.value ? (
               <ul className="space-y-2 text-sm">
                 {posts.value.slice(0, 5).map((p) => (

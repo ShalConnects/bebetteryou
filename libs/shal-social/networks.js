@@ -10,6 +10,12 @@ export const FIELDS = {
 /** Scheduled posts go out in the daily cron run: 14:00 UTC (8 pm Bangladesh) on `date` (YYYY-MM-DD). */
 export const runAtFor = (date) => `${date}T14:00:00Z`
 
+/** "LinkedIn: posted · X: Token expired": how a post went on each network. */
+export const outcome = (results) =>
+  Object.entries(results || {})
+    .map(([net, r]) => `${NETWORKS[net]}: ${r.ok ? 'posted' : r.error}`)
+    .join(' · ')
+
 const day = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Dhaka' })
 const LABEL = { draft: 'Draft', running: 'Posting now', done: 'Posted', failed: 'Failed' }
 

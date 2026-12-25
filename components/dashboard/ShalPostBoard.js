@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { DashError, DashPanel } from '@/components/dashboard/ui'
 import { toast } from '@/components/dashboard/toast'
-import PostCalendar from '@/components/dashboard/shal/PostCalendar'
+import { postApi } from '@/components/dashboard/shal/post-api'
+import { adminDays } from '@/libs/dashboard-ops'
 import { adapt, SEP, xLength } from '@/libs/shal-social/adapt'
-import { FIELDS, NETWORKS, postWhen, runAtFor } from '@/libs/shal-social/networks'
+import { FIELDS, NETWORKS, outcome, runAtFor } from '@/libs/shal-social/networks'
 
 const NETS = Object.keys(NETWORKS)
 const CONNECT_URL = { linkedin: '/api/social/linkedin/callback', x: '/api/social/x/callback?for=shal', facebook: '/api/social/facebook/callback' }
@@ -17,18 +18,6 @@ const CONNECT_NOTE = {
   state: 'That sign-in expired. Try again.',
 }
 const field = 'w-full'
-
-async function api(body) {
-  const res = await fetch(
-    '/api/shal-social',
-    body
-      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body) }
-      : { credentials: 'same-origin', cache: 'no-store' }
-  )
-  const data = await res.json()
-  if (!res.ok) throw new Error(data.error || 'Request failed')
-  return data
-}
 
 /** Any image → a JPEG of at most 1600px, small enough to send in one request. */
 function toJpeg(file, max = 1600) {
@@ -48,11 +37,6 @@ function toJpeg(file, max = 1600) {
   })
 }
 
-const outcome = (results) =>
-  Object.entries(results || {})
-    .map(([net, r]) => `${NETWORKS[net]}: ${r.ok ? 'posted' : r.error}`)
-    .join(' · ')
-
 export default function ShalPostBoard() {
   const [data, setData] = useState(null)
   const [text, setText] = useState('')
@@ -67,7 +51,7 @@ export default function ShalPostBoard() {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
 
-  const load = useCallback(() => api().then(setData).catch((e) => setError(e.message)), [])
+  const load = useCallback(() => postApi().then(setData).catch((e) => setError(e.message)), [])
   useEffect(() => {
     load()
     // Back from a network's sign-in page: say how it went, then tidy the address bar.
@@ -80,6 +64,12 @@ export default function ShalPostBoard() {
     }
   }, [load])
 
+  // From Content's Drafts and Accounts buttons: go to that section once the page has filled in.
+  const loaded = Boolean(data)
+  useEffect(() => {
+    if (loaded) document.getElementById(window.location.hash.slice(1))?.scrollIntoView()
+  }, [loaded])
+
   // From the Content calendar: `?date=` starts a post for that day, `?edit=` opens a scheduled one.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
@@ -90,7 +80,6 @@ export default function ShalPostBoard() {
 
 
   const drafts = (data?.posts || []).filter((p) => p.status === 'draft')
-  const history = (data?.posts || []).filter((p) => p.status !== 'draft')
 
   const adapted = useMemo(() => adapt(text, { linkInPost }), [text, linkInPost])
   const reset = () => {
@@ -111,7 +100,7 @@ export default function ShalPostBoard() {
     setError('')
     toast('')
     try {
-      const res = await api(body)
+      const res = await postApi(body)
       done?.(res)
       await load()
     } catch (e) {
@@ -289,7 +278,14 @@ export default function ShalPostBoard() {
               <input type="radio" checked={later} onChange={() => setLater(true)} /> Schedule
             </label>
             {later ? (
-              <span className="text-muted-foreground">{date ? postWhen({ status: 'pending', runAt: `${date}T14:00:00Z` }) : 'Pick a day in the calendar below'}</span>
+              <input
+                type="date"
+                aria-label="Day to post"
+                value={date}
+                min={adminDays(2).find(({ key }) => new Date(runAtFor(key)) > new Date())?.key}
+                onChange={(e) => setDate(e.target.value)}
+                className="[color-scheme:dark]"
+              />
             ) : null}
             <button type="button" className="btn" disabled={Boolean(busy) || (later && !date)} onClick={submit}>
               {busy === 'post' ? 'Posting…' : later ? (draftId ? 'Save changes' : 'Schedule') : `Post to ${chosen.map((n) => NETWORKS[n]).join(', ')}`}
@@ -299,11 +295,7 @@ export default function ShalPostBoard() {
         </DashPanel>
       ) : null}
 
-      <DashPanel title="Next 14 days" description="Click a day to write a post for it, or a scheduled post to edit or move it.">
-        <PostCalendar posts={history} selected={later ? date : ''} onDay={pickDay} onPost={openDraft} />
-      </DashPanel>
-
-      {drafts.length ? (
+      <section id="drafts">
         <DashPanel title="Drafts" description="Saved to finish later. Open one to edit, schedule or post it.">
           <ul className="space-y-2 text-sm">
             {drafts.map((p) => (
@@ -320,137 +312,83 @@ export default function ShalPostBoard() {
               </li>
             ))}
           </ul>
+          {drafts.length ? null : <p className="text-sm text-muted-foreground">No drafts.</p>}
         </DashPanel>
-      ) : null}
+      </section>
 
-      <DashPanel title="Posted and scheduled" description="Last 20, newest first. Links open the post on each network. History older than 90 days is removed automatically.">
-        {history.length ? (
-          <ul className="space-y-3 text-sm">
-            {history.map((p) => (
-              <li key={p.id} className="rounded-md border border-border p-3">
-                <p className="text-foreground">{p.text}</p>
-                <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
-                  <span className={p.status === 'failed' ? 'text-red-300' : ''}>{postWhen(p)}</span>
-                  {p.networks.map((net) => {
-                    const r = p.results[net]
-                    const label = `${r ? (r.ok ? '✓' : '✕') : '·'} ${NETWORKS[net]}`
-                    return r?.url ? (
-                      <a key={net} href={r.url} target="_blank" rel="noreferrer" className="underline hover:text-foreground">
-                        {label}
-                      </a>
-                    ) : (
-                      <span key={net}>{label}</span>
-                    )
-                  })}
-                </p>
-                {Object.entries(p.results)
-                  .filter(([, r]) => !r.ok || r.warn)
-                  .map(([net, r]) => (
-                    <p key={net} className="text-xs text-red-300">
-                      {NETWORKS[net]}: {r.ok ? `link comment failed: ${r.warn}` : r.error}
-                    </p>
-                  ))}
-                <div className="mt-2 flex gap-2">
-                  {p.status === 'failed' ? (
-                    <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => run(`retry-${p.id}`, { action: 'retry', id: p.id })}>
-                      Retry failed
-                    </button>
-                  ) : null}
-                  {p.status === 'failed' ? (
-                    <button type="button" className="btn btn-outline" disabled={Boolean(busy)} onClick={() => run(`mark-${p.id}`, { action: 'mark-posted', id: p.id, url: window.prompt('Posted it by hand? Paste its link (optional).') || '' })}>
-                      Mark as posted
-                    </button>
-                  ) : null}
-                  {p.status === 'pending' ? (
-                    <button type="button" className="btn btn-outline" disabled={Boolean(busy)} onClick={() => openDraft(p.id)}>
-                      Edit
-                    </button>
-                  ) : null}
-                  {p.status === 'pending' || p.status === 'failed' ? (
-                    <button type="button" className="btn btn-danger" disabled={Boolean(busy)} onClick={() => run(`cancel-${p.id}`, { action: 'cancel', id: p.id })}>
-                      {p.status === 'failed' ? 'Remove' : 'Cancel'}
-                    </button>
-                  ) : null}
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-muted-foreground">Nothing posted yet.</p>
-        )}
-      </DashPanel>
-
-      <DashPanel title="Connect your accounts" description="Sign in as the right account on each network. Your own, kept apart from BeBetterYou's. LinkedIn sign-ins last about 60 days.">
-        <div className="space-y-5">
-          {NETS.map((net) => {
-            const acct = data?.accounts?.[net]
-            const days = acct?.expiresAt ? Math.ceil((new Date(acct.expiresAt) - Date.now()) / 864e5) : null
-            return (
-              <div key={net} className="space-y-2">
-                <p className="text-sm font-medium">
-                  {NETWORKS[net]}{' '}
-                  <span className="text-xs font-normal text-muted-foreground">
-                    {acct?.connected
-                      ? acct.shared
-                        ? "connected (using BeBetterYou's X account)"
-                        : `connected${acct.label ? ` as ${acct.label}` : ''}${days !== null ? (days > 0 ? ` · ${days} days left` : ' · expired') : ''}`
-                      : acct?.pages?.length
-                        ? 'choose a Page'
-                        : 'not connected'}
-                  </span>
-                </p>
-                {acct?.lastError ? <p className="text-xs text-red-300">Last error: {acct.lastError}</p> : null}
-                {acct?.connected && !acct.shared && (days !== null && days <= 7 ? true : Boolean(acct.lastError)) ? (
-                  <p className="text-xs text-amber-300">
-                    {days !== null && days <= 7 ? `This sign-in ${days > 0 ? `ends in ${days} day${days === 1 ? '' : 's'}` : 'has expired'}.` : 'The last post failed.'} Press Reconnect, log in again, and it is fixed.
+      <section id="accounts">
+        <DashPanel title="Connect your accounts" description="Sign in as the right account on each network. Your own, kept apart from BeBetterYou's. LinkedIn sign-ins last about 60 days.">
+          <div className="space-y-5">
+            {NETS.map((net) => {
+              const acct = data?.accounts?.[net]
+              const days = acct?.expiresAt ? Math.ceil((new Date(acct.expiresAt) - Date.now()) / 864e5) : null
+              return (
+                <div key={net} className="space-y-2">
+                  <p className="text-sm font-medium">
+                    {NETWORKS[net]}{' '}
+                    <span className="text-xs font-normal text-muted-foreground">
+                      {acct?.connected
+                        ? acct.shared
+                          ? "connected (using BeBetterYou's X account)"
+                          : `connected${acct.label ? ` as ${acct.label}` : ''}${days !== null ? (days > 0 ? ` · ${days} days left` : ' · expired') : ''}`
+                        : acct?.pages?.length
+                          ? 'choose a Page'
+                          : 'not connected'}
+                    </span>
                   </p>
-                ) : null}
-                <div className="flex flex-wrap items-center gap-2">
-                  <a className="btn btn-outline" href={CONNECT_URL[net]}>
-                    {acct?.connected && !acct.shared ? 'Reconnect' : `Connect ${NETWORKS[net]}`}
-                  </a>
-                  {acct?.pages?.length > 1 ? (
-                    <select
-                      className={`${field} sm:w-64`}
-                      value=""
-                      disabled={Boolean(busy)}
-                      onChange={(e) => e.target.value && run('page', { action: 'pick-page', pageId: e.target.value }, (res) => setData((d) => ({ ...d, accounts: res.accounts })))}
-                    >
-                      <option value="">{acct.connected ? `Page: ${acct.label} (change)` : 'Choose your Page…'}</option>
-                      {acct.pages.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </select>
+                  {acct?.lastError ? <p className="text-xs text-red-300">Last error: {acct.lastError}</p> : null}
+                  {acct?.connected && !acct.shared && (days !== null && days <= 7 ? true : Boolean(acct.lastError)) ? (
+                    <p className="text-xs text-amber-300">
+                      {days !== null && days <= 7 ? `This sign-in ${days > 0 ? `ends in ${days} day${days === 1 ? '' : 's'}` : 'has expired'}.` : 'The last post failed.'} Press Reconnect, log in again, and it is fixed.
+                    </p>
                   ) : null}
-                </div>
-                <details className="text-xs text-muted-foreground">
-                  <summary className="cursor-pointer">Advanced: paste keys instead</summary>
-                  <div className="mt-2 space-y-2">
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      {FIELDS[net].map(([key, label]) => (
-                        <input
-                          key={key}
-                          type="password"
-                          autoComplete="off"
-                          placeholder={label}
-                          value={keys[`${net}.${key}`] || ''}
-                          onChange={(e) => setKeys((k) => ({ ...k, [`${net}.${key}`]: e.target.value }))}
-                          className={field}
-                        />
-                      ))}
-                    </div>
-                    <button type="button" className="btn btn-outline" disabled={Boolean(busy)} onClick={() => save(net)}>
-                      {busy === `save-${net}` ? 'Saving…' : 'Save'}
-                    </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <a className="btn btn-outline" href={CONNECT_URL[net]}>
+                      {acct?.connected && !acct.shared ? 'Reconnect' : `Connect ${NETWORKS[net]}`}
+                    </a>
+                    {acct?.pages?.length > 1 ? (
+                      <select
+                        className={`${field} sm:w-64`}
+                        value=""
+                        disabled={Boolean(busy)}
+                        onChange={(e) => e.target.value && run('page', { action: 'pick-page', pageId: e.target.value }, (res) => setData((d) => ({ ...d, accounts: res.accounts })))}
+                      >
+                        <option value="">{acct.connected ? `Page: ${acct.label} (change)` : 'Choose your Page…'}</option>
+                        {acct.pages.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </select>
+                    ) : null}
                   </div>
-                </details>
-              </div>
-            )
-          })}
-        </div>
-      </DashPanel>
+                  <details className="text-xs text-muted-foreground">
+                    <summary className="cursor-pointer">Advanced: paste keys instead</summary>
+                    <div className="mt-2 space-y-2">
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {FIELDS[net].map(([key, label]) => (
+                          <input
+                            key={key}
+                            type="password"
+                            autoComplete="off"
+                            placeholder={label}
+                            value={keys[`${net}.${key}`] || ''}
+                            onChange={(e) => setKeys((k) => ({ ...k, [`${net}.${key}`]: e.target.value }))}
+                            className={field}
+                          />
+                        ))}
+                      </div>
+                      <button type="button" className="btn btn-outline" disabled={Boolean(busy)} onClick={() => save(net)}>
+                        {busy === `save-${net}` ? 'Saving…' : 'Save'}
+                      </button>
+                    </div>
+                  </details>
+                </div>
+              )
+            })}
+          </div>
+        </DashPanel>
+      </section>
     </>
   )
 }
