@@ -25,6 +25,12 @@ const tabs = [
   ['fix', 'Needs fixing'],
   ['history', 'History'],
 ]
+const legend = [
+  ['Card posted', { id: 'instagram', ok: true }],
+  ['Ray video instead', { id: 'instagram', ok: true, ray: true }],
+  ['In queue', { id: 'x', queued: true }],
+  ['Failed', { id: 'pinterest', ok: false }],
+]
 const empty = {
   fix: 'Nothing failed recently.',
   history: 'No posts yet.',
@@ -40,24 +46,21 @@ export default function ScheduleBoard({ initial = [], postsBySlug: initialPosts 
   const router = useRouter()
 
   async function onRetry(row) {
-    const nets = failedResults(row, postsBySlug).map((f) => f.id)
-    if (!nets.length) return
+    const open = failedResults(row, postsBySlug)
+    if (!open.length) return
+    const nets = open.filter((f) => !f.ray).map((f) => f.id)
     setBusyId(row.id)
     setError('')
     try {
-      const res = await fetch('/api/social/post', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug: row.slug, networks: nets }),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Retry failed')
-      const nextResults = data.results || []
+      const nextResults = [
+        ...(nets.length ? (await post({ slug: row.slug, networks: nets })).results || [] : []),
+        ...(open.some((f) => f.ray) ? (await post({ ray: true, repost: true, slug: row.slug })).ray.results.map((r) => ({ ...r, ray: true })) : []),
+      ]
       const merged = mergeResults(row.results, nextResults)
       const nextPosts = {
         ...(postsBySlug[row.slug] || {}),
         ...Object.fromEntries(
-          nextResults.filter((r) => r.ok).map((r) => [r.id, { ok: true, error: '', manual: false }]),
+          nextResults.filter((r) => r.ok && !r.ray).map((r) => [r.id, { ok: true, error: '', manual: false }]),
         ),
       }
       const stillOpen = failedResults(
@@ -119,6 +122,14 @@ export default function ScheduleBoard({ initial = [], postsBySlug: initialPosts 
           ))}
         </div>
       </div>
+      <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
+        {legend.map(([label, result]) => (
+          <span key={label} className="flex items-center gap-1.5">
+            <SharedOn results={[result]} />
+            {label}
+          </span>
+        ))}
+      </div>
       {error ? <p className="text-sm text-red-400">{error}</p> : null}
 
       {list.length ? (
@@ -130,11 +141,11 @@ export default function ScheduleBoard({ initial = [], postsBySlug: initialPosts 
             const href = manageQuotesHref({
               quote: row.slug,
               section: 'cards',
-              retry: failed.map((n) => n.id),
+              retry: failed.filter((n) => !n.ray).map((n) => n.id),
             })
             return (
               <li key={row.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-                <Link href={href} className="flex min-w-0 flex-1 items-center gap-3 hover:text-foreground">
+                <Link href={href} className="flex min-w-0 flex-1 items-center gap-3 hover:text-foreground max-sm:basis-full">
                   {covers[row.slug] ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -153,14 +164,14 @@ export default function ScheduleBoard({ initial = [], postsBySlug: initialPosts 
                 </Link>
                 <SharedOn
                   networks={row.networks}
-                  results={nets.filter((n) => n.state !== 'waiting').map((n) => ({ id: n.id, ok: n.state === 'ok', url: n.url, error: n.error }))}
+                  results={nets.filter((n) => n.state !== 'waiting').map((n) => ({ id: n.id, ok: n.state === 'ok', queued: n.state === 'queued', ray: n.ray, url: n.url, error: n.error }))}
                 />
-                <Badge variant={variant}>{label}</Badge>
+                <Badge variant={variant}>{failed.length ? `${failed.length} failed` : label}</Badge>
                 {/* Fixed-width action slot keeps status badges in one column. */}
-                <span className="flex justify-end sm:w-24">
+                <span className="flex justify-end sm:w-32">
                   {failed.length ? (
                     <Button size="sm" disabled={busyId === row.id} onClick={() => onRetry(row)}>
-                      {busyId === row.id ? 'Retrying…' : `Retry ${failed.length}`}
+                      {busyId === row.id ? 'Retrying…' : failed.every((n) => n.ray) ? 'Post to the rest' : `Retry ${failed.length}`}
                     </Button>
                   ) : null}
                 </span>
@@ -189,6 +200,13 @@ export default function ScheduleBoard({ initial = [], postsBySlug: initialPosts 
       ) : null}
     </div>
   )
+}
+
+async function post(body) {
+  const res = await fetch('/api/social/post', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.error || 'Retry failed')
+  return data
 }
 
 function mergeResults(prev = [], next = []) {

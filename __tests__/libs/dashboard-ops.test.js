@@ -7,6 +7,7 @@ import {
   nextRunDay,
   coveredDays,
   slotStatus,
+  withRayResults,
   networkLastActivity,
   scheduleFailures,
   upcomingPending,
@@ -103,5 +104,20 @@ describe('calendar helpers', () => {
     expect(networkStates(row).map((n) => n.state)).toEqual(['ok', 'failed', 'waiting'])
     expect(networkStates(row, { a: { y: { ok: true } } })[1].state).toBe('ok')
     expect(networkStates(row, { a: { x: { ok: true, url: 'https://x.test/1' } } })[0].url).toBe('https://x.test/1')
+  })
+})
+
+describe('withRayResults', () => {
+  it("shows Ray's video on the networks that skipped the card, and X in its queue", () => {
+    const card = { slug: 'a', status: 'done', networks: ['pinterest', 'youtube', 'x', 'bluesky'], results: [{ id: 'bluesky', ok: true }] }
+    const [row, plain] = withRayResults([card, { ...card, slug: 'b' }], { a: { results: [{ id: 'youtube', ok: true }, { id: 'pinterest', ok: false, error: 'timed out' }] } })
+    expect(networkStates(row).map((n) => [n.id, n.state, n.ray])).toEqual([
+      ['pinterest', 'failed', true],
+      ['youtube', 'ok', true],
+      ['x', 'queued', false],
+      ['bluesky', 'ok', false],
+    ])
+    expect(slotStatus(row, Date.now(), {})).toBe('partial')
+    expect(plain.results).toHaveLength(1)
   })
 })

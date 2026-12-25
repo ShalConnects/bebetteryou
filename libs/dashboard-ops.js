@@ -1,5 +1,14 @@
 /** Shared schedule/ops helpers for admin dashboard (pure). */
+import { serialNetworks } from '@/config/social'
 import { nextPostDate, slotOnDate } from '@/libs/social/post-slot'
+
+/** On Ray days his video goes out instead of the card: put its results (`ray: true`) on the card's row, beside the card's own. */
+export const withRayResults = (rows, rays) =>
+  rows.map((row) => {
+    const own = row.results || []
+    const results = (rays[row.slug]?.results || []).filter((r) => !own.some((o) => o.id === r.id)).map((r) => ({ ...r, ray: true }))
+    return results.length ? { ...row, results: [...own, ...results], networks: [...new Set([...(row.networks || []), ...results.map((r) => r.id)])] } : row
+  })
 
 /** Failures still open — hide networks that later succeeded for this slug (post log). */
 export function failedResults(row, postsBySlug) {
@@ -110,14 +119,14 @@ export const slotBadges = {
   running: ['warn', 'Posting'],
 }
 
-/** Per-network outcome for one row: `ok` (cron or a later post), `failed`, or `waiting`. */
+/** Per-network outcome for one row: `ok` (cron or a later post), `failed`, `queued` (X posts from its own queue) or `waiting`. `ray` = his video, not the card. */
 export function networkStates(row, postsBySlug = {}) {
   const posted = postsBySlug[row.slug] || {}
   const results = Object.fromEntries((row.results || []).map((r) => [r.id, r]))
   return (row.networks || []).map((id) => {
     const r = results[id]
-    const state = posted[id]?.ok || r?.ok ? 'ok' : r?.ok === false ? 'failed' : 'waiting'
-    return { id, state, error: state === 'failed' ? r.error || 'Failed' : '', url: posted[id]?.url || r?.url || '' }
+    const state = posted[id]?.ok || r?.ok ? 'ok' : r?.ok === false ? 'failed' : row.status === 'done' && serialNetworks.includes(id) ? 'queued' : 'waiting'
+    return { id, state, ray: Boolean(r?.ray && !posted[id]?.ok), error: state === 'failed' ? r.error || 'Failed' : '', url: posted[id]?.url || r?.url || '' }
   })
 }
 

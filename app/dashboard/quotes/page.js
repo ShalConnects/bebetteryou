@@ -33,7 +33,9 @@ import { ytTrends } from '@/config/yt-trends'
 import { readIdeas } from '@/libs/ideas/store'
 import { ytChatIdeas } from '@/libs/yt-trends/plan'
 import { fridayWeekRange, pickWeekReviewQuotes, publicRange } from '@/libs/week-review'
+import { withRayResults } from '@/libs/dashboard-ops'
 import { rayBoard } from '@/libs/ray/plan'
+import { readRays } from '@/libs/ray/store'
 import { readTrends } from '@/libs/trends/store'
 import { resolveTelegramKeys } from '@/libs/integrations/credentials'
 import { networkStatus, postDaysLabel } from '@/config/social'
@@ -59,7 +61,7 @@ export default async function AdminQuotesPage({ searchParams }) {
   await requireAdminPage()
   const params = (await searchParams) || {}
   const quotes = await readQuotes()
-  const [schedules, ray, trends, tasks, { alertChats }, lane, themeOptions, week] = await Promise.all([
+  const [schedules, ray, trends, tasks, { alertChats }, lane, themeOptions, week, rays] = await Promise.all([
     listAllSchedules({ limit: 100 }),
     rayBoard(),
     readTrends(),
@@ -68,6 +70,7 @@ export default async function AdminQuotesPage({ searchParams }) {
     laneProps(quotes),
     scriptureThemeOptions(),
     pickWeekReviewQuotes(quotes, fridayWeekRange()),
+    readRays(),
   ])
   const yt = ytChatIdeas(await readIdeas())
   const chats = yt.filter((i) => i.day)
@@ -167,8 +170,8 @@ export default async function AdminQuotesPage({ searchParams }) {
           openTrend={params.trend}
         />
       </DashPanel>
-      <DashPanel title="Queue & history" description="Green posted, red failed, grey waiting — per network.">
-        <ScheduleBoard initial={schedules} postsBySlug={postsBySlug} covers={Object.fromEntries(quotes.map((q) => [q.slug, q.src]))} />
+      <DashPanel title="Queue & history" description="Where each card went, per network.">
+        <ScheduleBoard initial={withRayResults(schedules, rays)} postsBySlug={postsBySlug} covers={Object.fromEntries(quotes.map((q) => [q.slug, q.src]))} />
       </DashPanel>
     </DashPage>
   )
