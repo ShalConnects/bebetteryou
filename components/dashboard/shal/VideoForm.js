@@ -1,12 +1,13 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { DashError, fieldClass } from '@/components/dashboard/ui'
 import { copy } from '@/components/dashboard/FableBoard'
 import { toast } from '@/components/dashboard/toast'
 import { Button } from '@/components/ui/button'
 import { usePanel } from '@/components/ui/sheet'
-import { STAGES, VIDEO_TASKS } from '@/libs/shal-content/plan'
+import { STAGES, VIDEO_TASKS, videoPosts } from '@/libs/shal-content/plan'
 
 const field = `w-full ${fieldClass}`
 /** Bangladesh wall time ("2027-01-02T20:00") ↔ ISO instant. */
@@ -87,6 +88,16 @@ export default function VideoForm({ video, day }) {
           </label>
         ))}
       </div>
+      {video && videoPosts(video).length ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <span>Posts about it</span>
+          {videoPosts(video).map(({ label, ...post }) => (
+            <Button key={label} asChild size="sm" variant="outline">
+              <Link href={`/dashboard/shal/post?${new URLSearchParams(post)}`}>{label}</Link>
+            </Button>
+          ))}
+        </div>
+      ) : null}
       <div className="flex gap-2">
         <Button disabled={busy || !v.title.trim()} onClick={() => send(v, 'Video saved')}>
           {busy ? 'Saving…' : 'Save'}

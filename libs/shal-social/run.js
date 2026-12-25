@@ -7,7 +7,7 @@ import { postX } from '@/libs/social/providers/x'
 import { adapt, SEP } from './adapt'
 import { resolveXKeys } from '@/libs/integrations/credentials'
 import { hasXKeys } from '@/libs/social/oauth'
-import { FIELDS, NETWORKS, runAtFor } from './networks'
+import { ACCOUNTS, FIELDS, NETWORKS, runAtFor } from './networks'
 
 /** Personal accounts are saved under this prefix, apart from BeBetterYou's. */
 const NS = 'shal-'
@@ -40,11 +40,11 @@ const posters = {
 /** Connected = every field the network needs is saved (LinkedIn's member ID is read from its token). */
 export async function accountStatus() {
   const out = {}
-  for (const net of Object.keys(NETWORKS)) {
+  for (const net of Object.keys(ACCOUNTS)) {
     const doc = await getIntegration(NS + net)
     const has = (key) => Boolean(key === 'accessToken' ? doc?.accessToken : doc?.extras?.[key])
     out[net] = {
-      connected: FIELDS[net].every(([key]) => has(key) || (net === 'linkedin' && key === 'memberId')),
+      connected: net === 'youtube' ? Boolean(doc?.refreshToken) : FIELDS[net].every(([key]) => has(key) || (net === 'linkedin' && key === 'memberId')),
       lastError: doc?.lastError || '',
       lastOkAt: doc?.lastOkAt || null,
       // Who it is signed in as (never the tokens), when the sign-in recorded it.
@@ -131,10 +131,10 @@ export async function listPosts() {
   return [...(await find('draft')), ...history].map(publicPost)
 }
 
-/** Everything scheduled, posted or failed that history still holds (90 days), oldest first, for the content calendar. */
+/** Everything scheduled, posted or failed that history still holds (90 days), oldest first and with its whole text, for the content calendar. */
 export async function calendarPosts() {
   await connectDB()
-  return (await ShalSocialPost.find({ status: { $ne: 'draft' } }, { image: 0 }).sort({ runAt: 1 }).lean()).map(publicPost)
+  return (await ShalSocialPost.find({ status: { $ne: 'draft' } }, { image: 0 }).sort({ runAt: 1 }).lean()).map((row) => ({ ...publicPost(row), fullText: row.text }))
 }
 
 /** Posts now, or saves for the daily 14:00 UTC run when `runAt` is given. */
@@ -265,6 +265,12 @@ export async function markPosted(id, url = '') {
     await markIntegrationOk(NS + net)
   }
   return publicPost(await ShalSocialPost.findByIdAndUpdate(id, { $set: { results, status: 'done' } }, { new: true }).lean())
+}
+
+/** Ticks (or unticks) a post as shared on YouTube by hand. */
+export async function markYoutube(id, ok) {
+  await connectDB()
+  await ShalSocialPost.updateOne({ _id: id }, ok ? { $set: { 'results.youtube': { ok: true, manual: true } } } : { $unset: { 'results.youtube': '' } })
 }
 
 /** A post still waiting for its date can be cancelled; a failed one can be removed from the list. */

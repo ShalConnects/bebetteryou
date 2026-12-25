@@ -1,4 +1,4 @@
-import { calendarDays, contentByDay, contentHistory, contentTodos, videoBadge } from '@/libs/shal-content/plan'
+import { calendarDays, contentByDay, contentHistory, contentTodos, videoBadge, videoPosts, withYoutube } from '@/libs/shal-content/plan'
 
 const now = Date.parse('2026-12-24T10:00:00Z')
 const video = (o) => ({ id: 'v', title: 'Pan', stage: 'scheduled', publishAt: '2026-12-26T14:00:00Z', done: {}, ...o })
@@ -39,6 +39,22 @@ describe('ShalConnects content calendar', () => {
       now
     )
     expect(history.map((r) => r.text)).toEqual(['Failed', 'Live one', 'Sent'])
+  })
+
+  it('goes by what YouTube says: its date, its real state, or a problem to look at', () => {
+    expect(withYoutube(video(), { privacyStatus: 'private', publishAt: '2026-12-28T14:00:00Z' })).toMatchObject({ stage: 'scheduled', publishAt: '2026-12-28T14:00:00Z' })
+    expect(withYoutube(video(), { privacyStatus: 'public' }).stage).toBe('live')
+    const lost = withYoutube(video(), undefined)
+    expect(videoBadge(lost, now)).toEqual(['danger', 'Check YouTube'])
+    expect(contentTodos({ videos: [lost] }, now)[0].text).toBe('Pan: not found on YouTube')
+  })
+
+  it('offers a teaser the day before without the private link, and a launch post with it the day after', () => {
+    const [teaser, launch] = videoPosts(video({ link: 'https://youtu.be/abc' }), now)
+    expect([teaser.date, launch.date]).toEqual(['2026-12-25', '2026-12-27'])
+    expect(teaser.text).not.toContain('youtu.be')
+    expect(launch.text).toContain('https://youtu.be/abc')
+    expect(videoPosts(video({ publishAt: '2026-12-20T14:00:00Z' }), now)).toEqual([])
   })
 
   it('lists only what needs a hand', () => {

@@ -4,8 +4,9 @@ import { NextResponse } from 'next/server'
 import { requireAdmin } from '@/libs/auth-helpers'
 import { saveIntegration } from '@/libs/integrations/store'
 import { pinterestPublicOrigin as publicOrigin } from '@/libs/social/pinterest-oauth'
+import { exchangeYoutubeCode, googleYoutubeAuthUrl, youtubeClient } from '@/libs/social/youtube-oauth'
 
-/** "Connect LinkedIn / Facebook": sign in on the network, and the token is saved for the personal (`shal-`) account. */
+/** "Connect LinkedIn / Facebook / YouTube": sign in on the network, and the token is saved for the personal (`shal-`) account. */
 export const NS = 'shal-'
 const COOKIE = 'shal_connect'
 const FB = 'https://graph.facebook.com/v21.0'
@@ -14,6 +15,7 @@ const env = (name) => String(process.env[name] || '').trim()
 export const apps = {
   linkedin: () => ({ id: env('LINKEDIN_CLIENT_ID'), secret: env('LINKEDIN_CLIENT_SECRET') }),
   facebook: () => ({ id: env('FACEBOOK_APP_ID') || env('META_APP_ID'), secret: env('FACEBOOK_APP_SECRET') || env('META_APP_SECRET') }),
+  youtube: () => ({ id: youtubeClient().clientId, secret: youtubeClient().clientSecret }),
 }
 
 export const authUrl = {
@@ -29,6 +31,7 @@ export const authUrl = {
         ? { config_id: env('FACEBOOK_CONFIG_ID'), response_type: 'code', override_default_response_type: 'true' }
         : { scope: 'pages_show_list,pages_read_engagement,pages_manage_posts,pages_manage_engagement' }),
     })}`,
+  youtube: ({ id, ...rest }) => googleYoutubeAuthUrl({ clientId: id, ...rest, prompt: 'select_account consent' }),
 }
 
 async function get(url, init) {
@@ -38,7 +41,7 @@ async function get(url, init) {
   return data
 }
 
-/** Trades the sign-in code for what the account needs: `{ accessToken, extras }`. */
+/** Trades the sign-in code for what the account needs: `{ accessToken or refreshToken, extras }`. */
 export const finish = {
   async linkedin({ code, redirectUri }, { id, secret }) {
     const body = new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: redirectUri, client_id: id, client_secret: secret })
@@ -61,7 +64,17 @@ export const finish = {
     const only = pages.length === 1 ? pages[0] : null
     return { accessToken: only?.token || '', extras: { pages, pageId: only?.id || '', pageName: only?.name || '' } }
   },
+
+  async youtube({ code, redirectUri }, { id, secret }) {
+    const token = await exchangeYoutubeCode({ code, redirectUri, clientId: id, clientSecret: secret })
+    const { items: [channel] = [] } = await get('https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true', { headers: { Authorization: `Bearer ${token.access_token}` } })
+    if (!channel) throw new Error('That Google account has no YouTube channel.')
+    return { refreshToken: token.refresh_token, extras: { channelId: channel.id, name: `${channel.snippet.title} (${channel.snippet.customUrl || channel.id})` } }
+  },
 }
+
+/** YouTube returns to BeBetterYou's address too: ours starts with `?for=shal` and comes back with our prefix in `state`. */
+export const isShalSignIn = (url) => url.searchParams.get('for') === 'shal' || Boolean(url.searchParams.get('state')?.startsWith(NS))
 
 /** Both legs of the sign-in on one path: opened bare it starts, and the network returns here with `code`. */
 export async function shalConnect(req, provider) {
@@ -80,7 +93,7 @@ export async function shalConnect(req, provider) {
   const jar = await cookies()
 
   if (!code && !err) {
-    const state = crypto.randomBytes(16).toString('hex')
+    const state = NS + crypto.randomBytes(16).toString('hex')
     jar.set(COOKIE, JSON.stringify({ provider, state }), { httpOnly: true, sameSite: 'lax', secure: origin.startsWith('https'), path: '/', maxAge: 600 })
     return NextResponse.redirect(authUrl[provider]({ id: app.id, redirectUri, state }))
   }
@@ -96,8 +109,8 @@ export async function shalConnect(req, provider) {
   if (saved.provider !== provider || saved.state !== url.searchParams.get('state')) return back('state')
 
   try {
-    const { accessToken, extras } = await finish[provider]({ code, redirectUri }, app)
-    await saveIntegration(NS + provider, { accessToken, extras, lastError: '', lastOkAt: new Date() })
+    const account = await finish[provider]({ code, redirectUri }, app)
+    await saveIntegration(NS + provider, { ...account, lastError: '', lastOkAt: new Date() })
     return back('connected')
   } catch (error) {
     return back('error', error.message)

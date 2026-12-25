@@ -17,14 +17,14 @@ import {
 } from '@/libs/social/youtube-oauth'
 import { saveYoutubeRefreshToken } from '@/libs/social/youtube-store'
 import { xApp, xAuthFinish, xAuthStart, xOauthCookie } from '@/libs/social/x-oauth'
-import { shalConnect } from '@/libs/shal-social/connect'
+import { isShalSignIn, shalConnect } from '@/libs/shal-social/connect'
 import { saveTiktokTokens, tiktokAuthUrl } from '@/libs/social/providers/tiktok'
 import crypto from 'crypto'
 
-/** YouTube + Pinterest + X OAuth return — same public paths as before (`/api/social/youtube|pinterest|x/callback`); LinkedIn + Facebook sign-in for the personal Post page. */
+/** YouTube + Pinterest + X OAuth return — same public paths as before (`/api/social/youtube|pinterest|x/callback`); LinkedIn, Facebook and personal YouTube sign-in for the Post page. */
 export async function GET(req, { params }) {
   const { provider } = await params
-  if (provider === 'youtube') return youtubeCallback(req)
+  if (provider === 'youtube') return isShalSignIn(new URL(req.url)) ? shalConnect(req, provider) : youtubeCallback(req)
   if (provider === 'pinterest') return pinterestCallback(req)
   if (provider === 'x') return xCallback(req)
   if (provider === 'tiktok') return tiktokCallback(req)

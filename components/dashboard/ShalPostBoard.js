@@ -6,10 +6,10 @@ import { toast } from '@/components/dashboard/toast'
 import { postApi } from '@/components/dashboard/shal/post-api'
 import { adminDays } from '@/libs/dashboard-ops'
 import { adapt, SEP, xLength } from '@/libs/shal-social/adapt'
-import { FIELDS, NETWORKS, outcome, runAtFor } from '@/libs/shal-social/networks'
+import { ACCOUNTS, FIELDS, NETWORKS, outcome, runAtFor } from '@/libs/shal-social/networks'
 
 const NETS = Object.keys(NETWORKS)
-const CONNECT_URL = { linkedin: '/api/social/linkedin/callback', x: '/api/social/x/callback?for=shal', facebook: '/api/social/facebook/callback' }
+const CONNECT_URL = { linkedin: '/api/social/linkedin/callback', x: '/api/social/x/callback?for=shal', facebook: '/api/social/facebook/callback', youtube: '/api/social/youtube/callback?for=shal' }
 const CONNECT_NOTE = {
   connected: 'Connected.',
   denied: 'Sign-in was cancelled.',
@@ -57,9 +57,9 @@ export default function ShalPostBoard() {
     // Back from a network's sign-in page: say how it went, then tidy the address bar.
     const q = new URLSearchParams(window.location.search)
     const [net, status] = (q.get('connect') || '').split(':')
-    if (NETWORKS[net]) {
+    if (ACCOUNTS[net]) {
       const note = CONNECT_NOTE[status] || `Could not connect: ${q.get('why') || 'unknown error'}`
-      status === 'connected' ? toast(`${NETWORKS[net]}: ${note}`) : setError(`${NETWORKS[net]}: ${note}`)
+      status === 'connected' ? toast(`${ACCOUNTS[net]}: ${note}`) : setError(`${ACCOUNTS[net]}: ${note}`)
       window.history.replaceState(null, '', window.location.pathname)
     }
   }, [load])
@@ -70,9 +70,10 @@ export default function ShalPostBoard() {
     if (loaded) document.getElementById(window.location.hash.slice(1))?.scrollIntoView()
   }, [loaded])
 
-  // From the Content calendar: `?date=` starts a post for that day, `?edit=` opens a scheduled one.
+  // From the Content calendar: `?date=` starts a post for that day (with `?text=`), `?edit=` opens a scheduled one.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
+    setText(q.get('text') || '')
     if (q.get('date')) pickDay(q.get('date'))
     else if (q.get('edit')) openDraft(q.get('edit'))
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -319,13 +320,13 @@ export default function ShalPostBoard() {
       <section id="accounts">
         <DashPanel title="Connect your accounts" description="Sign in as the right account on each network. Your own, kept apart from BeBetterYou's. LinkedIn sign-ins last about 60 days.">
           <div className="space-y-5">
-            {NETS.map((net) => {
+            {Object.keys(ACCOUNTS).map((net) => {
               const acct = data?.accounts?.[net]
               const days = acct?.expiresAt ? Math.ceil((new Date(acct.expiresAt) - Date.now()) / 864e5) : null
               return (
                 <div key={net} className="space-y-2">
                   <p className="text-sm font-medium">
-                    {NETWORKS[net]}{' '}
+                    {ACCOUNTS[net]}{' '}
                     <span className="text-xs font-normal text-muted-foreground">
                       {acct?.connected
                         ? acct.shared
@@ -344,7 +345,7 @@ export default function ShalPostBoard() {
                   ) : null}
                   <div className="flex flex-wrap items-center gap-2">
                     <a className="btn btn-outline" href={CONNECT_URL[net]}>
-                      {acct?.connected && !acct.shared ? 'Reconnect' : `Connect ${NETWORKS[net]}`}
+                      {acct?.connected && !acct.shared ? 'Reconnect' : `Connect ${ACCOUNTS[net]}`}
                     </a>
                     {acct?.pages?.length > 1 ? (
                       <select
@@ -362,27 +363,29 @@ export default function ShalPostBoard() {
                       </select>
                     ) : null}
                   </div>
-                  <details className="text-xs text-muted-foreground">
-                    <summary className="cursor-pointer">Advanced: paste keys instead</summary>
-                    <div className="mt-2 space-y-2">
-                      <div className="grid gap-2 sm:grid-cols-2">
-                        {FIELDS[net].map(([key, label]) => (
-                          <input
-                            key={key}
-                            type="password"
-                            autoComplete="off"
-                            placeholder={label}
-                            value={keys[`${net}.${key}`] || ''}
-                            onChange={(e) => setKeys((k) => ({ ...k, [`${net}.${key}`]: e.target.value }))}
-                            className={field}
-                          />
-                        ))}
+                  {FIELDS[net] ? (
+                    <details className="text-xs text-muted-foreground">
+                      <summary className="cursor-pointer">Advanced: paste keys instead</summary>
+                      <div className="mt-2 space-y-2">
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          {FIELDS[net].map(([key, label]) => (
+                            <input
+                              key={key}
+                              type="password"
+                              autoComplete="off"
+                              placeholder={label}
+                              value={keys[`${net}.${key}`] || ''}
+                              onChange={(e) => setKeys((k) => ({ ...k, [`${net}.${key}`]: e.target.value }))}
+                              className={field}
+                            />
+                          ))}
+                        </div>
+                        <button type="button" className="btn btn-outline" disabled={Boolean(busy)} onClick={() => save(net)}>
+                          {busy === `save-${net}` ? 'Saving…' : 'Save'}
+                        </button>
                       </div>
-                      <button type="button" className="btn btn-outline" disabled={Boolean(busy)} onClick={() => save(net)}>
-                        {busy === `save-${net}` ? 'Saving…' : 'Save'}
-                      </button>
-                    </div>
-                  </details>
+                    </details>
+                  ) : null}
                 </div>
               )
             })}

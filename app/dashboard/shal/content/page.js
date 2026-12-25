@@ -10,6 +10,7 @@ import { requireAdminPage } from '@/libs/dashboard-auth'
 import { formatScheduleWhen } from '@/libs/dashboard-ops'
 import { calendarDays, contentByDay, contentHistory, contentTodos, videoBadge } from '@/libs/shal-content/plan'
 import { listVideos } from '@/libs/shal-content/store'
+import { checkYoutube } from '@/libs/shal-content/youtube'
 import { calendarPosts } from '@/libs/shal-social/run'
 
 export const metadata = { title: 'ShalConnects Content' }
@@ -30,7 +31,7 @@ export default async function ShalContent({ searchParams }) {
   const past = Boolean((await searchParams)?.past)
   let content
   try {
-    const [videos, posts] = await Promise.all([listVideos(), calendarPosts()])
+    const [videos, posts] = await Promise.all([listVideos().then(checkYoutube), calendarPosts()])
     content = { videos, posts }
   } catch (error) {
     return (

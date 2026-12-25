@@ -3,6 +3,7 @@ import { getSiteUrl } from '@/libs/site-url'
 import { quoteOneLine } from '@/libs/quote-text'
 import { encodeQuoteShort, quoteHook } from '@/libs/social/quote-short'
 import { youtubeClient } from '@/libs/social/youtube-oauth'
+import { getIntegration } from '@/libs/integrations/store'
 import { resolveYoutubeRefreshToken } from '@/libs/social/youtube-store'
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token'
@@ -26,12 +27,13 @@ function titleSeed(quote) {
   return h
 }
 
-export async function youtubeKeys() {
+/** `ns` ('shal-') reads the personal channel's login instead of BeBetterYou's. */
+export async function youtubeKeys(ns = '') {
   const { clientId, clientSecret } = youtubeClient()
   return {
     clientId,
     clientSecret,
-    refreshToken: await resolveYoutubeRefreshToken(),
+    refreshToken: ns ? (await getIntegration(`${ns}youtube`))?.refreshToken : await resolveYoutubeRefreshToken(),
   }
 }
 
@@ -40,8 +42,8 @@ export function hasYoutubeKeys(keys) {
 }
 
 /** Signed GET against the Data API. */
-export async function youtubeGet(path, params) {
-  const keys = await youtubeKeys()
+export async function youtubeGet(path, params, ns) {
+  const keys = await youtubeKeys(ns)
   if (!hasYoutubeKeys(keys)) throw new Error('YouTube not connected')
   const res = await fetch(`${API}/${path}?${new URLSearchParams(params)}`, {
     headers: { Authorization: `Bearer ${await accessToken(keys)}` },

@@ -5,7 +5,7 @@ jest.mock('next/headers', () => ({ cookies: async () => ({}) }))
 jest.mock('@/libs/auth-helpers', () => ({ requireAdmin: async () => ({}) }))
 jest.mock('@/libs/integrations/store', () => ({ getIntegration: async () => null, saveIntegration: async () => {} }))
 
-import { authUrl, finish } from '@/libs/shal-social/connect'
+import { authUrl, finish, isShalSignIn } from '@/libs/shal-social/connect'
 
 const app = { id: 'id', secret: 'sec' }
 const reply = (data, ok = true) => ({ ok, status: ok ? 200 : 400, json: async () => data })
@@ -40,6 +40,15 @@ test('Facebook: one Page is picked automatically, several wait for a choice', as
   const two = await run([{ id: '1', name: 'A', access_token: 'pt1' }, { id: '2', name: 'B', access_token: 'pt2' }])
   expect(two.accessToken).toBe('')
   expect(two.extras.pages).toHaveLength(2)
+})
+
+test('YouTube: the personal sign-in is told apart from BeBetterYou\'s, and keeps the channel name', async () => {
+  const at = (query) => isShalSignIn(new URL(`https://x/cb${query}`))
+  expect([at('?for=shal'), at('?state=shal-1&code=c'), at('?state=1&code=c'), at('')]).toEqual([true, true, false, false])
+  global.fetch = jest.fn()
+    .mockResolvedValueOnce(reply({ access_token: 'a', refresh_token: 'r' }))
+    .mockResolvedValueOnce(reply({ items: [{ id: 'UC1', snippet: { title: 'Sal K', customUrl: '@shalconnects' } }] }))
+  expect(await finish.youtube({ code: 'c', redirectUri: 'r' }, app)).toEqual({ refreshToken: 'r', extras: { channelId: 'UC1', name: 'Sal K (@shalconnects)' } })
 })
 
 test('Facebook: no Pages is a clear error', async () => {

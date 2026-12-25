@@ -32,7 +32,7 @@ export function videosTitle({ type, sort, page }) {
   return parts.join(' — ')
 }
 
-const videoId = (link = '') => link.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)?.[1]
+export const videoId = (link = '') => link.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)?.[1]
 
 /** YouTube id of a long video by its number in data/fables.json, or null until it's live with a saved link. */
 export async function longVideoId(n, now = new Date()) {

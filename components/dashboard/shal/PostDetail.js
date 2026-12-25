@@ -8,7 +8,8 @@ import { usePanel } from '@/components/ui/sheet'
 import SharedOn, { asResults } from '@/components/dashboard/SharedOn'
 import { toast } from '@/components/dashboard/toast'
 import { postApi } from '@/components/dashboard/shal/post-api'
-import { NETWORKS, outcome, postWhen } from '@/libs/shal-social/networks'
+import { copy } from '@/components/dashboard/FableBoard'
+import { ACCOUNTS, outcome, postWhen, YOUTUBE_POST_URL } from '@/libs/shal-social/networks'
 
 /** One personal post in the side panel: its start, where it went, and what can still be done with it. */
 export default function PostDetail({ post }) {
@@ -17,6 +18,7 @@ export default function PostDetail({ post }) {
   const { close } = usePanel()
   const results = asResults(post.results)
   const failed = post.status === 'failed'
+  const onYoutube = Boolean(post.results.youtube)
   const pending = post.status === 'pending'
 
   async function run(action, message, extra) {
@@ -42,17 +44,30 @@ export default function PostDetail({ post }) {
       <DashError>{error}</DashError>
       <p className="text-muted-foreground">{postWhen(post)}</p>
       <p className="whitespace-pre-wrap text-foreground">
-        {post.text}
-        {post.text.length === 140 ? '…' : ''}
+        {post.fullText}
       </p>
       <SharedOn results={results} networks={post.networks} />
       {results
         .filter((r) => !r.ok || r.warn)
         .map((r) => (
           <p key={r.id} className="text-xs text-red-300">
-            {NETWORKS[r.id]}: {r.ok ? `link comment failed: ${r.warn}` : r.error}
+            {ACCOUNTS[r.id]}: {r.ok ? `link comment failed: ${r.warn}` : r.error}
           </p>
         ))}
+      <div className="flex flex-wrap items-center gap-2">
+        <span>YouTube, by hand</span>
+        <Button variant="outline" size="sm" onClick={() => copy(post.fullText, 'Post')}>
+          Copy
+        </Button>
+        <Button asChild variant="outline" size="sm">
+          <a href={YOUTUBE_POST_URL} target="_blank" rel="noreferrer">
+            Open YouTube
+          </a>
+        </Button>
+        <Button variant="outline" size="sm" disabled={busy} onClick={() => run('mark-youtube', onYoutube ? 'YouTube tick removed' : 'Marked as shared on YouTube', { ok: !onYoutube })}>
+          {onYoutube ? 'Undo the tick' : 'Shared there'}
+        </Button>
+      </div>
       <div className="flex flex-wrap gap-2">
         {pending ? (
           <Button asChild variant="outline" size="sm">

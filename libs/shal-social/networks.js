@@ -1,6 +1,10 @@
 /** Personal-post networks and the credential fields each one needs (saved under the `shal-` prefix). */
 export const NETWORKS = { linkedin: 'LinkedIn', x: 'X', facebook: 'Facebook Page' }
 
+/** Every account to sign in to. YouTube takes no posts from other apps yet (planned for 2027), so those are copied over by hand. */
+export const ACCOUNTS = { ...NETWORKS, youtube: 'YouTube' }
+export const YOUTUBE_POST_URL = 'https://www.youtube.com/channel/UCNavSQBdu8aDLIDxjzhjFXQ/community?show_create_dialog=1'
+
 export const FIELDS = {
   linkedin: [['accessToken', 'Access token'], ['memberId', 'Member ID (optional, read from the token)']],
   x: [['apiKey', 'API key'], ['apiSecret', 'API secret'], ['accessToken', 'Access token'], ['accessSecret', 'Access token secret']],
@@ -13,7 +17,7 @@ export const runAtFor = (date) => `${date}T14:00:00Z`
 /** "LinkedIn: posted · X: Token expired": how a post went on each network. */
 export const outcome = (results) =>
   Object.entries(results || {})
-    .map(([net, r]) => `${NETWORKS[net]}: ${r.ok ? 'posted' : r.error}`)
+    .map(([net, r]) => `${ACCOUNTS[net]}: ${r.ok ? 'posted' : r.error}`)
     .join(' · ')
 
 const day = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Dhaka' })
