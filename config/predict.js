@@ -36,7 +36,7 @@ export const questions = [
 export const predictTeaser = { text: 'What will your 2036 look like?', cta: 'Find out →', until: '2027-02-01T00:00:00Z' }
 
 /** The story behind the page: its `name` in data/fables.json. Its tile shows once the video is live. */
-export const predictVideo = 'The Maths That Predicts Your Next 10 Years'
+export const predictVideo = 'What If a Machine Already Knew Your Tomorrow?'
 
 export const predictCopy = {
   title: 'Predict my 2036.',
