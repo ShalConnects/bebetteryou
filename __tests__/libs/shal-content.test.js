@@ -1,4 +1,4 @@
-import { calendarDays, contentByDay, contentTodos, videoBadge } from '@/libs/shal-content/plan'
+import { calendarDays, contentByDay, contentHistory, contentTodos, videoBadge } from '@/libs/shal-content/plan'
 
 const now = Date.parse('2026-12-24T10:00:00Z')
 const video = (o) => ({ id: 'v', title: 'Pan', stage: 'scheduled', publishAt: '2026-12-26T14:00:00Z', done: {}, ...o })
@@ -28,6 +28,17 @@ describe('ShalConnects content calendar', () => {
     expect(videoBadge(video({ publishAt: past }), now)).toEqual(['warn', 'Live · 2 to do'])
     expect(videoBadge(video({ publishAt: past, done: { description: true, comment: true } }), now)).toEqual(['default', 'Live'])
     expect(videoBadge(video({ publishAt: past, stage: 'voice' }), now)).toEqual(['danger', 'Late'])
+  })
+
+  it('keeps a history of what went out or failed, newest first', () => {
+    const history = contentHistory(
+      {
+        videos: [video(), video({ title: 'Live one', publishAt: '2026-12-23T14:00:00Z' }), video({ stage: 'voice', publishAt: '2026-12-23T14:00:00Z' })],
+        posts: [post(), post({ text: 'Failed', status: 'failed', runAt: '2026-12-24T09:00:00Z' }), post({ text: 'Sent', status: 'done', runAt: '2026-12-22T14:00:00Z' })],
+      },
+      now
+    )
+    expect(history.map((r) => r.text)).toEqual(['Failed', 'Live one', 'Sent'])
   })
 
   it('lists only what needs a hand', () => {

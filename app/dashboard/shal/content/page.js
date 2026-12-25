@@ -8,7 +8,7 @@ import { DashError, DashPage, DashPanel } from '@/components/dashboard/ui'
 import { Button } from '@/components/ui/button'
 import { requireAdminPage } from '@/libs/dashboard-auth'
 import { formatScheduleWhen } from '@/libs/dashboard-ops'
-import { calendarDays, contentByDay, contentTodos, videoBadge } from '@/libs/shal-content/plan'
+import { calendarDays, contentByDay, contentHistory, contentTodos, videoBadge } from '@/libs/shal-content/plan'
 import { listVideos } from '@/libs/shal-content/store'
 import { calendarPosts } from '@/libs/shal-social/run'
 
@@ -19,6 +19,9 @@ const editor = {
   video: (video) => <VideoForm video={video} />,
   post: (post) => <PostDetail post={post} />,
 }
+
+const HISTORY_SHOWN = 10
+const historyRow = (row) => <ContentRow key={row.item.id} {...row} note={formatScheduleWhen(row.at)} editor={editor} />
 
 /** Every ShalConnects post and video on one calendar, with what needs a hand above it. */
 export default async function ShalContent({ searchParams }) {
@@ -36,6 +39,8 @@ export default async function ShalContent({ searchParams }) {
     )
   }
   const byDay = contentByDay(content)
+  const history = contentHistory(content)
+  const older = history.slice(HISTORY_SHOWN)
 
   return (
     <DashPage title="Content" description="All your posts and videos in one place.">
@@ -66,6 +71,16 @@ export default async function ShalContent({ searchParams }) {
           <ContentRow key={v.id} kind="video" text={v.title} note={v.publishAt ? formatScheduleWhen(v.publishAt) : 'Not scheduled'} badge={videoBadge(v)} item={v} editor={editor} />
         ))}
         {content.videos.length ? null : <p className="text-muted-foreground">No videos yet. Add the first one above.</p>}
+      </DashPanel>
+      <DashPanel title="History" description="What went out and what failed, newest first.">
+        {history.slice(0, HISTORY_SHOWN).map(historyRow)}
+        {older.length ? (
+          <details>
+            <summary className="cursor-pointer py-2 text-sm text-muted-foreground">Show {older.length} more</summary>
+            {older.map(historyRow)}
+          </details>
+        ) : null}
+        {history.length ? null : <p className="text-muted-foreground">Nothing has gone out yet.</p>}
       </DashPanel>
     </DashPage>
   )

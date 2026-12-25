@@ -23,17 +23,23 @@ export function videoBadge(v, now = Date.now()) {
   return stage === 'scheduled' ? slotBadges.scheduled : ['muted', STAGES[stage]]
 }
 
-/** Bangladesh day → [{ kind: 'video' | 'post', text, badge, item }], videos first. Videos without a date are left out. */
-export function contentByDay({ videos = [], posts = [] }, now = Date.now()) {
-  const rows = [
-    ...videos.filter((v) => v.publishAt).map((v) => ({ day: adminDay(v.publishAt), kind: 'video', text: v.title, badge: videoBadge(v, now), item: v })),
-    ...posts.map((p) => {
-      const slot = { ...p, results: Object.values(p.results || {}) } // the shared slot rules read a list, not one entry per network
-      return { day: slotDay(slot, now), kind: 'post', text: p.text, badge: slotBadges[slotStatus(slot, now)], item: p }
-    }),
-  ]
-  return rows.reduce((m, { day, ...row }) => ((m[day] ||= []).push(row), m), {})
-}
+/** Every dated video and post as { at, day, kind, text, badge, item }, videos first. */
+const contentRows = ({ videos = [], posts = [] }, now) => [
+  ...videos.filter((v) => v.publishAt).map((v) => ({ at: v.publishAt, day: adminDay(v.publishAt), kind: 'video', text: v.title, badge: videoBadge(v, now), item: v })),
+  ...posts.map((p) => {
+    const slot = { ...p, results: Object.values(p.results || {}) } // the shared slot rules read a list, not one entry per network
+    return { at: p.runAt, day: slotDay(slot, now), kind: 'post', text: p.text, badge: slotBadges[slotStatus(slot, now)], item: p }
+  }),
+]
+
+/** Bangladesh day → its rows. Videos without a date are left out. */
+export const contentByDay = (content, now = Date.now()) => contentRows(content, now).reduce((m, { day, ...row }) => ((m[day] ||= []).push(row), m), {})
+
+/** What went out or failed, newest first: live videos, and posts that are done or failed. */
+export const contentHistory = (content, now = Date.now()) =>
+  contentRows(content, now)
+    .filter(({ kind, item }) => (kind === 'video' ? videoStage(item, now) === 'live' : ['done', 'failed'].includes(item.status)))
+    .sort((a, b) => new Date(b.at) - new Date(a.at))
 
 /** The days to show: two weeks, longer when something is planned further out, plus the last two weeks when `past`. */
 export function calendarDays(byDay, past, now = Date.now()) {
