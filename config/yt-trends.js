@@ -1,5 +1,6 @@
 /** Daily YouTube idea finder (Content → YT trend). */
 export const ytTrends = {
+  daily: false, // true: find a chat idea every night at 8 pm and remind on Today. Off: only with Find now.
   query: 'discipline|motivation|self improvement',
   days: 3,
   count: 3, // unused chats shown in the panel

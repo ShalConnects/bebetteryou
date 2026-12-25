@@ -113,10 +113,10 @@ export async function resendTrendAlert(date) {
   return { sent: sent.filter((r) => r.status === 'fulfilled').length, of: sent.length }
 }
 
-/** Post an approved row to every ready network, or only `retry` (the ones that failed), keeping earlier successes. */
+/** Post an approved row to every ready network except `trends.skipNetworks`, or only `retry` (the ones that failed), keeping earlier successes. */
 async function publish(row, retry) {
   if (retry && !retry.length) throw new Error('Nothing failed to retry')
-  const fresh = await postCard(trendCard(row), retry)
+  const fresh = await postCard(trendCard(row), retry, { skip: trends.skipNetworks })
   const results = [...(row.results || []).filter((r) => r.ok || !retry?.includes(r.id)), ...fresh]
   refreshTrendPages()
   return saveTrend(row.date, {

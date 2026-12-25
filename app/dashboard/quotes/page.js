@@ -145,7 +145,7 @@ export default async function AdminQuotesPage({ searchParams }) {
           <p>
             Cards {postDaysLabel} at 8 pm BD. Ray talks through Mon/Wed/Sat cards: AI drafts his script 3 days ahead, and a
             draft you don&apos;t edit or skip is approved 2 days ahead. Trend card drafted 8 pm, approve by 11 pm (not
-            Fridays). {fables.pattern}.
+            Fridays, not on YouTube). {fables.pattern}.
           </p>
           <p>
             Ray, last 7 days: ${ray.spend.toFixed(2)} of ${ray.cap} · about ${ray.cost.toFixed(2)} a video

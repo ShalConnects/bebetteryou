@@ -137,9 +137,9 @@
     { "n": 33, "parent": 103, "at": "2026-12-22T21:00:00Z", "title": "Big-list Sam quit. One-thing Sam kept going", "file": "33 Resolution - Big-list Sam quit. One-thing Sam kept going.mp4" },
     { "n": 34, "parent": 103, "at": "2026-12-24T21:00:00Z", "title": "One resolution you keep beats ten you quit", "file": "34 Resolution - One resolution you keep beats ten you quit.mp4" },
     {"n": 35, "parent": 104, "at": "2026-12-23T21:00:00Z", "title": "She put her phone in a drawer for 30 days", "file": "35 Phone - She put her phone in a drawer for 30 days.mp4"},
-    {"n": 36, "parent": 104, "at": "2026-12-25T21:00:00Z", "title": "Day 7: she fell asleep in minutes", "file": "36 Phone - Day 7: she fell asleep in minutes.mp4"},
-    {"n": 37, "parent": 104, "at": "2026-12-26T21:00:00Z", "title": "One bad night does not end the rule", "file": "37 Phone - One bad night does not end the rule.mp4"},
-    {"n": 38, "parent": 105, "at": "2026-12-27T21:00:00Z", "title": "He quit 5 AM eleven times", "file": "38 Wake Up - He quit 5 AM eleven times.mp4"},
-    {"n": 39, "parent": 105, "at": "2026-12-28T21:00:00Z", "title": "You do NOT need to wake up at 5 AM", "file": "39 Wake Up - You do NOT need to wake up at 5 AM.mp4"}
+    {"n": 36, "parent": 104, "title": "Day 7: she fell asleep in minutes", "file": "36 Phone - Day 7: she fell asleep in minutes.mp4"},
+    {"n": 37, "parent": 104, "title": "One bad night does not end the rule", "file": "37 Phone - One bad night does not end the rule.mp4"},
+    {"n": 38, "parent": 105, "title": "He quit 5 AM eleven times", "file": "38 Wake Up - He quit 5 AM eleven times.mp4"},
+    {"n": 39, "parent": 105, "title": "You do NOT need to wake up at 5 AM", "file": "39 Wake Up - You do NOT need to wake up at 5 AM.mp4"}
   ]
 }

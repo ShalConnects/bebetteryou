@@ -19,11 +19,13 @@ describe('fables plan', () => {
     expect(own).toContain('Subscribe for the next story.')
   })
 
-  it('keeps the own time of a trend Short and leaves the fable Shorts where they were', () => {
+  it('gives every Short without its own time a day to itself', () => {
     const slots = shortSlots(data)
     const mine = slots.filter((s) => s.parent === trend.n)
     expect(mine.map((s) => s.publishAt)).toEqual(mine.map((s) => s.at))
-    expect(slots.find((s) => s.n === 25).publishAt).toBe('2027-01-01T23:00:00.000Z')
+    const days = slots.filter((s) => !s.at).map((s) => s.publishAt)
+    expect(new Set(days).size).toBe(days.length)
+    expect(slots.find((s) => s.n === 25).publishAt).toBe('2027-01-03T23:00:00.000Z')
   })
 
   it('words a trend Short as a story, not an Aesop fable', () => {

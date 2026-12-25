@@ -3,9 +3,9 @@ import { ytTrends } from '../../config/yt-trends.js'
 
 export const RESEARCH_URL = 'https://studio.youtube.com/channel/UCWxk5w7rhhtb3E1UlJQ6AOg/analytics/hub_research'
 
-export const researchAlerts = () => [
+export const researchAlerts = () => ytTrends.daily ? [
   { variant: 'warn', label: 'Trends', text: 'Pick a YT trend chat (new ones arrive at 8 pm)', href: '/dashboard/quotes?section=yt' },
-]
+] : []
 
 /** ISO 8601 duration ("PT2M5S") in seconds. */
 export function seconds(iso = '') {

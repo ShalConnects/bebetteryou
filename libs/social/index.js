@@ -149,7 +149,7 @@ export async function postQuote(slug, networkIds, extra) {
 }
 
 /** Post any card-shaped `{ slug, text, author, tags, src }` (a quote or a trend card); logs under its slug. */
-/** `extra` (manual posts): `manual` (allowed on a network still pending approval), a `caption` override and per-network `options`. */
+/** `extra` (manual posts): `manual` (allowed on a network still pending approval), a `caption` override and per-network `options`. `skip`: networks left out. */
 export async function postCard(quote, networkIds, extra = {}) {
   const { slug } = quote
   /** Shal's Thoughts stay on the site: only a hand-made post can share one. */
@@ -162,7 +162,7 @@ export async function postCard(quote, networkIds, extra = {}) {
 
   /** A network waiting on approval (pending) is skipped quietly unless posted to by hand. */
   const targets = (networkIds?.length ? networkIds : statusList.filter((n) => n.ready).map((n) => n.id)).filter(
-    (id) => extra.manual || !status[id]?.pending
+    (id) => !extra.skip?.includes(id) && (extra.manual || !status[id]?.pending)
   )
 
   return Promise.all(
