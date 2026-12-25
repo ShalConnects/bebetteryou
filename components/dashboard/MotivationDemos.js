@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { cn } from '@/libs/cn'
 import { fieldClass } from './ui'
 
@@ -94,7 +95,35 @@ function Discount({ note }) {
   )
 }
 
-const demos = { sliders: Sliders, fields: Fields, bar: Bar, discount: Discount }
+/** Guess a number first, then reveal the real one. */
+function Guess({ min, max, answer, unit = '', reveal }) {
+  const [g, setG] = useState(Math.round((min + max) / 2))
+  const [shown, setShown] = useState(false)
+  return (
+    <div className="space-y-3">
+      <Range
+        label="Your guess"
+        value={g}
+        min={min}
+        max={max}
+        onChange={(n) => {
+          setG(n)
+          setShown(false)
+        }}
+      />
+      <Button size="sm" variant="outline" onClick={() => setShown(true)}>
+        Reveal
+      </Button>
+      {shown ? (
+        <p className="text-sm">
+          You guessed <strong>{`${g}${unit}`}</strong>. Answer: <strong>{`${answer}${unit}`}</strong>. {reveal}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+const demos = { sliders: Sliders, fields: Fields, bar: Bar, discount: Discount, guess: Guess }
 
 /** Renders the lesson's demo from its data (`kind` picks the component). */
 export function Demo({ demo }) {

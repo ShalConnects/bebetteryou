@@ -1,262 +1,1316 @@
 {
-  "levels": {
+  "evidence": {
     "Strong": "Replicated many times across settings.",
     "Moderate": "Good evidence, but effects vary or come mostly from a few labs.",
     "Mixed": "Some findings hold up, some have not replicated."
   },
-  "lessons": [
+  "levels": [
     {
-      "id": "sdt",
-      "title": "Self-Determination Theory",
-      "tagline": "People stay motivated when they feel choice, growth and connection.",
-      "evidence": { "level": "Strong", "note": "Large body of work. Reward effects depend on the kind of reward." },
-      "story": "In a classic 1970s study, preschoolers who loved drawing were promised a prize for it. Later they drew less on their own than kids who were never promised anything. The prize turned play into work. Deci and Ryan built on this: we need autonomy (my choice), competence (I'm getting better) and relatedness (someone has my back).",
-      "demo": {
-        "kind": "sliders",
-        "prompt": "Think of one habit you are trying to keep. Rate each need from 1 to 10.",
-        "sliders": [
-          { "label": "Autonomy: I chose this", "fix": "Let the person pick the goal, the time or the theme." },
-          { "label": "Competence: I'm getting better", "fix": "Shrink the step so it can be won today, then show the win." },
-          { "label": "Relatedness: someone has my back", "fix": "Add a person to share it with: a friend, a group or a reply." }
-        ]
-      },
-      "quiz": [
+      "id": "basics",
+      "title": "Basics",
+      "blurb": "Plain words first. One short idea at a time, then a quick test.",
+      "taskTitle": "Try it today",
+      "lessons": [
         {
-          "q": "Which one is NOT one of the three basic needs in Self-Determination Theory?",
-          "options": ["Autonomy", "Competence", "Status", "Relatedness"],
-          "answer": 2,
-          "why": "The three needs are autonomy, competence and relatedness."
+          "id": "psych",
+          "title": "What psychology is (and isn't)",
+          "tagline": "The science of why people think, feel and act.",
+          "evidence": {
+            "level": "Strong",
+            "note": "Foundational. Widely agreed on."
+          },
+          "story": "Plain words: psychology is the careful study of why people think, feel and act the way they do. It began as a lab science in 1879, when Wilhelm Wundt opened a psychology lab in Leipzig. It is not mind reading and it is not just common sense. Common sense often disagrees with itself ('too many cooks spoil the broth' versus 'many hands make light work'), so psychologists test ideas with measurements instead of trusting what sounds right.",
+          "demo": {
+            "kind": "fields",
+            "prompt": "Turn a belief of yours into something a scientist could test.",
+            "fields": [
+              {
+                "id": "belief",
+                "label": "A belief you hold about people",
+                "placeholder": "people work harder when they are watched"
+              },
+              {
+                "id": "a",
+                "label": "Group A",
+                "placeholder": "people working alone"
+              },
+              {
+                "id": "b",
+                "label": "Group B",
+                "placeholder": "people working with a manager watching"
+              },
+              {
+                "id": "measure",
+                "label": "What you would measure",
+                "placeholder": "tasks finished in one hour"
+              }
+            ],
+            "template": "I believe {belief}. A fair test: compare {a} with {b} on {measure}."
+          },
+          "quiz": [
+            {
+              "q": "Which best describes psychology?",
+              "options": [
+                "Reading people's minds",
+                "The science of how people think, feel and act",
+                "Common sense with long words",
+                "Only the treatment of mental illness"
+              ],
+              "answer": 1,
+              "why": "It studies behaviour and mental processes. Therapy is one use of it, not the whole field."
+            },
+            {
+              "q": "What makes psychology a science?",
+              "options": [
+                "It uses long technical words",
+                "Experts agree on everything",
+                "It only studies feelings",
+                "It tests ideas with evidence others can check"
+              ],
+              "answer": 3,
+              "why": "Ideas are tested with measurements, and other people can repeat the test."
+            }
+          ],
+          "task": "Pick one thing you 'just know' about people and write how you could test it, as in the demo."
         },
         {
-          "q": "You promise a reward for something a person already enjoys. What can happen?",
-          "options": ["Their interest always rises", "They may do it less on their own later", "Nothing ever changes", "They do it for longer forever"],
-          "answer": 1,
-          "why": "This is the overjustification effect. It shows most with expected, controlling rewards, not every reward."
+          "id": "attention",
+          "title": "Attention: your mental spotlight",
+          "tagline": "You can't notice everything, even in plain sight.",
+          "evidence": {
+            "level": "Strong",
+            "note": "Replicated many times since 1999."
+          },
+          "story": "Plain words: attention is a small spotlight, not a floodlight. In a famous experiment (Simons and Chabris, 1999), people counted basketball passes in a video while a person in a gorilla suit walked across the court. About half never saw the gorilla. When your spotlight is busy with one job, other things can go unseen even when they are right in front of you.",
+          "demo": {
+            "kind": "guess",
+            "prompt": "Guess: out of 100 people counting the passes, how many miss the gorilla?",
+            "min": 0,
+            "max": 100,
+            "answer": 50,
+            "unit": "%",
+            "reveal": "About half in the original study. Your spotlight is narrower than it feels."
+          },
+          "quiz": [
+            {
+              "q": "Why did many people miss the gorilla?",
+              "options": [
+                "Their attention was busy with the counting task",
+                "Their eyesight was poor",
+                "The video was too dark",
+                "They did not try"
+              ],
+              "answer": 0,
+              "why": "Attention is limited. Busy with passes, it left no room for the gorilla."
+            },
+            {
+              "q": "What does this suggest about doing two demanding things at once?",
+              "options": [
+                "Most people do it well",
+                "It improves memory",
+                "It costs you something, because attention is limited",
+                "It only affects older people"
+              ],
+              "answer": 2,
+              "why": "Switching or splitting attention has a cost, so one demanding task at a time usually goes better."
+            }
+          ],
+          "task": "For one task today, close every other tab and notification, and notice how much more you take in."
+        },
+        {
+          "id": "memory",
+          "title": "Memory: how it works and how to train it",
+          "tagline": "Testing yourself beats rereading.",
+          "evidence": {
+            "level": "Strong",
+            "note": "Retrieval practice is one of the best-replicated findings in learning research."
+          },
+          "story": "Plain words: memory has three steps: take it in, keep it, pull it back out. Your 'working memory' is the notepad you use right now, and it holds only a few things at once. Rereading feels productive but is weak. In a well-known study (Roediger and Karpicke, 2006), students who practised recalling a text remembered more a week later than students who simply reread it.",
+          "demo": {
+            "kind": "guess",
+            "prompt": "Guess: how many unrelated things can your working memory hold at once?",
+            "min": 1,
+            "max": 12,
+            "answer": 4,
+            "unit": " items",
+            "reveal": "Many researchers now put it near four. The older 'seven' counted chunks and rehearsal."
+          },
+          "quiz": [
+            {
+              "q": "Which study method usually beats rereading?",
+              "options": [
+                "Highlighting more",
+                "Reading faster",
+                "Testing yourself from memory",
+                "Studying in one long session"
+              ],
+              "answer": 2,
+              "why": "Pulling an answer out of memory strengthens it more than looking at it again."
+            },
+            {
+              "q": "What is working memory?",
+              "options": [
+                "The small mental notepad you use right now",
+                "Your memories of childhood",
+                "Facts stored for decades",
+                "Memory kept in your muscles"
+              ],
+              "answer": 0,
+              "why": "It is the short-term workspace for what you are thinking about at this moment."
+            }
+          ],
+          "task": "After reading anything today, close it and write down three things you remember before checking."
+        },
+        {
+          "id": "emotion",
+          "title": "Emotions: signals, not mistakes",
+          "tagline": "Putting a feeling into words turns its volume down.",
+          "evidence": {
+            "level": "Moderate",
+            "note": "Helpful in many studies, but effects are modest and vary by person."
+          },
+          "story": "Plain words: emotions are quick signals from your mind and body about what matters to you. Fear says 'watch out', anger says 'something crossed a line', sadness says 'something was lost'. They are information, not flaws. One simple skill is 'affect labelling': naming the feeling in words. In brain-scan studies (Lieberman and colleagues, 2007), naming an emotion was linked to calmer activity in the brain's alarm centre.",
+          "demo": {
+            "kind": "fields",
+            "prompt": "Name one feeling you have had today.",
+            "fields": [
+              {
+                "id": "feeling",
+                "label": "The feeling",
+                "placeholder": "anxious"
+              },
+              {
+                "id": "trigger",
+                "label": "What set it off",
+                "placeholder": "an unanswered email"
+              },
+              {
+                "id": "need",
+                "label": "What it may be telling you that you need",
+                "placeholder": "a clear next step"
+              }
+            ],
+            "template": "I feel {feeling} because {trigger}. It may be telling me I need {need}."
+          },
+          "quiz": [
+            {
+              "q": "What does 'affect labelling' mean?",
+              "options": [
+                "Hiding a feeling",
+                "Labelling people by their mood",
+                "Rating how strong a feeling is",
+                "Putting a feeling into words"
+              ],
+              "answer": 3,
+              "why": "Naming the feeling is a small step that tends to reduce its intensity."
+            },
+            {
+              "q": "How are emotions best understood?",
+              "options": [
+                "Mistakes in thinking",
+                "Signals about what matters to you",
+                "Signs of weakness",
+                "Something only some people have"
+              ],
+              "answer": 1,
+              "why": "They carry information about your needs and surroundings."
+            }
+          ],
+          "task": "The next time you feel tense, say it out loud or write it: 'I feel ___ because ___'."
+        },
+        {
+          "id": "thinking",
+          "title": "Fast and slow thinking",
+          "tagline": "Quick answers feel right even when they are wrong.",
+          "evidence": {
+            "level": "Moderate",
+            "note": "A useful picture. Some details from popular books have not replicated."
+          },
+          "story": "Plain words: your mind has a quick, automatic way of answering and a slower, effortful one. Fast thinking is wonderful for catching a ball and risky for tricky questions, because it hands you an answer that feels right before you have checked it. Kahneman and Tversky showed that such shortcuts cause errors in predictable directions. The fix is not to avoid fast thinking, but to slow down when the stakes are high or the question has a catch.",
+          "demo": {
+            "kind": "guess",
+            "prompt": "A bat and a ball cost $1.10 together. The bat costs $1.00 more than the ball. How many cents does the ball cost?",
+            "min": 0,
+            "max": 20,
+            "answer": 5,
+            "unit": " cents",
+            "reveal": "If 10 popped into your head, that was fast thinking. Check it: 5 plus 105 makes 110."
+          },
+          "quiz": [
+            {
+              "q": "Which is typical of fast thinking?",
+              "options": [
+                "Slow and effortful",
+                "Quick and automatic",
+                "Always correct",
+                "Used only by experts"
+              ],
+              "answer": 1,
+              "why": "It is automatic and effortless, and it can be wrong."
+            },
+            {
+              "q": "When is it smart to slow down?",
+              "options": [
+                "When catching a ball",
+                "When choosing a snack",
+                "When the stakes are high or the question has a catch",
+                "Never, fast is always better"
+              ],
+              "answer": 2,
+              "why": "Slow thinking costs effort, so spend it where mistakes are expensive."
+            }
+          ],
+          "task": "Before your next big decision today, wait ten minutes and check the one number you are least sure about."
+        },
+        {
+          "id": "naturenurture",
+          "title": "Nature and nurture",
+          "tagline": "Genes and environment work together.",
+          "evidence": {
+            "level": "Strong",
+            "note": "Twin and family studies agree. The common misreadings are the problem."
+          },
+          "story": "Plain words: it is not genes or upbringing, it is both, and they keep shaping each other. 'Heritability' is often misunderstood. It tells you how much of the differences between people in one group are linked to genes, not how much of you is made of genes. Height is a good example. Differences in height within well-fed groups are largely genetic, yet average height rose across generations as nutrition got better.",
+          "demo": {
+            "kind": "guess",
+            "prompt": "Guess: in well-fed groups, how much of the difference in adult height between people is linked to genes?",
+            "min": 0,
+            "max": 100,
+            "answer": 80,
+            "unit": "%",
+            "reveal": "About 80%. Yet average height still rose when food improved, so both matter."
+          },
+          "quiz": [
+            {
+              "q": "What does heritability describe?",
+              "options": [
+                "How much of the differences between people in a group are linked to genes",
+                "How much of one person is made of genes",
+                "Whether a trait can be changed",
+                "The share of a trait you got from each parent"
+              ],
+              "answer": 0,
+              "why": "It describes differences within a group, not the makeup of one person."
+            },
+            {
+              "q": "Which is the best summary?",
+              "options": [
+                "Genes decide everything",
+                "Environment decides everything",
+                "They work separately",
+                "They work together and shape each other"
+              ],
+              "answer": 3,
+              "why": "Genes and environment interact all the way through life."
+            }
+          ],
+          "task": "Next time you hear 'it's genetic' or 'it's how they were raised', ask what the evidence says about both."
+        },
+        {
+          "id": "evidence",
+          "title": "Spotting good evidence",
+          "tagline": "Linked is not the same as caused.",
+          "evidence": {
+            "level": "Strong",
+            "note": "Basic logic of research, and well documented."
+          },
+          "story": "Plain words: when two things rise together, one may cause the other, the reverse may be true, or a third thing may cause both. Ice cream sales and drownings both rise in summer because of hot weather, not because ice cream drowns anyone. Good evidence also needs a comparison group, enough people, and repetition. In 2015, a large team re-ran 100 published psychology studies, and fewer than half gave the same result.",
+          "demo": {
+            "kind": "fields",
+            "prompt": "Find the hidden third cause in a pair that move together.",
+            "fields": [
+              {
+                "id": "x",
+                "label": "Thing X",
+                "placeholder": "ice cream sales"
+              },
+              {
+                "id": "y",
+                "label": "Thing Y",
+                "placeholder": "drownings"
+              },
+              {
+                "id": "third",
+                "label": "A third thing that could cause both",
+                "placeholder": "hot weather"
+              }
+            ],
+            "template": "{x} and {y} rise together. Maybe {x} causes {y}, maybe {y} causes {x}, or {third} causes both."
+          },
+          "quiz": [
+            {
+              "q": "Two things rise together. What can you safely say?",
+              "options": [
+                "One causes the other",
+                "Neither is real",
+                "They are linked, but that alone does not show a cause",
+                "They are the same thing"
+              ],
+              "answer": 2,
+              "why": "A link is a clue. Showing a cause takes more, such as a fair comparison."
+            },
+            {
+              "q": "Why do scientists repeat studies?",
+              "options": [
+                "To make them longer",
+                "To check the result holds up",
+                "To win a prize",
+                "Because the first one was wrong"
+              ],
+              "answer": 1,
+              "why": "A result that appears again is more trustworthy than one seen once."
+            }
+          ],
+          "task": "Next time a headline says 'X linked to Y', ask: could something else cause both?"
+        },
+        {
+          "id": "sleep",
+          "title": "Sleep and the mind",
+          "tagline": "Sleep is when your brain stores what you learned.",
+          "evidence": {
+            "level": "Strong",
+            "note": "Sleep and memory, mood and attention are well established. Exact hours vary by person."
+          },
+          "story": "Plain words: sleep is not time off for your brain. While you sleep, your brain sorts the day's memories and resets mood. Most adults do best with seven to nine hours. After a short night, attention, mood and memory all drop, and people are poor at noticing how much they are affected. Catching up on weekends helps a little but does not fully repair a week of short nights. If you worry about your own sleep, a doctor is the right person to ask.",
+          "demo": {
+            "kind": "guess",
+            "prompt": "Guess: how many hours of sleep do most adults need?",
+            "min": 3,
+            "max": 12,
+            "answer": 8,
+            "unit": " hours",
+            "reveal": "Most adults do best with 7 to 9 hours. Teenagers need a bit more."
+          },
+          "quiz": [
+            {
+              "q": "Roughly how much sleep do most adults need?",
+              "options": [
+                "4 to 5 hours",
+                "5 to 6 hours",
+                "10 to 11 hours",
+                "7 to 9 hours"
+              ],
+              "answer": 3,
+              "why": "Seven to nine hours is the usual guidance for adults."
+            },
+            {
+              "q": "What does sleep do for learning?",
+              "options": [
+                "Helps the brain sort and store new memories",
+                "Erases what you learned",
+                "Does nothing if you studied hard",
+                "Only helps physical recovery"
+              ],
+              "answer": 0,
+              "why": "Memories are strengthened and organised during sleep."
+            }
+          ],
+          "task": "Tonight, set a fixed time to stop screens and notice how you feel and focus tomorrow."
         }
-      ],
-      "task": "Let users choose their own goals and themes on BeBetterYou. Avoid points or badges for things people already do for fun."
+      ]
     },
     {
-      "id": "goal",
-      "title": "Goal-setting theory",
-      "tagline": "Specific, hard-but-doable goals with feedback beat 'do your best'.",
-      "evidence": { "level": "Strong", "note": "Locke and Latham's findings hold across hundreds of studies." },
-      "story": "Researchers compared people told to 'do your best' with people given a specific, difficult target. The specific-target group did better again and again. The goal only works with two helpers: feedback on progress and real commitment to it.",
-      "demo": {
-        "kind": "fields",
-        "prompt": "Turn a vague wish into a goal you could check tonight.",
-        "fields": [
-          { "id": "action", "label": "What exactly will you do?", "placeholder": "walk" },
-          { "id": "amount", "label": "How much?", "placeholder": "30 minutes" },
-          { "id": "when", "label": "When?", "placeholder": "Mon, Wed, Fri" },
-          { "id": "proof", "label": "How will you know it worked?", "placeholder": "I tick it off here" }
-        ],
-        "template": "I will {action} for {amount} on {when}. I'll know it worked when {proof}."
-      },
-      "quiz": [
+      "id": "everyday",
+      "title": "Everyday use",
+      "blurb": "Motivation, habits and focus: ideas you can use on yourself and on BeBetterYou.",
+      "taskTitle": "Use it on BeBetterYou",
+      "lessons": [
         {
-          "q": "Which goal fits goal-setting theory best?",
-          "options": ["Do my best on fitness", "Work out more", "Do 3 gym sessions of 45 minutes this week", "Get fit someday"],
-          "answer": 2,
-          "why": "It is specific, measurable and has a deadline."
+          "id": "sdt",
+          "title": "Self-Determination Theory",
+          "tagline": "People stay motivated when they feel choice, growth and connection.",
+          "evidence": {
+            "level": "Strong",
+            "note": "Large body of work. Reward effects depend on the kind of reward."
+          },
+          "story": "In a classic 1970s study, preschoolers who loved drawing were promised a prize for it. Later they drew less on their own than kids who were never promised anything. The prize turned play into work. Deci and Ryan built on this: we need autonomy (my choice), competence (I'm getting better) and relatedness (someone has my back).",
+          "demo": {
+            "kind": "sliders",
+            "prompt": "Think of one habit you are trying to keep. Rate each need from 1 to 10.",
+            "sliders": [
+              {
+                "label": "Autonomy: I chose this",
+                "fix": "Let the person pick the goal, the time or the theme."
+              },
+              {
+                "label": "Competence: I'm getting better",
+                "fix": "Shrink the step so it can be won today, then show the win."
+              },
+              {
+                "label": "Relatedness: someone has my back",
+                "fix": "Add a person to share it with: a friend, a group or a reply."
+              }
+            ]
+          },
+          "quiz": [
+            {
+              "q": "Which one is NOT one of the three basic needs in Self-Determination Theory?",
+              "options": [
+                "Autonomy",
+                "Competence",
+                "Status",
+                "Relatedness"
+              ],
+              "answer": 2,
+              "why": "The three needs are autonomy, competence and relatedness."
+            },
+            {
+              "q": "You promise a reward for something a person already enjoys. What can happen?",
+              "options": [
+                "Their interest always rises",
+                "They may do it less on their own later",
+                "Nothing ever changes",
+                "They do it for longer forever"
+              ],
+              "answer": 1,
+              "why": "This is the overjustification effect. It shows most with expected, controlling rewards, not every reward."
+            }
+          ],
+          "task": "Let users choose their own goals and themes on BeBetterYou. Avoid points or badges for things people already do for fun."
         },
         {
-          "q": "What should come with a hard goal so it works?",
-          "options": ["A big reward", "Feedback on progress", "A public announcement", "A longer deadline"],
-          "answer": 1,
-          "why": "Feedback (plus commitment) is what turns a hard goal into higher performance."
+          "id": "goal",
+          "title": "Goal-setting theory",
+          "tagline": "Specific, hard-but-doable goals with feedback beat 'do your best'.",
+          "evidence": {
+            "level": "Strong",
+            "note": "Locke and Latham's findings hold across hundreds of studies."
+          },
+          "story": "Researchers compared people told to 'do your best' with people given a specific, difficult target. The specific-target group did better again and again. The goal only works with two helpers: feedback on progress and real commitment to it.",
+          "demo": {
+            "kind": "fields",
+            "prompt": "Turn a vague wish into a goal you could check tonight.",
+            "fields": [
+              {
+                "id": "action",
+                "label": "What exactly will you do?",
+                "placeholder": "walk"
+              },
+              {
+                "id": "amount",
+                "label": "How much?",
+                "placeholder": "30 minutes"
+              },
+              {
+                "id": "when",
+                "label": "When?",
+                "placeholder": "Mon, Wed, Fri"
+              },
+              {
+                "id": "proof",
+                "label": "How will you know it worked?",
+                "placeholder": "I tick it off here"
+              }
+            ],
+            "template": "I will {action} for {amount} on {when}. I'll know it worked when {proof}."
+          },
+          "quiz": [
+            {
+              "q": "Which goal fits goal-setting theory best?",
+              "options": [
+                "Do my best on fitness",
+                "Work out more",
+                "Do 3 gym sessions of 45 minutes this week",
+                "Get fit someday"
+              ],
+              "answer": 2,
+              "why": "It is specific, measurable and has a deadline."
+            },
+            {
+              "q": "What should come with a hard goal so it works?",
+              "options": [
+                "A big reward",
+                "Feedback on progress",
+                "A public announcement",
+                "A longer deadline"
+              ],
+              "answer": 1,
+              "why": "Feedback (plus commitment) is what turns a hard goal into higher performance."
+            }
+          ],
+          "task": "On the Today page, show each goal as a number with a weekly check-in line, not just a tick."
+        },
+        {
+          "id": "efficacy",
+          "title": "Self-efficacy",
+          "tagline": "'I can do this' predicts effort and persistence.",
+          "evidence": {
+            "level": "Strong",
+            "note": "Bandura's four sources are well supported, mostly from correlational and applied studies."
+          },
+          "story": "Bandura found that belief in your own ability predicts how hard you try and how long you keep going after setbacks. It grows from four sources: doing it yourself (the strongest), seeing someone like you do it, being encouraged by someone credible, and feeling calm instead of panicked.",
+          "demo": {
+            "kind": "sliders",
+            "prompt": "Pick a goal that feels hard. Rate each source from 1 to 10.",
+            "sliders": [
+              {
+                "label": "I've done something like this before",
+                "fix": "Start with a step so small you can't fail, and log it."
+              },
+              {
+                "label": "I've seen someone like me do it",
+                "fix": "Read or watch a story of a similar person doing it."
+              },
+              {
+                "label": "Someone believes I can",
+                "fix": "Ask a friend for specific, honest encouragement."
+              },
+              {
+                "label": "I feel calm and rested",
+                "fix": "Sleep, breathe and lower the stakes before you start."
+              }
+            ]
+          },
+          "quiz": [
+            {
+              "q": "Which source of self-efficacy is usually the strongest?",
+              "options": [
+                "Mastery experience: doing it yourself",
+                "A pep talk",
+                "Watching a stranger",
+                "Positive mood"
+              ],
+              "answer": 0,
+              "why": "Succeeding yourself, even in small steps, beats the other sources."
+            },
+            {
+              "q": "Why can a fable about a character like the viewer help?",
+              "options": [
+                "It gives a prize",
+                "It is a vicarious experience: someone similar succeeds",
+                "It reminds people of deadlines",
+                "It lowers the goal"
+              ],
+              "answer": 1,
+              "why": "Seeing a similar person succeed is one of the four sources."
+            }
+          ],
+          "task": "End each fable with a 'your small version' step, and show the user their own run of small wins."
+        },
+        {
+          "id": "iff",
+          "title": "Implementation intentions and habits",
+          "tagline": "'If this happens, then I will do that' moves the decision out of the moment.",
+          "evidence": {
+            "level": "Moderate",
+            "note": "Reliable on average, but smaller for hard or complex goals and not all studies are equal."
+          },
+          "story": "Gollwitzer's studies compared people who only intended to act with people who also wrote an 'if situation, then action' plan. The planners followed through about twice as often in some studies. The cue triggers the action, so you don't have to rely on willpower at that moment.",
+          "demo": {
+            "kind": "fields",
+            "prompt": "Write one if-then plan for a habit you want.",
+            "fields": [
+              {
+                "id": "cue",
+                "label": "If... (a clear cue)",
+                "placeholder": "I finish my morning coffee"
+              },
+              {
+                "id": "action",
+                "label": "Then I will... (a small action)",
+                "placeholder": "do 10 push-ups"
+              }
+            ],
+            "template": "If {cue}, then I will {action}."
+          },
+          "quiz": [
+            {
+              "q": "Which one is an implementation intention?",
+              "options": [
+                "I'll exercise more",
+                "If it's 7am and I've made coffee, I'll do 10 push-ups",
+                "Exercise is important to me",
+                "I feel motivated to exercise"
+              ],
+              "answer": 1,
+              "why": "It links a specific cue to a specific action."
+            },
+            {
+              "q": "Why do if-then plans help?",
+              "options": [
+                "They make the goal easier",
+                "A cue triggers the action, so you don't decide in the moment",
+                "They add a reward",
+                "They remove obstacles"
+              ],
+              "answer": 1,
+              "why": "The decision is made in advance, so the cue sets the action off."
+            }
+          ],
+          "task": "Let each goal on the dashboard store an if-then cue, and end quote cards or Shorts with one."
+        },
+        {
+          "id": "woop",
+          "title": "Mental contrasting (WOOP)",
+          "tagline": "Picture the goal, then picture what will get in the way.",
+          "evidence": {
+            "level": "Moderate",
+            "note": "Promising results, many from Oettingen's own lab. Independent replication is still growing."
+          },
+          "story": "Oettingen found that people who only fantasize about success often put in less effort, as if the goal were already half won. WOOP adds the missing step: Wish, Outcome, Obstacle, Plan. You imagine the best outcome, then the real inner obstacle, then make an if-then plan for it.",
+          "demo": {
+            "kind": "fields",
+            "prompt": "Run one WOOP.",
+            "fields": [
+              {
+                "id": "wish",
+                "label": "Wish (something you want)",
+                "placeholder": "post a video every day this week"
+              },
+              {
+                "id": "outcome",
+                "label": "Outcome (best result)",
+                "placeholder": "I feel proud and the channel grows"
+              },
+              {
+                "id": "obstacle",
+                "label": "Obstacle (what in you gets in the way)",
+                "placeholder": "I'm tired in the evening"
+              },
+              {
+                "id": "plan",
+                "label": "Plan (what you'll do then)",
+                "placeholder": "record it before lunch"
+              }
+            ],
+            "template": "Wish: {wish}. Outcome: {outcome}. Obstacle: {obstacle}. Plan: if {obstacle}, then I will {plan}."
+          },
+          "quiz": [
+            {
+              "q": "In WOOP, what do the two O's stand for?",
+              "options": [
+                "Outcome and Obstacle",
+                "Option and Order",
+                "Objective and Outcome",
+                "Obstacle and Obligation"
+              ],
+              "answer": 0,
+              "why": "Wish, Outcome, Obstacle, Plan."
+            },
+            {
+              "q": "Why can only imagining success backfire?",
+              "options": [
+                "It is too hard",
+                "It can lower effort because the goal feels partly achieved",
+                "It adds stress",
+                "It uses up time"
+              ],
+              "answer": 1,
+              "why": "Positive fantasy alone can drain the energy to act. Adding the obstacle restores it."
+            }
+          ],
+          "task": "Pair motivational quote cards with an obstacle-and-plan line, not only the inspiring words."
+        },
+        {
+          "id": "gradient",
+          "title": "Progress and the goal-gradient effect",
+          "tagline": "The closer we get, the faster we go. A head start helps.",
+          "evidence": {
+            "level": "Moderate",
+            "note": "Seen in loyalty-card and app data. Strength depends on the task."
+          },
+          "story": "In coffee-shop loyalty-card studies, people bought coffee more often as they got closer to the free one. In another study, car-wash customers given a card with 2 of 10 stamps already filled finished more often than those given a blank 8-stamp card. The same 8 stamps felt different when progress had already started.",
+          "demo": {
+            "kind": "bar",
+            "prompt": "Slide to move through a 10-step goal.",
+            "max": 10,
+            "notes": [
+              {
+                "upTo": 0,
+                "text": "Not started. A blank bar is the hardest place to begin."
+              },
+              {
+                "upTo": 3,
+                "text": "Early steps feel slow. A pre-filled first step helps here."
+              },
+              {
+                "upTo": 7,
+                "text": "Momentum builds. Show how many are left."
+              },
+              {
+                "upTo": 9,
+                "text": "The goal gradient kicks in: people speed up near the end."
+              },
+              {
+                "upTo": 10,
+                "text": "Done. Celebrate, then offer the next small goal."
+              }
+            ]
+          },
+          "quiz": [
+            {
+              "q": "What does the goal-gradient effect say?",
+              "options": [
+                "Big goals are better",
+                "Effort tends to rise as you get closer to the goal",
+                "Rewards must be large",
+                "People prefer slow progress"
+              ],
+              "answer": 1,
+              "why": "People accelerate as the finish gets closer."
+            },
+            {
+              "q": "A new loyalty card arrives with 2 of 10 stamps already filled. Why?",
+              "options": [
+                "It looks cheaper",
+                "Already-begun progress makes finishing feel closer",
+                "It removes the need for a reward",
+                "It lowers the goal"
+              ],
+              "answer": 1,
+              "why": "This is endowed progress."
+            }
+          ],
+          "task": "Start new trackers with the first step already marked, and show 'N to go' on every progress bar."
+        },
+        {
+          "id": "present",
+          "title": "Procrastination and present bias",
+          "tagline": "We overvalue now and undervalue later, even when we know better.",
+          "evidence": {
+            "level": "Strong",
+            "note": "Delay discounting is well established. Steel's formula is a useful summary, not a law."
+          },
+          "story": "Steel's summary: motivation rises with expectancy and value, and falls with impulsiveness and delay. A reward that is far away loses pull, and the loss is steepest at the near end. That is why a task with a payoff next month loses to a video available right now.",
+          "demo": {
+            "kind": "discount",
+            "prompt": "A reward is worth 100 today. Slide how far away it is.",
+            "note": "Illustrative curve only, not measured data."
+          },
+          "quiz": [
+            {
+              "q": "Under present bias, which task do you tend to do first?",
+              "options": [
+                "The most important one",
+                "The one with an immediate payoff",
+                "The hardest one",
+                "The longest one"
+              ],
+              "answer": 1,
+              "why": "Immediate payoffs weigh more than delayed ones."
+            },
+            {
+              "q": "Which fix fits best?",
+              "options": [
+                "Wait until you feel ready",
+                "Make the first step tiny and give it an immediate reward",
+                "Set a bigger far-away prize",
+                "Add more tasks"
+              ],
+              "answer": 1,
+              "why": "Shrink the delay and the effort of the first step."
+            }
+          ],
+          "task": "Add a '2-minute start' button on goals and a small instant reward after the first tap."
+        },
+        {
+          "id": "story",
+          "title": "Narrative transportation",
+          "tagline": "When we get lost in a story, it changes us more.",
+          "evidence": {
+            "level": "Moderate",
+            "note": "Consistent in lab studies. Real-world lasting change is less certain."
+          },
+          "story": "Green and Brock found that readers who felt absorbed in a story, 'transported' into it, took on its beliefs more and noticed fewer flaws in it. Relatable characters and a clear struggle pull people in. This is why a fable can move someone more than a list of advice.",
+          "demo": {
+            "kind": "fields",
+            "prompt": "Write a three-line fable skeleton.",
+            "fields": [
+              {
+                "id": "who",
+                "label": "Who is the character?",
+                "placeholder": "a tired tortoise"
+              },
+              {
+                "id": "obstacle",
+                "label": "What gets in the way?",
+                "placeholder": "everyone says he is too slow"
+              },
+              {
+                "id": "action",
+                "label": "What small action turns it around?",
+                "placeholder": "he keeps walking, one step at a time"
+              }
+            ],
+            "template": "{who} struggled because {obstacle}. Everything changed when {action}."
+          },
+          "quiz": [
+            {
+              "q": "What is narrative transportation?",
+              "options": [
+                "Sharing a story on social media",
+                "Being absorbed in a story so it feels real",
+                "Retelling a story in another language",
+                "Moving a story to a new platform"
+              ],
+              "answer": 1,
+              "why": "Transportation is the feeling of being carried into the story world."
+            },
+            {
+              "q": "Which helps a story pull people in?",
+              "options": [
+                "A long moral at the start",
+                "A relatable character facing a real struggle",
+                "Lots of statistics",
+                "A neutral narrator"
+              ],
+              "answer": 1,
+              "why": "Relatable characters and tension drive absorption."
+            }
+          ],
+          "task": "Keep fable characters relatable, show the struggle before the lesson, and end with one concrete action."
         }
-      ],
-      "task": "On the Today page, show each goal as a number with a weekly check-in line, not just a tick."
+      ]
     },
     {
-      "id": "efficacy",
-      "title": "Self-efficacy",
-      "tagline": "'I can do this' predicts effort and persistence.",
-      "evidence": { "level": "Strong", "note": "Bandura's four sources are well supported, mostly from correlational and applied studies." },
-      "story": "Bandura found that belief in your own ability predicts how hard you try and how long you keep going after setbacks. It grows from four sources: doing it yourself (the strongest), seeing someone like you do it, being encouraged by someone credible, and feeling calm instead of panicked.",
-      "demo": {
-        "kind": "sliders",
-        "prompt": "Pick a goal that feels hard. Rate each source from 1 to 10.",
-        "sliders": [
-          { "label": "I've done something like this before", "fix": "Start with a step so small you can't fail, and log it." },
-          { "label": "I've seen someone like me do it", "fix": "Read or watch a story of a similar person doing it." },
-          { "label": "Someone believes I can", "fix": "Ask a friend for specific, honest encouragement." },
-          { "label": "I feel calm and rested", "fix": "Sleep, breathe and lower the stakes before you start." }
-        ]
-      },
-      "quiz": [
+      "id": "advanced",
+      "title": "Advanced",
+      "blurb": "Think like a researcher: judge studies, spot weak claims, and use psychology on your own product carefully.",
+      "taskTitle": "Test it on BeBetterYou",
+      "lessons": [
         {
-          "q": "Which source of self-efficacy is usually the strongest?",
-          "options": ["Mastery experience: doing it yourself", "A pep talk", "Watching a stranger", "Positive mood"],
-          "answer": 0,
-          "why": "Succeeding yourself, even in small steps, beats the other sources."
+          "id": "methods",
+          "title": "Research methods: experiment or observation",
+          "tagline": "Only a fair experiment can show cause.",
+          "evidence": {
+            "level": "Strong",
+            "note": "The core logic of research design."
+          },
+          "story": "Plain words: watching people can show that two things go together. Only an experiment, where people are assigned to groups by chance, can show that one thing causes the other. Random assignment spreads every other difference, known or unknown, evenly across the groups. A control group shows what would have happened anyway. Blinding, where people do not know which group they are in, stops expectations from shaping the result. Even a good design only speaks for the people who were studied, so always ask who was in the sample.",
+          "demo": {
+            "kind": "fields",
+            "prompt": "Design a fair test of a claim you believe.",
+            "fields": [
+              {
+                "id": "change",
+                "label": "What you will change",
+                "placeholder": "a daily two-minute breathing exercise"
+              },
+              {
+                "id": "outcome",
+                "label": "What you will measure",
+                "placeholder": "a stress rating at bedtime"
+              },
+              {
+                "id": "people",
+                "label": "Who takes part",
+                "placeholder": "40 volunteers"
+              },
+              {
+                "id": "groups",
+                "label": "The two groups",
+                "placeholder": "breathing exercise or a two-minute stretch"
+              }
+            ],
+            "template": "To test whether {change} changes {outcome}, I would randomly assign {people} to {groups}, then compare {outcome} between the groups."
+          },
+          "quiz": [
+            {
+              "q": "Why assign people to groups by chance?",
+              "options": [
+                "It makes the study cheaper",
+                "It guarantees a large effect",
+                "It spreads other differences evenly, so a gap can be put down to the treatment",
+                "It lets people pick their favourite group"
+              ],
+              "answer": 2,
+              "why": "Chance assignment balances everything else, so the treatment is the main difference left."
+            },
+            {
+              "q": "What does a control group show?",
+              "options": [
+                "What would have happened without the treatment",
+                "How big the sample was",
+                "Who ran the study",
+                "How much people enjoyed it"
+              ],
+              "answer": 0,
+              "why": "It is the comparison that tells you whether the treatment changed anything."
+            }
+          ],
+          "task": "Next time you hear 'X works', ask which group would show what happens without X."
         },
         {
-          "q": "Why can a fable about a character like the viewer help?",
-          "options": ["It gives a prize", "It is a vicarious experience: someone similar succeeds", "It reminds people of deadlines", "It lowers the goal"],
-          "answer": 1,
-          "why": "Seeing a similar person succeed is one of the four sources."
-        }
-      ],
-      "task": "End each fable with a 'your small version' step, and show the user their own run of small wins."
-    },
-    {
-      "id": "iff",
-      "title": "Implementation intentions and habits",
-      "tagline": "'If this happens, then I will do that' moves the decision out of the moment.",
-      "evidence": { "level": "Moderate", "note": "Reliable on average, but smaller for hard or complex goals and not all studies are equal." },
-      "story": "Gollwitzer's studies compared people who only intended to act with people who also wrote an 'if situation, then action' plan. The planners followed through about twice as often in some studies. The cue triggers the action, so you don't have to rely on willpower at that moment.",
-      "demo": {
-        "kind": "fields",
-        "prompt": "Write one if-then plan for a habit you want.",
-        "fields": [
-          { "id": "cue", "label": "If... (a clear cue)", "placeholder": "I finish my morning coffee" },
-          { "id": "action", "label": "Then I will... (a small action)", "placeholder": "do 10 push-ups" }
-        ],
-        "template": "If {cue}, then I will {action}."
-      },
-      "quiz": [
-        {
-          "q": "Which one is an implementation intention?",
-          "options": ["I'll exercise more", "If it's 7am and I've made coffee, I'll do 10 push-ups", "Exercise is important to me", "I feel motivated to exercise"],
-          "answer": 1,
-          "why": "It links a specific cue to a specific action."
+          "id": "replication",
+          "title": "Why studies fail to replicate",
+          "tagline": "Many exciting results do not hold up when repeated.",
+          "evidence": {
+            "level": "Strong",
+            "note": "Large coordinated projects found the same pattern."
+          },
+          "story": "Plain words: a replication is when someone repeats a study to see if the result holds. In 2015 the Open Science Collaboration re-ran 100 published psychology studies. Ninety-seven of the originals had reported a significant result, but only about 36 of the repeats did, and the repeated effects were roughly half the size. Causes include small samples, trying many analyses until one works (p-hacking), and journals preferring exciting positive results. Since then, more labs pre-register their plans and share their data.",
+          "demo": {
+            "kind": "guess",
+            "prompt": "Guess: out of 100 published psychology studies that were re-run in 2015, how many gave a significant result again?",
+            "min": 0,
+            "max": 100,
+            "answer": 36,
+            "unit": " of 100",
+            "reveal": "About 36 of 100, although 97 of the originals had been significant."
+          },
+          "quiz": [
+            {
+              "q": "What is p-hacking?",
+              "options": [
+                "Using a very large sample",
+                "Trying many analyses until one gives a significant result",
+                "Repeating a study exactly",
+                "Hiding a study from journals"
+              ],
+              "answer": 1,
+              "why": "Running many analyses and reporting the one that works makes a fluke look like a finding."
+            },
+            {
+              "q": "What helps make results more trustworthy?",
+              "options": [
+                "Bigger prizes for new findings",
+                "Shorter papers",
+                "Using only famous researchers",
+                "Pre-registering the plan and sharing the data"
+              ],
+              "answer": 3,
+              "why": "A plan written in advance and open data make it harder to bend the result."
+            }
+          ],
+          "task": "When you read a surprising claim, look for whether anyone else has repeated it."
         },
         {
-          "q": "Why do if-then plans help?",
-          "options": ["They make the goal easier", "A cue triggers the action, so you don't decide in the moment", "They add a reward", "They remove obstacles"],
-          "answer": 1,
-          "why": "The decision is made in advance, so the cue sets the action off."
-        }
-      ],
-      "task": "Let each goal on the dashboard store an if-then cue, and end quote cards or Shorts with one."
-    },
-    {
-      "id": "woop",
-      "title": "Mental contrasting (WOOP)",
-      "tagline": "Picture the goal, then picture what will get in the way.",
-      "evidence": { "level": "Moderate", "note": "Promising results, many from Oettingen's own lab. Independent replication is still growing." },
-      "story": "Oettingen found that people who only fantasize about success often put in less effort, as if the goal were already half won. WOOP adds the missing step: Wish, Outcome, Obstacle, Plan. You imagine the best outcome, then the real inner obstacle, then make an if-then plan for it.",
-      "demo": {
-        "kind": "fields",
-        "prompt": "Run one WOOP.",
-        "fields": [
-          { "id": "wish", "label": "Wish (something you want)", "placeholder": "post a video every day this week" },
-          { "id": "outcome", "label": "Outcome (best result)", "placeholder": "I feel proud and the channel grows" },
-          { "id": "obstacle", "label": "Obstacle (what in you gets in the way)", "placeholder": "I'm tired in the evening" },
-          { "id": "plan", "label": "Plan (what you'll do then)", "placeholder": "record it before lunch" }
-        ],
-        "template": "Wish: {wish}. Outcome: {outcome}. Obstacle: {obstacle}. Plan: if {obstacle}, then I will {plan}."
-      },
-      "quiz": [
-        {
-          "q": "In WOOP, what do the two O's stand for?",
-          "options": ["Outcome and Obstacle", "Option and Order", "Objective and Outcome", "Obstacle and Obligation"],
-          "answer": 0,
-          "why": "Wish, Outcome, Obstacle, Plan."
+          "id": "power",
+          "title": "Effect size and sample size",
+          "tagline": "'Significant' does not mean big or important.",
+          "evidence": {
+            "level": "Strong",
+            "note": "Standard statistics, widely taught."
+          },
+          "story": "Plain words: 'statistically significant' only means a result is unlikely to be pure chance. It says nothing about how big or useful the effect is. With a huge sample, a tiny effect can be significant. With a tiny sample, even a real effect is easy to miss, and a lucky fluke is easy to mistake for a finding. 'Power' is the chance a study can detect a real effect of a given size. To catch a medium-sized difference between two groups with the usual 80% power, you need about 64 people in each group.",
+          "demo": {
+            "kind": "guess",
+            "prompt": "Guess: how many people per group does a study need to catch a medium-sized difference between two groups (80% power)?",
+            "min": 10,
+            "max": 200,
+            "answer": 64,
+            "unit": " per group",
+            "reveal": "About 64 per group. Many classic studies used far fewer, which is one reason results failed to repeat."
+          },
+          "quiz": [
+            {
+              "q": "A result is 'statistically significant'. What does that tell you?",
+              "options": [
+                "It is a big effect",
+                "The study is certainly right",
+                "The theory is proven",
+                "It is unlikely to be pure chance, but says nothing about how big or important it is"
+              ],
+              "answer": 3,
+              "why": "Significance and size are different questions."
+            },
+            {
+              "q": "Why are very small studies a problem?",
+              "options": [
+                "They cost too much",
+                "They miss real effects and exaggerate the ones they do find",
+                "They are always wrong",
+                "They need more time"
+              ],
+              "answer": 1,
+              "why": "Small samples are noisy, and the results that reach significance tend to overstate the effect."
+            }
+          ],
+          "task": "When a headline gives a result, look for how many people were in the study."
         },
         {
-          "q": "Why can only imagining success backfire?",
-          "options": ["It is too hard", "It can lower effort because the goal feels partly achieved", "It adds stress", "It uses up time"],
-          "answer": 1,
-          "why": "Positive fantasy alone can drain the energy to act. Adding the obstacle restores it."
-        }
-      ],
-      "task": "Pair motivational quote cards with an obstacle-and-plan line, not only the inspiring words."
-    },
-    {
-      "id": "gradient",
-      "title": "Progress and the goal-gradient effect",
-      "tagline": "The closer we get, the faster we go. A head start helps.",
-      "evidence": { "level": "Moderate", "note": "Seen in loyalty-card and app data. Strength depends on the task." },
-      "story": "In coffee-shop loyalty-card studies, people bought coffee more often as they got closer to the free one. In another study, car-wash customers given a card with 2 of 10 stamps already filled finished more often than those given a blank 8-stamp card. The same 8 stamps felt different when progress had already started.",
-      "demo": {
-        "kind": "bar",
-        "prompt": "Slide to move through a 10-step goal.",
-        "max": 10,
-        "notes": [
-          { "upTo": 0, "text": "Not started. A blank bar is the hardest place to begin." },
-          { "upTo": 3, "text": "Early steps feel slow. A pre-filled first step helps here." },
-          { "upTo": 7, "text": "Momentum builds. Show how many are left." },
-          { "upTo": 9, "text": "The goal gradient kicks in: people speed up near the end." },
-          { "upTo": 10, "text": "Done. Celebrate, then offer the next small goal." }
-        ]
-      },
-      "quiz": [
-        {
-          "q": "What does the goal-gradient effect say?",
-          "options": ["Big goals are better", "Effort tends to rise as you get closer to the goal", "Rewards must be large", "People prefer slow progress"],
-          "answer": 1,
-          "why": "People accelerate as the finish gets closer."
+          "id": "personality",
+          "title": "Personality: Big Five and type tests",
+          "tagline": "Traits are scales, not boxes.",
+          "evidence": {
+            "level": "Moderate",
+            "note": "The Big Five is well supported. Type tests like MBTI are not."
+          },
+          "story": "Plain words: personality researchers mostly use five broad traits: openness, conscientiousness, extraversion, agreeableness and neuroticism (the 'Big Five'). Each is a scale, and most people sit near the middle. Scores are fairly stable through adulthood and predict things like work habits and health behaviour a little to moderately. Type tests such as the MBTI sort people into 16 boxes. Because most people are near the middle of each scale, a small change can flip their type, and researchers rely on these tests far less.",
+          "demo": {
+            "kind": "fields",
+            "prompt": "Think about one trait in yourself.",
+            "fields": [
+              {
+                "id": "trait",
+                "label": "A trait",
+                "placeholder": "conscientiousness"
+              },
+              {
+                "id": "level",
+                "label": "Where you sit compared with most people",
+                "placeholder": "a bit higher than most"
+              },
+              {
+                "id": "behaviour",
+                "label": "A habit that shows it",
+                "placeholder": "I plan my week every Sunday"
+              }
+            ],
+            "template": "On {trait} I am {level} compared with most people, which shows up when {behaviour}."
+          },
+          "quiz": [
+            {
+              "q": "How do Big Five researchers treat traits?",
+              "options": [
+                "As scales, where most people sit near the middle",
+                "As 16 fixed boxes",
+                "As things that never change",
+                "As useful only at work"
+              ],
+              "answer": 0,
+              "why": "A trait is a score along a range, not a category you are either in or out of."
+            },
+            {
+              "q": "Why do researchers trust type tests like the MBTI less?",
+              "options": [
+                "They are too long",
+                "They are too new",
+                "People near the middle get split into opposite types, and results can change on retaking",
+                "They only measure intelligence"
+              ],
+              "answer": 2,
+              "why": "Sorting a continuous scale into boxes loses information and makes results unstable."
+            }
+          ],
+          "task": "When someone shares a type result, ask what scale it really measures and how stable it is."
         },
         {
-          "q": "A new loyalty card arrives with 2 of 10 stamps already filled. Why?",
-          "options": ["It looks cheaper", "Already-begun progress makes finishing feel closer", "It removes the need for a reward", "It lowers the goal"],
-          "answer": 1,
-          "why": "This is endowed progress."
-        }
-      ],
-      "task": "Start new trackers with the first step already marked, and show 'N to go' on every progress bar."
-    },
-    {
-      "id": "present",
-      "title": "Procrastination and present bias",
-      "tagline": "We overvalue now and undervalue later, even when we know better.",
-      "evidence": { "level": "Strong", "note": "Delay discounting is well established. Steel's formula is a useful summary, not a law." },
-      "story": "Steel's summary: motivation rises with expectancy and value, and falls with impulsiveness and delay. A reward that is far away loses pull, and the loss is steepest at the near end. That is why a task with a payoff next month loses to a video available right now.",
-      "demo": {
-        "kind": "discount",
-        "prompt": "A reward is worth 100 today. Slide how far away it is.",
-        "note": "Illustrative curve only, not measured data."
-      },
-      "quiz": [
-        {
-          "q": "Under present bias, which task do you tend to do first?",
-          "options": ["The most important one", "The one with an immediate payoff", "The hardest one", "The longest one"],
-          "answer": 1,
-          "why": "Immediate payoffs weigh more than delayed ones."
+          "id": "situation",
+          "title": "Person and situation",
+          "tagline": "Behaviour comes from both, and we forget the situation.",
+          "evidence": {
+            "level": "Moderate",
+            "note": "A common bias. How strong it is varies across cultures."
+          },
+          "story": "Plain words: behaviour comes from the person and the situation together. When we explain other people, we tend to blame their character and overlook their situation. This is called the fundamental attribution error. In a classic study (Jones and Harris, 1967), people read an essay they knew the writer had been told to write, yet still guessed the writer believed it. For our own behaviour we do the opposite and blame the circumstances. Before judging someone, ask what the situation was pushing them to do.",
+          "demo": {
+            "kind": "fields",
+            "prompt": "Practise the swap on a recent moment.",
+            "fields": [
+              {
+                "id": "name",
+                "label": "Who",
+                "placeholder": "My client"
+              },
+              {
+                "id": "behaviour",
+                "label": "What they did",
+                "placeholder": "replied rudely"
+              },
+              {
+                "id": "situation",
+                "label": "A situation that could explain it",
+                "placeholder": "they were rushing to a deadline"
+              }
+            ],
+            "template": "{name} {behaviour}. Before I blame their character, a situation that could explain it: {situation}."
+          },
+          "quiz": [
+            {
+              "q": "What is the fundamental attribution error?",
+              "options": [
+                "Blaming the situation for everything",
+                "Judging people only by age",
+                "Over-weighing character and under-weighing the situation when explaining others",
+                "Forgetting a person's name"
+              ],
+              "answer": 2,
+              "why": "We give too much weight to who someone is and too little to what they were facing."
+            },
+            {
+              "q": "A colleague snaps at you. What is the best first question?",
+              "options": [
+                "What is wrong with them?",
+                "Are they always like this?",
+                "Do they dislike me?",
+                "What might have been going on for them just now?"
+              ],
+              "answer": 3,
+              "why": "Asking about the situation first stops you from jumping to a verdict on their character."
+            }
+          ],
+          "task": "Next time someone annoys you, write one possible situation behind it before you reply."
         },
         {
-          "q": "Which fix fits best?",
-          "options": ["Wait until you feel ready", "Make the first step tiny and give it an immediate reward", "Set a bigger far-away prize", "Add more tasks"],
-          "answer": 1,
-          "why": "Shrink the delay and the effort of the first step."
-        }
-      ],
-      "task": "Add a '2-minute start' button on goals and a small instant reward after the first tap."
-    },
-    {
-      "id": "story",
-      "title": "Narrative transportation",
-      "tagline": "When we get lost in a story, it changes us more.",
-      "evidence": { "level": "Moderate", "note": "Consistent in lab studies. Real-world lasting change is less certain." },
-      "story": "Green and Brock found that readers who felt absorbed in a story, 'transported' into it, took on its beliefs more and noticed fewer flaws in it. Relatable characters and a clear struggle pull people in. This is why a fable can move someone more than a list of advice.",
-      "demo": {
-        "kind": "fields",
-        "prompt": "Write a three-line fable skeleton.",
-        "fields": [
-          { "id": "who", "label": "Who is the character?", "placeholder": "a tired tortoise" },
-          { "id": "obstacle", "label": "What gets in the way?", "placeholder": "everyone says he is too slow" },
-          { "id": "action", "label": "What small action turns it around?", "placeholder": "he keeps walking, one step at a time" }
-        ],
-        "template": "{who} struggled because {obstacle}. Everything changed when {action}."
-      },
-      "quiz": [
-        {
-          "q": "What is narrative transportation?",
-          "options": ["Sharing a story on social media", "Being absorbed in a story so it feels real", "Retelling a story in another language", "Moving a story to a new platform"],
-          "answer": 1,
-          "why": "Transportation is the feeling of being carried into the story world."
+          "id": "economics",
+          "title": "Behavioural economics",
+          "tagline": "People are predictably not calculators.",
+          "evidence": {
+            "level": "Moderate",
+            "note": "Defaults and anchoring are robust. How strong loss aversion is varies by context."
+          },
+          "story": "Plain words: people do not weigh choices like a calculator. Losses tend to hurt more than equal gains feel good (loss aversion). The first number you see pulls later guesses toward it (anchoring). What is pre-selected gets chosen far more often (the default effect), because choosing takes effort. Kahneman and Tversky's prospect theory put the pull of a loss at roughly twice the pull of a gain. More recent reviews find loss aversion is real but varies with context, so treat 'twice' as a rough average.",
+          "demo": {
+            "kind": "guess",
+            "prompt": "Guess: on average, how many times as strongly does a loss feel compared with an equal gain?",
+            "min": 0,
+            "max": 5,
+            "answer": 2,
+            "unit": "×",
+            "reveal": "About twice as strongly in the classic work. Later estimates range from about 1.5 to 2.5."
+          },
+          "quiz": [
+            {
+              "q": "What is loss aversion?",
+              "options": [
+                "Avoiding all risks",
+                "Losing something feels worse than gaining the same amount feels good",
+                "Preferring to lose slowly",
+                "Always picking the cheapest option"
+              ],
+              "answer": 1,
+              "why": "A loss weighs more in our minds than an equal gain."
+            },
+            {
+              "q": "Why do defaults change behaviour so much?",
+              "options": [
+                "Choosing takes effort, so people often keep what is pre-selected",
+                "People enjoy filling in forms",
+                "Defaults are always the best option",
+                "People never read them"
+              ],
+              "answer": 0,
+              "why": "Doing nothing is easy, so the pre-selected option wins more often."
+            }
+          ],
+          "task": "Look at one setting or price on your own product and ask what a first-time visitor sees first."
         },
         {
-          "q": "Which helps a story pull people in?",
-          "options": ["A long moral at the start", "A relatable character facing a real struggle", "Lots of statistics", "A neutral narrator"],
-          "answer": 1,
-          "why": "Relatable characters and tension drive absorption."
+          "id": "nudges",
+          "title": "Nudges and the ethics of influence",
+          "tagline": "Small design changes can help, and can also be abused.",
+          "evidence": {
+            "level": "Mixed",
+            "note": "Early effects looked large. Later reviews found smaller effects, and the size is debated."
+          },
+          "story": "Plain words: a nudge changes how a choice is presented, for example a default or a reminder, without forbidding anything. Early studies reported big effects, but later reviews that correct for selective publishing found smaller ones, and some kinds of nudge may do little. Nudges also raise ethical questions. Helping people do what they already want is one thing. Steering them toward what suits you, such as a hidden cancel button, is a 'dark pattern'.",
+          "demo": {
+            "kind": "fields",
+            "prompt": "Sketch a nudge you could be proud of.",
+            "fields": [
+              {
+                "id": "who",
+                "label": "Who it helps",
+                "placeholder": "new members"
+              },
+              {
+                "id": "goal",
+                "label": "What they already want",
+                "placeholder": "build a daily habit"
+              },
+              {
+                "id": "action",
+                "label": "The easy default",
+                "placeholder": "a two-minute starter lesson"
+              },
+              {
+                "id": "measure",
+                "label": "How you will measure it",
+                "placeholder": "lessons finished in the first week"
+              },
+              {
+                "id": "open",
+                "label": "How you will be open about it",
+                "placeholder": "saying why the lesson is pre-selected"
+              }
+            ],
+            "template": "To help {who} {goal}, I would make {action} the easy choice. I would test it by measuring {measure}, and be open about it by {open}."
+          },
+          "quiz": [
+            {
+              "q": "What did reviews that correct for selective publishing suggest about nudges?",
+              "options": [
+                "They always work",
+                "They never work",
+                "They work best on experts",
+                "Effects are smaller than first reported, and may be near zero for some types"
+              ],
+              "answer": 3,
+              "why": "Corrections for publication bias shrank the average effect."
+            },
+            {
+              "q": "A good ethics test for a nudge is:",
+              "options": [
+                "Does it raise my numbers?",
+                "Is it well hidden?",
+                "Would the person approve if they knew exactly how it works?",
+                "Is it cheap to build?"
+              ],
+              "answer": 2,
+              "why": "A nudge you could explain openly, and that serves the person's own goal, passes the test."
+            }
+          ],
+          "task": "Check one thing on your site that sets a default, and ask if the visitor would approve."
+        },
+        {
+          "id": "testing",
+          "title": "Using psychology on your own product",
+          "tagline": "Turn an idea into a small, honest test.",
+          "evidence": {
+            "level": "Strong",
+            "note": "Standard experiment practice. A small audience limits what you can detect."
+          },
+          "story": "Plain words: before adding a psychology idea to a product, turn it into a test. Write the guess and the one number that will decide it before you start, so you cannot pick a flattering number afterwards. Compare people who get the change with people who do not, run it for a few weeks, and look at real outcomes such as lessons finished or return visits, not just clicks. With a small audience, most differences are noise, so use tests to learn direction, and keep what is simple and kind to the user.",
+          "demo": {
+            "kind": "fields",
+            "prompt": "Write a test plan before you build anything.",
+            "fields": [
+              {
+                "id": "change",
+                "label": "The change",
+                "placeholder": "a streak counter on the Today page"
+              },
+              {
+                "id": "metric",
+                "label": "The one number that decides it",
+                "placeholder": "days a user comes back in two weeks"
+              },
+              {
+                "id": "who",
+                "label": "Who gets compared",
+                "placeholder": "half of new visitors"
+              },
+              {
+                "id": "days",
+                "label": "How long it runs",
+                "placeholder": "21 days"
+              },
+              {
+                "id": "rule",
+                "label": "The rule for deciding",
+                "placeholder": "keep it only if returns rise and nobody complains"
+              }
+            ],
+            "template": "Hypothesis: {change} will raise {metric} for {who}. I will run it for {days} and decide using this rule: {rule}."
+          },
+          "quiz": [
+            {
+              "q": "Why choose the measure before the test starts?",
+              "options": [
+                "So you cannot pick a flattering number after seeing the results",
+                "So the test runs faster",
+                "So you can skip the comparison group",
+                "So the sample can be smaller"
+              ],
+              "answer": 0,
+              "why": "Choosing afterwards lets you find a number that looks good by chance."
+            },
+            {
+              "q": "Which is the best first test of a new streak feature?",
+              "options": [
+                "Ask friends if they like it",
+                "Compare people who get it with people who do not, on one chosen measure, over a few weeks",
+                "Count clicks on the first day",
+                "Copy a big app's design"
+              ],
+              "answer": 1,
+              "why": "A comparison group and a pre-chosen real outcome tell you whether it actually changed behaviour."
+            }
+          ],
+          "task": "Pick one change you want to make to the site and write its test plan with the demo above."
         }
-      ],
-      "task": "Keep fable characters relatable, show the struggle before the lesson, and end with one concrete action."
+      ]
     }
   ]
 }

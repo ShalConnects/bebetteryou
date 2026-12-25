@@ -8,7 +8,7 @@ import { postToday } from './today-api'
 const yearText = (y) => (y < 0 ? `${-y} BC` : String(y))
 
 /** Quiz and This-or-That: pick an option, see if it was right and why. */
-export function Questions({ questions }) {
+export function Questions({ questions, onPick }) {
   const [picked, setPicked] = useState({})
   return (
     <ol className="space-y-3">
@@ -23,7 +23,10 @@ export function Questions({ questions }) {
                   key={oi}
                   type="button"
                   disabled={shown}
-                  onClick={() => setPicked((p) => ({ ...p, [qi]: oi }))}
+                  onClick={() => {
+                    setPicked((p) => ({ ...p, [qi]: oi }))
+                    onPick?.(qi, oi)
+                  }}
                   className={cn(
                     'rounded-md border border-border px-3 py-1.5 text-left',
                     shown && oi === q.answer && 'border-primary bg-primary/15',

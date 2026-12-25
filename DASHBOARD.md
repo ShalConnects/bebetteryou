@@ -86,7 +86,9 @@ Menu item only when the feature is on. Read-only catalog and monetization switch
 
 ## Motivation Lab
 
-**Lab** in the menu, just before Settings. Eight lessons from motivation psychology. Each has a story, a small demo to try, a two-question quiz, an evidence label (Strong / Moderate / Mixed) and a task for BeBetterYou. Tap **Got it** to mark a lesson learned; ticks are kept in this browser only. Edit the lessons in `data/motivation-lab.json`.
+**Settings → Experiment → Lab.** A path from basics up: **Level 1: Basics** (plain-words lessons), **Level 2: Everyday use** (motivation, habits, focus) and **Level 3: Advanced** (research methods, replication, personality, behavioural economics, testing ideas on your own product). Each lesson has a story, a small demo (sliders, fill-in-the-blanks, or guess-then-reveal), a two-question quiz, an evidence label (Strong / Moderate / Mixed) and a task. Tap **Got it** to mark a lesson learned. Each level ends with a **Level test**: up to 10 questions from that level, 70% passes, and missed ones name the lesson to review.
+
+Progress is saved on the server (the day's Today record), so the streak counts days in a row with at least one lesson or test done. The daily Telegram brief adds a line with the next lesson and the streak to keep, and leaves it out once today's lesson is done. Lessons live in `data/motivation-lab.json`.
 
 ## Do not mix these up
 

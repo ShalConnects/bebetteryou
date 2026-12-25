@@ -12,6 +12,7 @@ import { ytTrends } from '@/config/yt-trends'
 import lab from '@/data/motivation-lab.json'
 import { requireAdminPage } from '@/libs/dashboard-auth'
 import { readIdeas } from '@/libs/ideas/store'
+import { readLab } from '@/libs/lab'
 import { listIntegrationStatus } from '@/libs/integrations/status'
 import { listTagsWithUsage } from '@/libs/manage-tag'
 import { listScriptureEntries, scriptureThemeOptions } from '@/libs/manage-scripture'
@@ -37,13 +38,14 @@ const ytNotes = {
 export default async function IntegrationsPage({ searchParams }) {
   await requireAdminPage()
   const params = (await searchParams) || {}
-  const [{ social, email }, tags, entries, quotes, themeOptions, ideas] = await Promise.all([
+  const [{ social, email }, tags, entries, quotes, themeOptions, ideas, labProgress] = await Promise.all([
     listIntegrationStatus(),
     listTagsWithUsage(),
     listScriptureEntries(),
     readQuotes().then((q) => asList(q).map(({ n, slug, tags, theme }) => ({ n, slug, tags, theme }))),
     scriptureThemeOptions(),
     readIdeas(),
+    readLab(),
   ])
 
   let flash = ''
@@ -77,7 +79,7 @@ export default async function IntegrationsPage({ searchParams }) {
             tabs={[
               // YT trend chats are managed in the Content page's YT trend panel, not jotted here.
               ['Ideas', <IdeaBoard key="ideas" ideas={ideas.filter((i) => i.tag !== ytTrends.tag)} />],
-              ['Lab', <MotivationLab key="lab" lab={lab} />],
+              ['Lab', <MotivationLab key="lab" lab={lab} progress={labProgress} />],
             ]}
           />
         </PanelButton>,

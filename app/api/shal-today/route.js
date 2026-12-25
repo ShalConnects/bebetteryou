@@ -5,6 +5,7 @@ import { logError } from '@/libs/logger'
 import { refreshNews, setGym, setWork } from '@/libs/shal-today'
 import { markLearned, nextLesson } from '@/libs/shal-learn'
 import { sendTodayBrief } from '@/libs/shal-brief'
+import { markLab } from '@/libs/lab'
 
 const actions = {
   news: () => refreshNews().then((news) => ({ news })),
@@ -12,10 +13,11 @@ const actions = {
   brief: () => sendTodayBrief(),
   lesson: () => nextLesson().then((lessons) => ({ lessons })),
   learned: ({ i }) => markLearned(i).then(() => ({ ok: true })),
+  lab: ({ id, off }) => markLab(id, Boolean(off)),
 }
 
 /**
- * ShalConnects Today: `{ action: 'news' }` refetches headlines, `'lesson'` adds a Learn lesson, `'learned', i` marks one;
+ * ShalConnects Today: `{ action: 'news' }` refetches headlines, `'lesson'` adds a Learn lesson, `'learned', i` marks one, `'lab', id` (`off` to undo) marks a Lab lesson;
  * `{ note }` checks in at the gym, `{ note: null }` undoes it.
  */
 async function handlePost(request) {
