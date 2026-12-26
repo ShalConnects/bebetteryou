@@ -7,16 +7,16 @@ import { isThought } from '@/libs/thought'
 /** Collage networks for week-in-review (one JPG of all cards). */
 export const WEEK_COLLAGE_NETWORKS = ['facebook', 'bluesky', 'telegram', 'pinterest']
 
+/** The latest Friday — today on a Friday. */
+export const lastFriday = (now = new Date()) => new Date(now.getTime() - ((now.getUTCDay() + 2) % 7) * 86_400_000)
+
+/** Post-log key of that Friday's review. */
+export const lastWeekReviewSlug = (now) => `week-${fridayWeekRange(lastFriday(now)).weekKey}`
+
 /**
  * Friday publish window: that Friday’s past Saturday 00:00 UTC → Thursday 23:59:59 UTC.
  * Mid-week preview anchors on the upcoming Friday so Sat–Thu includes the current week.
  */
-/** Post-log key of the latest Friday's review — today's on a Friday. */
-export function lastWeekReviewSlug(now = new Date()) {
-  const friday = new Date(now.getTime() - ((now.getUTCDay() + 2) % 7) * 86_400_000)
-  return `week-${fridayWeekRange(friday).weekKey}`
-}
-
 export function fridayWeekRange(now = new Date()) {
   const day = now.getUTCDay() // 0 Sun … 5 Fri
   const daysUntilFriday = (5 - day + 7) % 7

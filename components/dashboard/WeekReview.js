@@ -2,9 +2,14 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { postNetworks } from '@/config/social'
 
-/** Manual Friday publish for the Sat–Thu quote window. Preview is dry-run only. */
-export default function WeekReview({ quotes: quotesProp = [], range, mode = 'dated' }) {
+const labels = Object.fromEntries(postNetworks.map((n) => [n.id, n.label]))
+
+/** Manual Friday publish for the Sat–Thu quote window. Preview is dry-run only. `last` = the latest Friday's review and the networks it missed. */
+export default function WeekReview({ quotes: quotesProp = [], range, mode = 'dated', last }) {
+  const router = useRouter()
   const quotes = Array.isArray(quotesProp) ? quotesProp : []
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
@@ -17,6 +22,10 @@ export default function WeekReview({ quotes: quotesProp = [], range, mode = 'dat
   const from = range?.start?.slice?.(0, 10) || ''
   const to = range?.end?.slice?.(0, 10) || ''
   const empty = quotes.length === 0
+  // Nothing posted in this window yet: the list is every old card, so publishing waits.
+  const tooEarly = mode === 'posted-all'
+  const misses = last?.misses || []
+  const missed = misses.map((m) => labels[m.id] || m.id).join(', ')
 
   function trace(msg, extra) {
     const line = extra != null ? `${msg} ${typeof extra === 'string' ? extra : JSON.stringify(extra)}` : msg
@@ -90,6 +99,10 @@ export default function WeekReview({ quotes: quotesProp = [], range, mode = 'dat
     ) {
       return
     }
+    await publish({ week: true })
+  }
+
+  async function publish(body) {
     setBusy(true)
     setError('')
     setStatus('')
@@ -99,12 +112,13 @@ export default function WeekReview({ quotes: quotesProp = [], range, mode = 'dat
       const res = await fetch('/api/social/post', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ week: true }),
+        body: JSON.stringify(body),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.reason || data.error || 'Failed')
       setResult(data)
       trace('Publish finished.')
+      router.refresh()
     } catch (err) {
       setError(err.message)
       setStatus('')
@@ -115,6 +129,17 @@ export default function WeekReview({ quotes: quotesProp = [], range, mode = 'dat
 
   return (
     <div className="space-y-6">
+      {misses.length ? (
+        <div className="space-y-3 border border-red-400/40 p-4 text-sm">
+          <p className="text-paper">
+            Last week&apos;s review ({last.range.start.slice(0, 10)} → {last.range.end.slice(0, 10)}) didn&apos;t post to {missed}.
+          </p>
+          <p className="text-quiet">{misses.map((m) => m.error).filter(Boolean).join(' · ') || 'No reason was saved.'}</p>
+          <button type="button" className="btn disabled:opacity-50" disabled={busy} onClick={() => publish({ week: true, retry: misses.map((m) => m.id) })}>
+            {busy ? 'Working…' : `Post to ${missed}`}
+          </button>
+        </div>
+      ) : null}
       <p className="text-sm text-quiet">
         Window: Saturday {from} → Thursday {to}. Loaded <span className="text-paper">{quotes.length}</span> card
         {quotes.length === 1 ? '' : 's'}
@@ -155,10 +180,12 @@ export default function WeekReview({ quotes: quotesProp = [], range, mode = 'dat
         >
           {busy ? 'Working…' : 'Preview (no publish)'}
         </button>
-        <button type="button" className="btn disabled:opacity-50" disabled={busy || empty} onClick={onPublish}>
+        <button type="button" className="btn disabled:opacity-50" disabled={busy || empty || tooEarly} onClick={onPublish}>
           {busy ? 'Working…' : 'Publish week in review'}
         </button>
       </div>
+
+      {tooEarly ? <p className="text-sm text-quiet">Publish opens once cards from this window have been posted. It also runs by itself on Friday.</p> : null}
 
       {status ? <p className="text-sm text-paper">{status}</p> : null}
       {error ? <p className="text-sm text-red-400">{error}</p> : null}
@@ -231,7 +258,7 @@ export default function WeekReview({ quotes: quotesProp = [], range, mode = 'dat
               )}
             </li>
           ))}
-          {result.email ? (
+          {result.email && !result.email.skipped ? (
             <li>
               Email: sent {result.email.sent ?? 0}
               {result.email.error ? ` · ${result.email.error}` : ''}

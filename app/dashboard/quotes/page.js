@@ -32,7 +32,7 @@ import { readTags, tagNames } from '@/libs/tags-store'
 import { ytTrends } from '@/config/yt-trends'
 import { readIdeas } from '@/libs/ideas/store'
 import { ytChatIdeas } from '@/libs/yt-trends/plan'
-import { fridayWeekRange, pickWeekReviewQuotes, publicRange } from '@/libs/week-review'
+import { fridayWeekRange, lastFriday, lastWeekReviewSlug, pickWeekReviewQuotes, publicRange } from '@/libs/week-review'
 import { withRayResults } from '@/libs/dashboard-ops'
 import { rayBoard } from '@/libs/ray/plan'
 import { readRays } from '@/libs/ray/store'
@@ -77,7 +77,9 @@ export default async function AdminQuotesPage({ searchParams }) {
   // Planned chats stay in the list until pinned; `count` limits only the unused ones.
   let fresh = 0
   const ytIdeas = yt.filter((i) => (i.day ? !i.pinned : !i.done && ++fresh <= ytTrends.count))
-  const postsBySlug = await readPostsBySlugs(schedules.map((s) => s.slug))
+  const lastWeek = lastWeekReviewSlug()
+  const postsBySlug = await readPostsBySlugs([...schedules.map((s) => s.slug), lastWeek])
+  const lastReview = { range: publicRange(fridayWeekRange(lastFriday())), misses: asResults(postsBySlug[lastWeek]).filter((r) => !r.ok) }
   const lanes = laneChips({ rays: ray.items, trends, fables, shorts: shortSlots(fables), whoWins: whoWins.episodes, chats, tasks })
   const todos = todoItems({ fables, whoWins: whoWins.episodes, chats, trends, tasks })
   const tagOptions = tagNames(lane.tagCatalog)
@@ -123,7 +125,7 @@ export default async function AdminQuotesPage({ searchParams }) {
         initialTag={String(params.tag || '')}
       />,
     ),
-    panel('week', 'Week review', <WeekReview quotes={week.quotes} range={publicRange(fridayWeekRange())} mode={week.mode} />),
+    panel('week', 'Week review', <WeekReview quotes={week.quotes} range={publicRange(fridayWeekRange())} mode={week.mode} last={lastReview} />),
     panel('yt', 'YT trend', <YtTrendGuide ideas={ytIdeas} taken={chats.map((i) => i.day)} />),
     panel('tiktok', 'TikTok', <TikTokPanel rows={tiktokBoard(fables, tasks)} auto={zernioReady()} />),
   ]

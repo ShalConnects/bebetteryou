@@ -19,6 +19,7 @@ import { refreshNetworkStatus } from '@/libs/social/status-cache'
 import { publishQuote, readQuotes } from '@/libs/quotes-store'
 import { logError, logInfo } from '@/libs/logger'
 import { previewWeekReview, publishWeekReview } from '@/libs/week-review-publish'
+import { lastFriday } from '@/libs/week-review'
 import { repostRay, saveRayScript } from '@/libs/ray/run'
 import { draftTrend, redrawTrends, resendTrendAlert, updateTrend } from '@/libs/trends/run'
 import { linkTelegramAlerts, unlinkTelegramAlert } from '@/libs/social/providers/telegram'
@@ -161,11 +162,11 @@ export async function POST(req) {
     }
   }
 
-  /** Week in review publish. */
+  /** Week in review publish; `retry` = networks the latest Friday's review missed. */
   if (body?.week === true || body?.week === 1) {
     logInfo('Week review API POST')
     try {
-      const result = await publishWeekReview()
+      const result = body.retry?.length ? await publishWeekReview(lastFriday(), { only: body.retry }) : await publishWeekReview()
       if (result.skipped) {
         return NextResponse.json(result, { status: 400 })
       }

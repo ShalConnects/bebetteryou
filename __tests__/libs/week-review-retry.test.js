@@ -47,4 +47,10 @@ describe('publishWeekReview re-run', () => {
     expect(mockCalls.sort()).toEqual(['telegram', 'threads'])
     expect(result.email.skipped).toBe(true)
   })
+
+  it('posts only to the networks asked for, without the email', async () => {
+    mockCalls.length = 0
+    await publishWeekReview(new Date('2026-11-27T14:00:00Z'), { only: ['telegram'] })
+    expect(mockCalls).toEqual(['telegram'])
+  })
 })

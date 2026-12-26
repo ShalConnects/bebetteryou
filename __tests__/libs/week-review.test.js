@@ -1,4 +1,4 @@
-import { fridayWeekRange, pickFridayWeekQuotes } from '@/libs/week-review'
+import { fridayWeekRange, lastWeekReviewSlug, pickFridayWeekQuotes } from '@/libs/week-review'
 
 describe('week-review', () => {
   // Wednesday 23 Sep 2026 → upcoming Friday 25 Sep → Sat 19 → Thu 24
@@ -15,6 +15,12 @@ describe('week-review', () => {
     const fromFri = fridayWeekRange(fri)
     expect(fromFri.weekKey).toBe(fromWed.weekKey)
     expect(fromFri.friday.toISOString().slice(0, 10)).toBe('2026-09-25')
+  })
+
+  it('looks back at the review of the latest Friday', () => {
+    expect(lastWeekReviewSlug(new Date('2026-12-25T15:00:00Z'))).toBe('week-2026-12-19')
+    expect(lastWeekReviewSlug(new Date('2026-12-26T03:00:00Z'))).toBe('week-2026-12-19')
+    expect(lastWeekReviewSlug(new Date('2026-12-31T23:00:00Z'))).toBe('week-2026-12-19')
   })
 
   it('picks only dated cards in Sat–Thu and shuffles stably', () => {

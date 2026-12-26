@@ -155,9 +155,9 @@ export async function previewWeekReview(now = new Date(), { encodeShort = true }
 
 /**
  * Manual Friday publish: IG carousel, collage → FB/Bluesky/Telegram/Pinterest,
- * Short → YT, Threads reply chain, digest email.
+ * Short → YT, Threads reply chain, digest email. `only` = network ids, to retry just those.
  */
-export async function publishWeekReview(now = new Date()) {
+export async function publishWeekReview(now = new Date(), { only } = {}) {
   logInfo('Week review publish: start')
   const prep = await prepareWeekReview(now)
   if (prep.skipped) {
@@ -209,6 +209,7 @@ export async function publishWeekReview(now = new Date()) {
 
   /** One network: skip if not ready or already posted; log and record the outcome. */
   async function run(id, post) {
+    if (only && !only.includes(id)) return
     const meta = status[id]
     if (!meta?.ready) return results.push({ id, label: meta?.label || id, ok: false, error: 'Not configured' })
     if (done[id]?.ok) return results.push({ id, label: meta.label, ok: true, url: done[id].url || null, already: true })
@@ -265,7 +266,7 @@ export async function publishWeekReview(now = new Date()) {
 
   // Subscribers get the digest once, on the first run.
   let email = { skipped: true, reason: 'already sent' }
-  if (firstRun) {
+  if (firstRun && !only) {
     try {
       logInfo('Week review publish: sending digest email', { quotes: quotes.length })
       email = await notifyQuoteDigest(quotes)
