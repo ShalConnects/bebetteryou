@@ -6,7 +6,7 @@ import { retryOnce } from '@/libs/social/retry'
 import { VIDEO_POSTERS } from '@/libs/social/video-posters'
 
 /** Shorts per run, oldest first, so ones already live on YouTube catch up without flooding a day. */
-const SHORTS_PER_RUN = 2
+const SHORTS_PER_RUN = 3
 
 // The cron is cut off at 300 s: start no new video after START_BY_MS and give each upload UPLOAD_MS, so the run ends first and nothing is lost.
 const START_BY_MS = 120_000
