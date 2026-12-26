@@ -53,7 +53,7 @@ export function shareStatus(task) {
   return on ? ['default', `Shared on ${on}`] : task?.videoUrl ? ['muted', 'Ready to share'] : ['warn', 'File missing']
 }
 
-/** Each Short gets the first free slot after its parent fable is live; one with its own `at` time keeps it. */
+/** Each Short gets the first free slot after its parent fable is live; one with its own `at` time keeps it. Oldest first. */
 export function shortSlots(data) {
   const parentAt = Object.fromEntries(data.fables.map((f) => [f.n, new Date(f.liveAt).getTime()]))
   const taken = new Set(data.shorts.filter((s) => s.at).map((s) => Date.parse(s.at)))
@@ -69,7 +69,8 @@ export function shortSlots(data) {
       taken.add(d.getTime())
       return { ...s, publishAt: d.toISOString() }
     })
-  return [...slotted, ...data.shorts.filter((s) => s.at).map((s) => ({ ...s, publishAt: s.at }))]
+  const timed = data.shorts.filter((s) => s.at).map((s) => ({ ...s, publishAt: s.at }))
+  return [...slotted, ...timed].sort((a, b) => new Date(a.publishAt) - new Date(b.publishAt))
 }
 
 /** Full description for a fable: its text, chapters, links to the other fables already live, then the site. */

@@ -28,6 +28,11 @@ describe('fables plan', () => {
     expect(slots.find((s) => s.n === 25).publishAt).toBe('2027-01-03T23:00:00.000Z')
   })
 
+  it('lists every Short oldest first, trend Shorts among the fable ones', () => {
+    const times = shortSlots(data).map((s) => Date.parse(s.publishAt))
+    expect(times).toEqual([...times].sort((a, b) => a - b))
+  })
+
   it('words a trend Short as a story, not an Aesop fable', () => {
     const [short] = data.shorts.filter((s) => s.parent === trend.n)
     expect(shortCaption(short, trend)).not.toMatch(/Aesop/)
